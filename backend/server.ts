@@ -21,7 +21,7 @@ app.post('/api/login', (req, res) => { //api for logging in from already existin
   try {
     res.json(reg.login(req.body.email, req.body.password));
   } catch (error) {
-    res.status(401).json({ error: (error as Error).message });
+    res.status(400).json({ error: (error as Error).message });
   }
 });
 
@@ -31,7 +31,7 @@ app.use('/api', (req, res, next) => {
   const token = req.headers.authorization?.replace('Bearer ', '') || '';
   const user = reg.getUser(token);
   if (!user) {
-    res.status(401).json({ error: 'Please log in.' });
+    res.status(400).json({ error: 'Please log in.' });
     return;
   }
   res.locals.token = token; 
@@ -58,7 +58,7 @@ app.post('/api/users', (req, res) => {
   try {
     res.status(201).json(reg.addStaff(res.locals.token, req.body));
   } catch (error) {
-    res.status(403).json({ error: (error as Error).message });
+    res.status(400).json({ error: (error as Error).message });
   }
 });
 
