@@ -1,0 +1,6 @@
+[
+  {"name":"Customer","email":"customer@lechef.com","password":"pass12345","role":"customer"},
+  {"name":"Restaurant","email":"restaurant@lechef.com","password":"pass12345","role":"restaurant"},
+  {"name":"Courier","email":"courier@lechef.com","password":"pass12345","role":"courier"},
+  {"name":"Operator","email":"operator@lechef.com","password":"pass12345","role":"operator"}
+]
