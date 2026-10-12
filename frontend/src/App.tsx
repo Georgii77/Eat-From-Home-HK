@@ -72,7 +72,7 @@ export default function App() {
         <p>Password: <input type="password" value={password} onChange={e => setPassword(e.target.value)} required /></p>
         <button type="submit">{registering ? 'Register' : 'Log in'}</button>
       </form>
-      <p>Sample login: customer@lechef.test / password123</p>
+      <p>Sample login: customer@lechef.com / pass12345</p>
     </section> : <section>
       <h2>My profile</h2>
       <p>Email: {user.email}</p>
