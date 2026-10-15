@@ -1,0 +1,22 @@
+[
+  {
+    "id": "r1",
+    "name": "LeChef Downtown",
+    "status": "open",
+    "staffEmails": ["restaurant@lechef.com"],
+    "menu": [
+      { "id": "m1", "name": "Filet Mignon", "price": 55, "status": "available" },
+      { "id": "m2", "name": "Lobster Bisque", "price": 24, "status": "available" },
+      { "id": "m3", "name": "Truffle Risotto", "price": 38, "status": "sold_out" }
+    ]
+  },
+  {
+    "id": "r2",
+    "name": "Le Petit Bistro",
+    "status": "paused",
+    "staffEmails": [],
+    "menu": [
+      { "id": "m4", "name": "Duck Confit", "price": 42, "status": "available" }
+    ]
+  }
+]
