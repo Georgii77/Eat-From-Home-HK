@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { readFileSync } from 'node:fs';
 import { RegService, type NewUser } from './reg.ts';
+import { registerOrderRoutes } from './ord/order-routes.ts';
 
 const users = JSON.parse(readFileSync(new URL('./users.json', import.meta.url), 'utf8')) as NewUser[];
 const reg = new RegService(users);
@@ -68,5 +69,7 @@ app.get('/api/menu', (req, res) => {
   res.json([{ name: 'Filet Mignon', price: 55 }]);
 });
 
+
+registerOrderRoutes(app); // order routes (ORD) - member 4
 
 app.listen(3001, () => console.log('LeChef REG: http://localhost:3001'));
