@@ -1,13 +1,26 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { readFileSync } from 'node:fs';
 import { RegService, type NewUser } from './reg.ts';
+import { getDb } from './db.ts';
 
 const users = JSON.parse(readFileSync(new URL('./users.json', import.meta.url), 'utf8')) as NewUser[];
 const reg = new RegService(users);
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// db ping — no login required (setup check)
+app.get('/api/db', async (_req, res) => {
+  try {
+    const { error, count } = await getDb().from('account').select('*', { count: 'exact', head: true });
+    if (error) throw error;
+    res.json({ ok: true, accounts: count ?? 0 });
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message });
+  }
+});
 
 app.post('/api/register', (req, res) => { //api for creating account (registration)
   try {
