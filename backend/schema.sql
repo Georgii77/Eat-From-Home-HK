@@ -1,6 +1,3 @@
--- Phase I domain model (LeChef) — attributes and relationships as drawn
--- Run once in the Supabase SQL editor.
-
 create type account_role as enum (
   'client',
   'admin',
@@ -49,7 +46,6 @@ create table "order" (
   history_id uuid not null references "OrderHistory"(id)
 );
 
--- Courier * -- deliver -- * Order
 create table order_courier (
   order_id uuid not null references "order"(id) on delete cascade,
   courier_id uuid not null references account(id),
