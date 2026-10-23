@@ -1,0 +1,173 @@
+export type RestaurantStatus = 'open' | 'paused' | 'closed';
+export type MenuItemStatus = 'available' | 'sold_out';
+
+export type MenuItem = { id: string; name: string; price: number; status: MenuItemStatus };
+
+export type Restaurant = {
+  id: string;
+  name: string;
+  type: string;
+  status: RestaurantStatus;
+  staffEmails: string[];
+  menu: MenuItem[];
+};
+
+export type User = { email: string; role: string };
+
+export interface RestaurantCatalog {
+  listRestaurants(): Restaurant[];
+  getRestaurant(id: string): Restaurant | undefined;
+  findRestaurantByStaff(email: string): Restaurant | undefined;
+  findItem(restaurantId: string | undefined, idOrName: string): { restaurant: Restaurant; item: MenuItem } | undefined;
+}
+
+export class CatalogStore implements RestaurantCatalog {
+  constructor(private restaurants: Restaurant[]) {}
+
+  listRestaurants(): Restaurant[] {
+    return this.restaurants;
+  }
+
+  getRestaurant(id: string): Restaurant | undefined {
+    return this.restaurants.find(restaurant => restaurant.id === id);
+  }
+
+  findRestaurantByStaff(email: string): Restaurant | undefined {
+    return this.restaurants.find(restaurant => restaurant.staffEmails.includes(email.toLowerCase()));
+  }
+
+  findItem(restaurantId: string | undefined, idOrName: string) {
+    const key = idOrName.trim().toLowerCase();
+    const candidates = restaurantId ? this.restaurants.filter(r => r.id === restaurantId) : this.restaurants;
+    for (const restaurant of candidates) {
+      const item = restaurant.menu.find(item => item.id.toLowerCase() === key || item.name.toLowerCase() === key);
+      if (item) return { restaurant, item };
+    }
+    return undefined;
+  }
+}
+
+export class RestaurantService {
+  constructor(private store: CatalogStore) {}
+
+  list(): Restaurant[] {
+    return this.store.listRestaurants();
+  }
+
+  get(id: string): Restaurant {
+    const restaurant = this.store.getRestaurant(id);
+    if (!restaurant) throw new Error('Restaurant not found.');
+    return restaurant;
+  }
+
+  browseMenu(restaurantId?: string) {
+    if (restaurantId) {
+      const restaurant = this.get(restaurantId);
+      if (restaurant.status !== 'open') throw new Error('Restaurant is not open.');
+      return restaurant.menu.map(item => ({
+        ...item,
+        restaurantId: restaurant.id,
+        restaurantName: restaurant.name,
+      }));
+    }
+
+    const open = this.store.listRestaurants().filter(restaurant => restaurant.status === 'open');
+    return open.flatMap(restaurant =>
+      restaurant.menu.map(item => ({
+        ...item,
+        restaurantId: restaurant.id,
+        restaurantName: restaurant.name,
+      })),
+    );
+  }
+
+  addItem(restaurantId: string, name: string, price: number) {
+    const restaurant = this.get(restaurantId);
+    if (!name?.trim()) throw new Error('Item name is required.');
+    if (typeof price !== 'number' || price < 0) throw new Error('Price must be 0 or more.');
+    const item: MenuItem = {
+      id: 'm' + (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      name: name.trim(),
+      price,
+      status: 'available',
+    };
+    restaurant.menu.push(item);
+    return item;
+  }
+
+  editItem(restaurantId: string, itemId: string, name?: string, price?: number) {
+    const restaurant = this.get(restaurantId);
+    const item = restaurant.menu.find(entry => entry.id === itemId);
+    if (!item) throw new Error('Menu item not found.');
+    if (name !== undefined) {
+      if (!name.trim()) throw new Error('Item name is required.');
+      item.name = name.trim();
+    }
+    if (price !== undefined) {
+      if (typeof price !== 'number' || price < 0) throw new Error('Price must be 0 or more.');
+      item.price = price;
+    }
+    return item;
+  }
+
+  setItemStatus(restaurantId: string, itemId: string, status: MenuItemStatus) {
+    if (status !== 'available' && status !== 'sold_out') throw new Error('Status must be available or sold_out.');
+    const restaurant = this.get(restaurantId);
+    const item = restaurant.menu.find(entry => entry.id === itemId);
+    if (!item) throw new Error('Menu item not found.');
+    item.status = status;
+    return item;
+  }
+
+  setRestaurantStatus(restaurantId: string, status: RestaurantStatus) {
+    if (status !== 'open' && status !== 'paused' && status !== 'closed') {
+      throw new Error('Status must be open, paused or closed.');
+    }
+    const restaurant = this.get(restaurantId);
+    restaurant.status = status;
+    return restaurant;
+  }
+}
+
+export function createGuardedRestaurantService(store: CatalogStore, user: User): RestaurantService {
+  const real = new RestaurantService(store);
+
+  return new Proxy(real, {
+    get(target, prop, receiver) {
+      const value = Reflect.get(target, prop, receiver);
+      if (typeof value !== 'function') return value;
+
+      return (...args: unknown[]) => {
+        if (prop === 'addItem' || prop === 'editItem' || prop === 'setItemStatus') {
+          const restaurantId = args[0] as string;
+          assertCanManageMenu(store, user, restaurantId);
+        }
+        if (prop === 'setRestaurantStatus') {
+          const restaurantId = args[0] as string;
+          assertCanSetRestaurantStatus(store, user, restaurantId);
+        }
+        return (value as (...a: unknown[]) => unknown).apply(target, args);
+      };
+    },
+  });
+}
+
+function assertCanManageMenu(store: CatalogStore, user: User, restaurantId: string) {
+  if (user.role === 'operator') return;
+  if (user.role !== 'restaurant') throw new Error('Only restaurant staff can change the menu.');
+  const restaurant = store.getRestaurant(restaurantId);
+  if (!restaurant) throw new Error('Restaurant not found.');
+  if (!restaurant.staffEmails.includes(user.email.toLowerCase())) {
+    throw new Error('You can only manage your own restaurant menu.');
+  }
+}
+
+function assertCanSetRestaurantStatus(store: CatalogStore, user: User, restaurantId: string) {
+  if (user.role === 'operator') return;
+  if (user.role !== 'restaurant') throw new Error('Only restaurant staff or operators can change restaurant status.');
+  const restaurant = store.getRestaurant(restaurantId);
+  if (!restaurant) throw new Error('Restaurant not found.');
+  if (!restaurant.staffEmails.includes(user.email.toLowerCase())) {
+    throw new Error('You can only change your own restaurant status.');
+  }
+}
