@@ -3,13 +3,13 @@ import express from 'express';
 import cors from 'cors';
 import { readFileSync } from 'node:fs';
 import { RegService, type NewUser } from './reg.ts';
+import { registerOrderRoutes } from './ord/order-routes.ts';
 import { getDb } from './db.ts';
 import {
   CatalogStore,
   createGuardedRestaurantService,
   type Restaurant,
 } from './restaurant.ts';
-
 const users = JSON.parse(readFileSync(new URL('./users.json', import.meta.url), 'utf8')) as NewUser[];
 const restaurants = JSON.parse(readFileSync(new URL('./restaurants.json', import.meta.url), 'utf8')) as Restaurant[];
 const reg = new RegService(users);
@@ -134,5 +134,7 @@ app.put('/api/restaurants/:id/status', (req, res) => {
     res.status(400).json({ error: (error as Error).message });
   }
 });
+
+registerOrderRoutes(app); // order routes (ORD) - member 4
 
 app.listen(3001, () => console.log('LeChef REG: http://localhost:3001'));
