@@ -84,7 +84,7 @@ export default function App() {
       const result: Restaurant[] = await request('/restaurants');
       const manageable = user?.role === 'operator'
         ? result
-        : result.filter(restaurant => restaurant.staffEmails.includes(user?.email.toLowerCase() ?? ''));
+        : result.filter(restaurant => restaurant.staffEmails.includes(user?.email.toLowerCase() ?? '')).slice(0, 1);
       setRestaurants(manageable);
       setSelectedRestaurantId(current =>
         manageable.some(restaurant => restaurant.id === current) ? current : manageable[0]?.id ?? '',
@@ -97,7 +97,7 @@ export default function App() {
     const result: Restaurant[] = await request('/restaurants');
     const manageable = user?.role === 'operator'
       ? result
-      : result.filter(restaurant => restaurant.staffEmails.includes(user?.email.toLowerCase() ?? ''));
+      : result.filter(restaurant => restaurant.staffEmails.includes(user?.email.toLowerCase() ?? '')).slice(0, 1);
     setRestaurants(manageable);
   }
 
@@ -176,7 +176,7 @@ export default function App() {
         <button onClick={saveName}>Save</button></p>
       <button onClick={browse}>Browse menu</button>{' '}
       {(user.role === 'restaurant' || user.role === 'operator') && <>
-        <button onClick={loadRestaurants}>Manage restaurants and menu</button>{' '}
+        <button onClick={loadRestaurants}>Manage restaurant and menu</button>{' '}
       </>}
       <button onClick={logout}>Log out</button>
       {menu.length > 0 && <section>
@@ -195,17 +195,17 @@ export default function App() {
         {restaurants.length === 0 ? <p>Load your restaurant to manage its menu and availability.</p> : <>
           <p>
             Restaurant:{' '}
-            <select
-              value={selectedRestaurantId}
-              onChange={event => {
-                setSelectedRestaurantId(event.target.value);
-                setSelectedItemId('');
-              }}
-            >
-              {restaurants.map(restaurant =>
-                <option key={restaurant.id} value={restaurant.id}>{restaurant.name}</option>,
-              )}
-            </select>
+            {user.role === 'operator' ? <select
+                value={selectedRestaurantId}
+                onChange={event => {
+                  setSelectedRestaurantId(event.target.value);
+                  setSelectedItemId('');
+                }}
+              >
+                {restaurants.map(restaurant =>
+                  <option key={restaurant.id} value={restaurant.id}>{restaurant.name}</option>,
+                )}
+              </select> : selectedRestaurant?.name}
           </p>
           {selectedRestaurant && <>
             <p>
