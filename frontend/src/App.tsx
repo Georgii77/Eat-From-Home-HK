@@ -7,12 +7,52 @@ type User = {
   role: string;
 };
 
-type Food = {
+type MenuItem = {
+  id: string;
   name: string;
   price: number;
+  status: 'available' | 'sold_out';
+  restaurantId: string;
+  restaurantName: string;
 };
 
-type DashboardView = 'profile' | 'menu' | 'orders';
+type OrderStatus =
+  | 'placed'
+  | 'accepted'
+  | 'rejected'
+  | 'preparing'
+  | 'ready'
+  | 'cancelled';
+
+type Order = {
+  id: number;
+  status: OrderStatus;
+  restaurantName: string;
+  itemName: string;
+  total: number;
+  queuePosition: number | null;
+};
+
+type QueueSummary = {
+  restaurantId: string;
+  restaurantName: string;
+  queueLength: number;
+  queue: Array<{
+    position: number;
+    orderId: number;
+  }>;
+  preparing: number[];
+  ready: number[];
+};
+
+type View = 'profile' | 'menu' | 'orders' | 'queue';
+
+const box = {
+  border: '1px solid #ddd',
+  borderRadius: 8,
+  padding: 16,
+  marginBottom: 16,
+};
 
 export default function App() {
   const [registering, setRegistering] = useState(false);
@@ -21,21 +61,24 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
   const [user, setUser] = useState<User | null>(null);
-  const [menu, setMenu] = useState<Food[]>([]);
+
+  // Member 6: Dashboard state
+  const [activeView, setActiveView] = useState<View>('profile');
+  const [menu, setMenu] = useState<MenuItem[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  // Member 6: Dashboard navigation
-  const [activeView, setActiveView] =
-    useState<DashboardView>('profile');
-
-  const [loadingMenu, setLoadingMenu] = useState(false);
-
-  // API request handling and command/error logging
-  async function request(
+  // Member 6: API integration and command/error logging
+  async function request<T>(
     path: string,
     method = 'GET',
-    data?: object
-  ) {
+    data?: unknown
+  ): Promise<T> {
+    setMessages(old => [...old, `${method} ${path}`]);
+
     try {
       const response = await fetch(
         'http://localhost:3001/api' + path,
@@ -43,46 +86,71 @@ export default function App() {
           method,
           headers: {
             'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + token,
+            ...(token
+              ? { Authorization: `Bearer ${token}` }
+              : {}),
           },
-          body: data ? JSON.stringify(data) : undefined,
+          body:
+            data === undefined
+              ? undefined
+              : JSON.stringify(data),
         }
       );
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || 'Request failed');
+        throw new Error(
+          result.error || `HTTP ${response.status}`
+        );
       }
 
       setMessages(old => [
         ...old,
-        method + ' ' + path + ' - OK',
+        `${method} ${path} - OK (${response.status})`,
       ]);
 
-      return result;
+      return result as T;
     } catch (error) {
-      const message =
+      const text =
         error instanceof Error
           ? error.message
           : 'Unknown error';
 
       setMessages(old => [
         ...old,
-        method + ' ' + path + ' - ERROR: ' + message,
+        `${method} ${path} - ERROR: ${text}`,
       ]);
 
       throw error;
     }
   }
 
-  // Member 2: Registration and Login
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  // Member 6: Handle loading and errors
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setNotice('');
 
     try {
+      await action();
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : 'Unexpected error'
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // REG: Registration and login
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    void run(async () => {
       if (registering) {
-        await request('/register', 'POST', {
+        await request<User>('/register', 'POST', {
           name,
           email,
           password,
@@ -90,13 +158,12 @@ export default function App() {
 
         setRegistering(false);
         setPassword('');
-
-        setMessages(old => [
-          ...old,
-          'Account created. Please log in.',
-        ]);
+        setNotice('Account created. Please log in.');
       } else {
-        const result = await request('/login', 'POST', {
+        const result = await request<{
+          token: string;
+          user: User;
+        }>('/login', 'POST', {
           email,
           password,
         });
@@ -105,91 +172,166 @@ export default function App() {
         setUser(result.user);
         setName(result.user.name);
         setPassword('');
-
-        // Member 6: Open dashboard after login
         setActiveView('profile');
+        setNotice('Logged in.');
       }
-    } catch {
-      // Errors are recorded in the command console
-    }
+    });
   }
 
-  // Member 6: Load menu from backend
-  async function browse() {
-    setLoadingMenu(true);
-
-    try {
-      const result = await request('/menu');
-      setMenu(result);
-    } catch {
-      setMenu([]);
-    } finally {
-      setLoadingMenu(false);
-    }
-  }
-
-  // Member 2: Profile editing
-  async function saveName() {
-    try {
-      const updated = await request('/profile', 'PUT', {
-        name,
-      });
+  // REG: Update profile
+  function saveName() {
+    void run(async () => {
+      const updated = await request<User>(
+        '/profile',
+        'PUT',
+        { name }
+      );
 
       setUser(updated);
       setName(updated.name);
-    } catch {
-      // Error already logged
-    }
+      setNotice('Profile updated.');
+    });
   }
 
-  // Member 2: Logout
-  async function logout() {
-    try {
-      await request('/logout', 'POST');
-    } catch {
-      // Clear local session even if backend request fails
-    }
+  // Member 6: Browse restaurant menu
+  function browseMenu() {
+    void run(async () => {
+      const result = await request<MenuItem[]>('/menu');
 
-    setToken('');
-    setUser(null);
-    setMenu([]);
-    setName('');
-    setPassword('');
-    setActiveView('profile');
+      setMenu(result);
+      setNotice(`Loaded ${result.length} menu items.`);
+    });
+  }
+
+  // Member 6: Load orders
+  function loadOrders() {
+    void run(async () => {
+      const result = await request<Order[]>('/orders');
+
+      setOrders(result);
+      setNotice(`Loaded ${result.length} orders.`);
+    });
+  }
+
+  // Member 6: Preparation queue integration
+  function loadQueue() {
+    void run(async () => {
+      const result =
+        await request<QueueSummary[]>('/queue');
+
+      setQueues(result);
+      setNotice('Preparation queue updated.');
+    });
+  }
+
+  // Member 6: Customer places an order
+  function placeOrder(item: MenuItem) {
+    void run(async () => {
+      const created = await request<Order>(
+        '/orders',
+        'POST',
+        {
+          restaurantId: item.restaurantId,
+          items: [
+            {
+              itemId: item.id,
+              quantity: 1,
+            },
+          ],
+        }
+      );
+
+      setOrders(old => [
+        created,
+        ...old.filter(order => order.id !== created.id),
+      ]);
+
+      setNotice(
+        `Order #${created.id} placed. Restaurant staff can now accept or reject it.`
+      );
+    });
+  }
+
+  // Member 6: Order status integration
+  function changeStatus(
+    order: Order,
+    status: OrderStatus
+  ) {
+    void run(async () => {
+      const updated = await request<Order>(
+        `/orders/${order.id}/status`,
+        'PUT',
+        { status }
+      );
+
+      setOrders(old =>
+        old.map(value =>
+          value.id === order.id ? updated : value
+        )
+      );
+
+      setNotice(
+        `Order #${order.id} changed to ${status}.`
+      );
+    });
+  }
+
+  // REG: Logout
+  function logout() {
+    void run(async () => {
+      try {
+        await request('/logout', 'POST');
+      } finally {
+        setToken('');
+        setUser(null);
+        setName('');
+        setPassword('');
+        setMenu([]);
+        setOrders([]);
+        setQueues([]);
+        setActiveView('profile');
+      }
+    });
   }
 
   // Member 6: Dashboard navigation
-  function navigate(view: DashboardView) {
+  function navigate(view: View) {
     setActiveView(view);
 
     if (view === 'menu') {
-      void browse();
+      browseMenu();
+    }
+
+    if (view === 'orders') {
+      loadOrders();
+    }
+
+    if (view === 'queue') {
+      loadQueue();
     }
   }
 
   return (
     <main
       style={{
-        maxWidth: 900,
-        margin: '40px auto',
+        maxWidth: 850,
+        margin: '30px auto',
         padding: 20,
         fontFamily: 'Arial, sans-serif',
-        lineHeight: 1.7,
+        lineHeight: 1.6,
       }}
     >
-      <h1>LeChef - Eat From Home</h1>
+      <h1>LeChef — Eat From Home</h1>
 
       {!user ? (
-        <section>
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={() => setRegistering(false)}>
-              Log in
-            </button>
+        <section style={box}>
+          <button onClick={() => setRegistering(false)}>
+            Log in
+          </button>{' '}
 
-            <button onClick={() => setRegistering(true)}>
-              Register
-            </button>
-          </div>
+          <button onClick={() => setRegistering(true)}>
+            Register
+          </button>
 
           <h2>
             {registering
@@ -229,176 +371,307 @@ export default function App() {
               />
             </p>
 
-            <button type="submit">
+            <button type="submit" disabled={busy}>
               {registering ? 'Register' : 'Log in'}
             </button>
           </form>
 
           <p>
-            Sample login:
-            customer@lechef.com / pass12345
+            Demo customer: customer@lechef.com / pass12345
           </p>
         </section>
       ) : (
-        <section>
+        <>
           {/* Member 6: Dashboard Header */}
-          <div
-            style={{
-              background: '#f5f5f5',
-              padding: 20,
-              borderRadius: 8,
-              marginBottom: 20,
-            }}
-          >
+          <section style={box}>
             <h2>Welcome, {user.name}!</h2>
 
             <p>
-              Logged in as: <strong>{user.role}</strong>
+              Role: <strong>{user.role}</strong>
             </p>
-          </div>
 
-          {/* Member 6: Dashboard Navigation */}
-          <nav
-            style={{
-              display: 'flex',
-              gap: 10,
-              flexWrap: 'wrap',
-              marginBottom: 20,
-            }}
-          >
-            <button onClick={() => navigate('profile')}>
-              My Profile
-            </button>
+            <nav
+              style={{
+                display: 'flex',
+                gap: 8,
+                flexWrap: 'wrap',
+              }}
+            >
+              <button
+                disabled={busy}
+                onClick={() => navigate('profile')}
+              >
+                Profile
+              </button>
 
-            <button onClick={() => navigate('menu')}>
-              Browse Menu
-            </button>
+              <button
+                disabled={busy}
+                onClick={() => navigate('menu')}
+              >
+                Browse Menu
+              </button>
 
-            <button onClick={() => navigate('orders')}>
-              Orders
-            </button>
+              <button
+                disabled={busy}
+                onClick={() => navigate('orders')}
+              >
+                Orders
+              </button>
 
-            <button onClick={logout}>
-              Log out
-            </button>
-          </nav>
+              {(user.role === 'restaurant' ||
+                user.role === 'operator') && (
+                <button
+                  disabled={busy}
+                  onClick={() => navigate('queue')}
+                >
+                  Preparation Queue
+                </button>
+              )}
+
+              <button disabled={busy} onClick={logout}>
+                Log out
+              </button>
+            </nav>
+          </section>
 
           {/* Profile View */}
           {activeView === 'profile' && (
-            <section
-              style={{
-                border: '1px solid #ddd',
-                padding: 20,
-                borderRadius: 8,
-              }}
-            >
+            <section style={box}>
               <h3>My Profile</h3>
 
-              <p>
-                <strong>Email:</strong> {user.email}
-              </p>
+              <p>Email: {user.email}</p>
+              <p>Role: {user.role}</p>
 
               <p>
-                <strong>Role:</strong> {user.role}
-              </p>
-
-              <p>
-                <strong>Name:</strong>{' '}
+                Name:{' '}
                 <input
                   value={name}
                   onChange={e => setName(e.target.value)}
                 />{' '}
-                <button onClick={saveName}>
+
+                <button
+                  onClick={saveName}
+                  disabled={busy}
+                >
                   Save
                 </button>
               </p>
             </section>
           )}
 
-          {/* Member 6: Menu View */}
+          {/* Member 6: Restaurant Menu */}
           {activeView === 'menu' && (
-            <section
-              style={{
-                border: '1px solid #ddd',
-                padding: 20,
-                borderRadius: 8,
-              }}
-            >
+            <section style={box}>
               <h3>Restaurant Menu</h3>
 
               <button
-                onClick={() => void browse()}
-                disabled={loadingMenu}
+                onClick={browseMenu}
+                disabled={busy}
               >
-                {loadingMenu
-                  ? 'Loading...'
-                  : 'Refresh Menu'}
+                Refresh Menu
               </button>
 
-              {menu.length === 0 ? (
-                <p>No menu items available.</p>
-              ) : (
-                <ul>
-                  {menu.map((food, index) => (
-                    <li key={index}>
-                      {food.name} - ${food.price}
-                    </li>
-                  ))}
-                </ul>
+              {menu.length === 0 && (
+                <p>No menu items loaded.</p>
               )}
+
+              <ul>
+                {menu.map(item => (
+                  <li
+                    key={`${item.restaurantId}-${item.id}`}
+                    style={{ marginBottom: 10 }}
+                  >
+                    {item.restaurantName} — {item.name}
+                    {' — $'}
+                    {item.price.toFixed(2)}
+
+                    {item.status === 'sold_out'
+                      ? ' (Sold out)'
+                      : ''}{' '}
+
+                    {user.role === 'customer' && (
+                      <button
+                        disabled={
+                          busy ||
+                          item.status !== 'available'
+                        }
+                        onClick={() => placeOrder(item)}
+                      >
+                        Place Order
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
-          {/* Member 6: Orders View */}
+          {/* Member 6: Order Management */}
           {activeView === 'orders' && (
-            <section
-              style={{
-                border: '1px solid #ddd',
-                padding: 20,
-                borderRadius: 8,
-              }}
-            >
-              <h3>Order Management</h3>
+            <section style={box}>
+              <h3>Orders</h3>
 
-              <p>
-                This section will display customer orders
-                and restaurant order management.
-              </p>
+              <button
+                onClick={loadOrders}
+                disabled={busy}
+              >
+                Refresh Orders
+              </button>
 
-              <p>
-                Next integration: Place Order,
-                Accept/Reject, Preparing and Ready.
-              </p>
+              {orders.length === 0 && (
+                <p>No orders to display for this account.</p>
+              )}
+
+              {orders.map(order => (
+                <div
+                  key={order.id}
+                  style={{
+                    borderTop: '1px solid #ddd',
+                    marginTop: 12,
+                    paddingTop: 12,
+                  }}
+                >
+                  <strong>Order #{order.id}</strong>
+                  {' — '}
+                  {order.restaurantName}
+
+                  <p>
+                    {order.itemName}
+                    {' | $'}
+                    {order.total.toFixed(2)}
+                    {' | Status: '}
+                    <strong>{order.status}</strong>
+                  </p>
+
+                  {order.queuePosition !== null && (
+                    <p>
+                      Queue position: {order.queuePosition}
+                    </p>
+                  )}
+
+                  {user.role === 'restaurant' &&
+                    order.status === 'placed' && (
+                    <>
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          changeStatus(order, 'accepted')
+                        }
+                      >
+                        Accept
+                      </button>{' '}
+
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          changeStatus(order, 'rejected')
+                        }
+                      >
+                        Reject
+                      </button>
+                    </>
+                  )}
+
+                  {user.role === 'restaurant' &&
+                    order.status === 'accepted' && (
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        changeStatus(order, 'preparing')
+                      }
+                    >
+                      Preparing
+                    </button>
+                  )}
+
+                  {user.role === 'restaurant' &&
+                    order.status === 'preparing' && (
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        changeStatus(order, 'ready')
+                      }
+                    >
+                      Ready
+                    </button>
+                  )}
+                </div>
+              ))}
             </section>
           )}
-        </section>
+
+          {/* Member 6: Preparation Queue */}
+          {activeView === 'queue' &&
+            (user.role === 'restaurant' ||
+              user.role === 'operator') && (
+            <section style={box}>
+              <h3>Preparation Queue</h3>
+
+              <button
+                onClick={loadQueue}
+                disabled={busy}
+              >
+                Refresh Queue
+              </button>
+
+              {queues.map(queue => (
+                <div key={queue.restaurantId}>
+                  <h4>
+                    {queue.restaurantName}
+                    {' — '}
+                    {queue.queueLength} waiting
+                  </h4>
+
+                  <p>
+                    Waiting orders:{' '}
+                    {queue.queue
+                      .map(
+                        entry =>
+                          `#${entry.orderId} (position ${entry.position})`
+                      )
+                      .join(', ') || 'None'}
+                  </p>
+
+                  <p>
+                    Preparing:{' '}
+                    {queue.preparing
+                      .map(id => `#${id}`)
+                      .join(', ') || 'None'}
+                  </p>
+
+                  <p>
+                    Ready:{' '}
+                    {queue.ready
+                      .map(id => `#${id}`)
+                      .join(', ') || 'None'}
+                  </p>
+                </div>
+              ))}
+            </section>
+          )}
+        </>
+      )}
+
+      {/* Member 6: Notifications */}
+      {notice && (
+        <p role="status">{notice}</p>
       )}
 
       {/* Member 6: Command and Error Console */}
-      <section style={{ marginTop: 30 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <h3>Command / Error Console</h3>
+      <section style={{ marginTop: 20 }}>
+        <h3>Command / Error Console</h3>
 
-          <button onClick={() => setMessages([])}>
-            Clear Console
-          </button>
-        </div>
+        <button onClick={() => setMessages([])}>
+          Clear Console
+        </button>
 
         <pre
           style={{
             background: '#111',
             color: '#fff',
-            padding: 15,
+            padding: 14,
             borderRadius: 8,
-            minHeight: 120,
-            maxHeight: 280,
-            overflowY: 'auto',
+            minHeight: 100,
             whiteSpace: 'pre-wrap',
           }}
         >
