@@ -16,6 +16,21 @@ type MenuItem = {
   restaurantName: string;
 };
 
+type ManagedMenuItem = {
+  id: string;
+  name: string;
+  price: number;
+  status: 'available' | 'sold_out';
+};
+
+type Restaurant = {
+  id: string;
+  name: string;
+  status: 'open' | 'paused' | 'closed';
+  staffEmails: string[];
+  menu: ManagedMenuItem[];
+};
+
 type OrderStatus =
   | 'placed'
   | 'accepted'
@@ -45,7 +60,7 @@ type QueueSummary = {
   ready: number[];
 };
 
-type View = 'profile' | 'menu' | 'orders' | 'queue';
+type View = 'profile' | 'menu' | 'orders' | 'queue' | 'manage';
 
 const box = {
   border: '1px solid #ddd',
@@ -70,6 +85,15 @@ export default function App() {
   const [messages, setMessages] = useState<string[]>([]);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [selectedRestaurantId, setSelectedRestaurantId] = useState('');
+  const [selectedItemId, setSelectedItemId] = useState('');
+  const [itemName, setItemName] = useState('');
+  const [itemPrice, setItemPrice] = useState('');
+  const [newItemName, setNewItemName] = useState('');
+  const [newItemPrice, setNewItemPrice] = useState('');
+  const selectedRestaurant = restaurants.find(restaurant => restaurant.id === selectedRestaurantId);
+  const selectedItem = selectedRestaurant?.menu.find(item => item.id === selectedItemId);
 
   // Member 6: API integration and command/error logging
   async function request<T>(
@@ -224,6 +248,82 @@ export default function App() {
     });
   }
 
+  // Member 3: Restaurant management
+  function loadRestaurants() {
+    void run(async () => {
+      const result = await request<Restaurant[]>('/restaurants');
+      const manageable = user?.role === 'operator'
+        ? result
+        : result.filter(restaurant => restaurant.staffEmails.includes(user?.email.toLowerCase() ?? '')).slice(0, 1);
+      setRestaurants(manageable);
+      setSelectedRestaurantId(current =>
+        manageable.some(restaurant => restaurant.id === current) ? current : manageable[0]?.id ?? '',
+      );
+      setSelectedItemId('');
+      setNotice(
+        manageable.length
+          ? `Loaded ${manageable.length} restaurant(s) to manage.`
+          : 'No restaurant assigned to this account.',
+      );
+    });
+  }
+
+  async function refreshRestaurants() {
+    const result = await request<Restaurant[]>('/restaurants');
+    const manageable = user?.role === 'operator'
+      ? result
+      : result.filter(restaurant => restaurant.staffEmails.includes(user?.email.toLowerCase() ?? '')).slice(0, 1);
+    setRestaurants(manageable);
+  }
+
+  function saveMenuItem(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedRestaurant || !selectedItem) return;
+    void run(async () => {
+      await request(`/restaurants/${selectedRestaurant.id}/menu/${selectedItem.id}`, 'PUT', {
+        name: itemName,
+        price: Number(itemPrice),
+      });
+      await refreshRestaurants();
+      setNotice('Menu item saved.');
+    });
+  }
+
+  function addMenuItem(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedRestaurant) return;
+    void run(async () => {
+      await request(`/restaurants/${selectedRestaurant.id}/menu`, 'POST', {
+        name: newItemName,
+        price: Number(newItemPrice),
+      });
+      setNewItemName('');
+      setNewItemPrice('');
+      await refreshRestaurants();
+      setNotice('Menu item added.');
+    });
+  }
+
+  function toggleSoldOut(item: ManagedMenuItem) {
+    if (!selectedRestaurant) return;
+    void run(async () => {
+      await request(`/restaurants/${selectedRestaurant.id}/menu/${item.id}/status`, 'PUT', {
+        status: item.status === 'available' ? 'sold_out' : 'available',
+      });
+      await refreshRestaurants();
+      setNotice(`Marked ${item.name} ${item.status === 'available' ? 'sold out' : 'available'}.`);
+    });
+  }
+
+  function changeRestaurantStatus(status: Restaurant['status']) {
+    if (!selectedRestaurant) return;
+    void run(async () => {
+      await request(`/restaurants/${selectedRestaurant.id}/status`, 'PUT', { status });
+      await refreshRestaurants();
+      setNotice(`Restaurant status set to ${status}.`);
+    });
+  }
+
   // Member 6: Customer places an order
   function placeOrder(item: MenuItem) {
     void run(async () => {
@@ -289,6 +389,9 @@ export default function App() {
         setMenu([]);
         setOrders([]);
         setQueues([]);
+        setRestaurants([]);
+        setSelectedRestaurantId('');
+        setSelectedItemId('');
         setActiveView('profile');
       }
     });
@@ -308,6 +411,10 @@ export default function App() {
 
     if (view === 'queue') {
       loadQueue();
+    }
+
+    if (view === 'manage') {
+      loadRestaurants();
     }
   }
 
@@ -379,6 +486,9 @@ export default function App() {
           <p>
             Demo customer: customer@lechef.com / pass12345
           </p>
+          <p>
+            Demo restaurant manager: restaurant@lechef.com / pass12345
+          </p>
         </section>
       ) : (
         <>
@@ -425,6 +535,16 @@ export default function App() {
                   onClick={() => navigate('queue')}
                 >
                   Preparation Queue
+                </button>
+              )}
+
+              {(user.role === 'restaurant' ||
+                user.role === 'operator') && (
+                <button
+                  disabled={busy}
+                  onClick={() => navigate('manage')}
+                >
+                  Manage Restaurant
                 </button>
               )}
 
@@ -647,6 +767,81 @@ export default function App() {
                   </p>
                 </div>
               ))}
+            </section>
+          )}
+
+          {/* Member 3: Restaurant management (Valeria) */}
+          {activeView === 'manage' &&
+            (user.role === 'restaurant' ||
+              user.role === 'operator') && (
+            <section style={box}>
+              <h3>Restaurant management</h3>
+              <button
+                onClick={loadRestaurants}
+                disabled={busy}
+              >
+                Refresh
+              </button>
+              {restaurants.length === 0 ? <p>Load your restaurant to manage its menu and availability.</p> : <>
+                <p>
+                  Restaurant:{' '}
+                  {user.role === 'operator' ? <select
+                      value={selectedRestaurantId}
+                      onChange={event => {
+                        setSelectedRestaurantId(event.target.value);
+                        setSelectedItemId('');
+                      }}
+                    >
+                      {restaurants.map(restaurant =>
+                        <option key={restaurant.id} value={restaurant.id}>{restaurant.name}</option>,
+                      )}
+                    </select> : selectedRestaurant?.name}
+                </p>
+                {selectedRestaurant && <>
+                  <p>
+                    Restaurant status: <strong>{selectedRestaurant.status}</strong>{' '}
+                    <select
+                      aria-label="Change restaurant status"
+                      value={selectedRestaurant.status}
+                      onChange={event => changeRestaurantStatus(event.target.value as Restaurant['status'])}
+                      disabled={busy}
+                    >
+                      <option value="open">Open</option>
+                      <option value="paused">Paused</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                  </p>
+                  <h4>Menu items</h4>
+                  <ul>
+                    {selectedRestaurant.menu.map(item => <li key={item.id}>
+                      {item.name} - ${item.price} ({item.status}){' '}
+                      <button disabled={busy} onClick={() => {
+                        setSelectedItemId(item.id);
+                        setItemName(item.name);
+                        setItemPrice(String(item.price));
+                      }}>Edit</button>{' '}
+                      <button disabled={busy} onClick={() => toggleSoldOut(item)}>
+                        Mark {item.status === 'available' ? 'sold out' : 'available'}
+                      </button>
+                    </li>)}
+                  </ul>
+                  {selectedItem && <form onSubmit={saveMenuItem}>
+                    <h4>Edit {selectedItem.name}</h4>
+                    <p>Name: <input value={itemName} onChange={event => setItemName(event.target.value)} required /></p>
+                    <p>Price: <input type="number" min="0" step="0.01" value={itemPrice}
+                      onChange={event => setItemPrice(event.target.value)} required /></p>
+                    <button type="submit" disabled={busy}>Save menu item</button>{' '}
+                    <button type="button" disabled={busy} onClick={() => setSelectedItemId('')}>Cancel</button>
+                  </form>}
+                  <form onSubmit={addMenuItem}>
+                    <h4>Add menu item</h4>
+                    <p>Name: <input value={newItemName} onChange={event => setNewItemName(event.target.value)} required /></p>
+                    <p>Price: <input type="number" min="0" step="0.01" value={newItemPrice}
+                      onChange={event => setNewItemPrice(event.target.value)} required /></p>
+                    <button type="submit" disabled={busy}>Add menu item</button>
+                  </form>
+                </>}
+              </>}
             </section>
           )}
         </>

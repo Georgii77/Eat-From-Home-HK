@@ -4,6 +4,7 @@ import cors from 'cors';
 import { readFileSync } from 'node:fs';
 import { RegService, type NewUser } from './reg.ts';
 import { registerOrderRoutes } from './ord/order-routes.ts';
+import { OrderService } from './ord/order-service.ts';
 import { getDb } from './db.ts';
 import {
   CatalogStore,
@@ -135,6 +136,6 @@ app.put('/api/restaurants/:id/status', (req, res) => {
   }
 });
 
-registerOrderRoutes(app); // order routes (ORD) - member 4
+registerOrderRoutes(app, new OrderService(catalog)); // order routes (ORD) - same in-memory catalog as menu
 
 app.listen(3001, () => console.log('LeChef REG: http://localhost:3001'));
