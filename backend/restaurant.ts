@@ -1,3 +1,5 @@
+import type { RestaurantCatalog as OrderRestaurantCatalog } from './ord/catalog.ts';
+
 export type RestaurantStatus = 'open' | 'paused' | 'closed';
 export type MenuItemStatus = 'available' | 'sold_out';
 
@@ -21,7 +23,7 @@ export interface RestaurantCatalog {
   findItem(restaurantId: string | undefined, idOrName: string): { restaurant: Restaurant; item: MenuItem } | undefined;
 }
 
-export class CatalogStore implements RestaurantCatalog {
+export class CatalogStore implements RestaurantCatalog, OrderRestaurantCatalog {
   constructor(private restaurants: Restaurant[]) {}
 
   listRestaurants(): Restaurant[] {
