@@ -136,6 +136,6 @@ app.put('/api/restaurants/:id/status', (req, res) => {
   }
 });
 
-registerOrderRoutes(app, new OrderService(catalog));
+registerOrderRoutes(app, new OrderService(catalog)); // order routes (ORD) - same in-memory catalog as menu
 
 app.listen(3001, () => console.log('LeChef REG: http://localhost:3001'));
