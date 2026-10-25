@@ -3,6 +3,9 @@ import type { RestaurantCatalog as OrderRestaurantCatalog } from './ord/catalog.
 export type RestaurantStatus = 'open' | 'paused' | 'closed';
 export type MenuItemStatus = 'available' | 'sold_out';
 
+// the shared seeded-grid cooordinates lets DLV compare restaurant and courier locations. Without it, dispatch could not apply the nearest-courier rule. This is what the positions are for
+export type Position = { x: number; y: number };
+
 export type MenuItem = { id: string; name: string; price: number; status: MenuItemStatus };
 
 export type Restaurant = {
@@ -10,6 +13,7 @@ export type Restaurant = {
   name: string;
   type: string;
   status: RestaurantStatus;
+  position: Position; // for the straight-line distance
   staffEmails: string[];
   menu: MenuItem[];
 };
