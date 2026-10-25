@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { RegService, type NewUser } from './reg.ts';
 import { registerOrderRoutes } from './ord/order-routes.ts';
 import { OrderService } from './ord/order-service.ts';
+import { registerDispatchRoutes } from './dlv/dispatch-routes.ts';
+import { createDispatchService } from './dlv/dispatch-service.ts';
 import { getDb } from './db.ts';
 import {
   CatalogStore,
@@ -136,6 +138,15 @@ app.put('/api/restaurants/:id/status', (req, res) => {
   }
 });
 
-registerOrderRoutes(app, new OrderService(catalog)); // order routes (ORD) - same in-memory catalog as menu
+// here im basically sharing the live restaurant catalog so dispatch uses the same seeded positions as the ui
+const orders = new OrderService(catalog);
+const dispatch = createDispatchService(catalog);
+registerOrderRoutes(
+  app,
+  orders,
+  event => dispatch.orderReady(event),  // basically a ready order becomes eligible for dispatch immediately after the order update succeeds
+  actor => dispatch.reset(actor),
+);
+registerDispatchRoutes(app, dispatch);
 
 app.listen(3001, () => console.log('LeChef REG: http://localhost:3001'));
