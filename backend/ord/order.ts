@@ -32,6 +32,8 @@ export class Order {
   startPreparing(): void { this.state.startPreparing(this); }
   markReady(): void { this.state.markReady(this); }
   cancel(): void { this.state.cancel(this); }
+  pickUp(): void { this.state.pickUp(this); }
+  deliver(): void { this.state.deliver(this); }
 
   // only the state classes should call this
   changeState(next: OrderState): void {
