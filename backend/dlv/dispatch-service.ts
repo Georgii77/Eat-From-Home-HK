@@ -77,6 +77,12 @@ class DispatchQueue {
   list(): PendingOrder[] {
     return this.orders.map(order => ({ ...order }));
   }
+
+  // a reassigned order was waiting before everything else in the queue, so it goes back to the front
+  requeueFirst(order: PendingOrder): void {
+    this.remove(order.orderId);
+    this.orders.unshift(order);
+  }
 }
 
 // this owwns courier states and notifies observers when a courier becomes idle
@@ -117,6 +123,10 @@ class CourierRegistry {
   findByEmail(email: string): CourierRecord | undefined {
     const normalized = email.trim().toLowerCase();
     return this.couriers.find(courier => courier.email === normalized);
+  }
+
+  findById(id: number): CourierRecord | undefined {
+    return this.couriers.find(courier => courier.id === id);
   }
 
   // elligible means only idle couriers without an outstanding offer may receive another offer
@@ -171,7 +181,7 @@ class CourierRegistry {
 
  
 
-  // PERSON 3 PLEASE CHECK OUT THIS PART, YOUR PART AND MINE ARE SOMEWHAT INTERCONNECTED SO CHECK THIS OUT (function below calls only after the pickup transition succeeds)
+  // called by the handoff service only after the ORD pickup transition (ready -> picked_up) succeeds
   startCarrying(courier: CourierRecord, orderId: number): void {
     if (courier.state !== 'assigned' || courier.activeOrderId !== orderId) {
       throw new DlvError('Courier must accept this order before picking it up.');
@@ -191,6 +201,19 @@ class CourierRegistry {
   }
 
 
+
+  // operator reassignment (R-DLV-02): the stalled courier loses the order and is taken off duty,
+  // so the dispatch rule doesn't just give the same order back to them
+  release(courier: CourierRecord, orderId: number): void {
+    if (courier.activeOrderId !== orderId) {
+      throw new DlvError('This order is not assigned to this courier.');
+    }
+    if (courier.state === 'carrying') {
+      throw new DlvError('The courier already picked up this order, so it cannot be reassigned.');
+    }
+    courier.activeOrderId = null;
+    courier.state = 'offline';
+  }
 
   // this is torestore all configured couriers to the initial offline state
   reset(): void {
@@ -336,7 +359,7 @@ export class DispatchService implements CourierAvailabilityObserver {
 
 
 
-  // PERSON 3 PLEASE CHECK OUT THIS PART, YOUR PART AND MINE ARE SOMEWHAT INTERCONNECTED SO CHECK THIS OUT
+  // pickup and delivery come through dlv/handoff-service.ts, which does the ORD transition first
   startCarrying(actor: Actor, orderId: number): CourierView {
     const courier = this.requireCourier(actor);
     this.couriers.startCarrying(courier, orderId);
@@ -352,6 +375,26 @@ export class DispatchService implements CourierAvailabilityObserver {
     this.assignments.delete(orderId);
     this.readyOrders.delete(orderId);
     return this.getCourier(actor);
+  }
+
+  // R-DLV-02: an accepted order is never reassigned, except by this operator command.
+  // only works before pickup; the order goes back to the front of the queue and is offered again
+  reassign(actor: Actor, orderId: number) {
+    if (actor.role !== 'operator') throw new DlvError('Only operators can reassign an order.');
+    const courierId = this.assignments.get(orderId);
+    const courier = courierId === undefined ? undefined : this.couriers.findById(courierId);
+    const pending = this.readyOrders.get(orderId);
+    if (!courier || !pending) throw new DlvError(`Order #${orderId} is not assigned to a courier.`);
+
+    this.couriers.release(courier, orderId);
+    this.assignments.delete(orderId);
+    this.queue.requeueFirst(pending);
+    this.dispatchQueuedOrders();
+    return {
+      orderId,
+      previousCourierId: courier.id,
+      offeredTo: this.offers.get(orderId)?.courierId ?? null, // null = no idle courier, it waits in the queue
+    };
   }
 
   private requireCourier(actor: Actor): CourierRecord {
