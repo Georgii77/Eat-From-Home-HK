@@ -7,6 +7,8 @@ import { registerOrderRoutes } from './ord/order-routes.ts';
 import { OrderService } from './ord/order-service.ts';
 import { registerDispatchRoutes } from './dlv/dispatch-routes.ts';
 import { createDispatchService } from './dlv/dispatch-service.ts';
+import { HandoffService } from './dlv/handoff-service.ts';
+import { registerHandoffRoutes } from './dlv/handoff-routes.ts';
 import { getDb } from './db.ts';
 import {
   CatalogStore,
@@ -148,5 +150,10 @@ registerOrderRoutes(
   actor => dispatch.reset(actor),
 );
 registerDispatchRoutes(app, dispatch);
+
+// pickup / delivery by the courier + operator reassignment (DLV member 3)
+// PRC can listen for deliveries with handoffs.onDelivered(event => ...)
+const handoffs = new HandoffService(orders, dispatch);
+registerHandoffRoutes(app, handoffs);
 
 app.listen(3001, () => console.log('LeChef REG: http://localhost:3001'));
