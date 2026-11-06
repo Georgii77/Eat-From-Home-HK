@@ -14,7 +14,15 @@ import type { Express, Request, Response } from 'express';
 import { readFileSync } from 'node:fs';
 import { SeedCatalog, type Restaurant } from './catalog.ts';
 import { OrderService, type Actor } from './order-service.ts';
-import { OrderError } from './order-states.ts';
+import { OrderError, type OrderStatus } from './order-states.ts';
+
+// those callbacks basically let ORD report successful readiness and reset to DLV without making the order domain depend directly on the dispatch implementation
+export type OrderReadyHandler = (event: {
+  orderId: number;
+  restaurantId: string;
+  status: OrderStatus;
+}) => void;
+export type OrderResetHandler = (actor: Actor) => void;
 
 export function createOrderService(): OrderService {
   const restaurants = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8')) as Restaurant[];
@@ -35,14 +43,32 @@ function handle(command: (req: Request, actor: Actor) => unknown, successStatus 
   };
 }
 
-export function registerOrderRoutes(app: Express, orders: OrderService = createOrderService()): OrderService {
+export function registerOrderRoutes(
+  app: Express,
+  orders: OrderService = createOrderService(),
+  onOrderReady?: OrderReadyHandler,  // DLV must know about readiness only after ORD has accepted the transition
+  onReset?: OrderResetHandler, 
+): OrderService {
   app.get('/api/orders', handle((_req, actor) => orders.listOrders(actor)));
   app.post('/api/orders', handle((req, actor) => orders.placeOrder(actor, req.body ?? {}), 201));
-  app.post('/api/orders/reset', handle((_req, actor) => orders.reset(actor)));
+  app.post('/api/orders/reset', handle((_req, actor) => {
+    const result = orders.reset(actor);
+    onReset?.(actor);
+    return result;
+  }));
   app.get('/api/orders/:id', handle((req, actor) => orders.getOrder(actor, Number(req.params.id))));
   app.get('/api/orders/:id/events', handle((req, actor) => orders.getOrderEvents(actor, Number(req.params.id))));
-  app.put('/api/orders/:id/status', handle((req, actor) =>
-    orders.changeStatus(actor, Number(req.params.id), req.body?.status, req.body?.reason)));
+  app.put('/api/orders/:id/status', handle((req, actor) => {
+    const order = orders.changeStatus(actor, Number(req.params.id), req.body?.status, req.body?.reason);
+    if (order.status === 'ready') {
+      onOrderReady?.({
+        orderId: order.id,
+        restaurantId: order.restaurantId,
+        status: order.status,
+      });
+    }
+    return order;
+  }));
   app.get('/api/queue', handle((_req, actor) => orders.queueSummary(actor)));
   app.get('/api/events', handle((_req, actor) => orders.listEvents(actor)));
   return orders;

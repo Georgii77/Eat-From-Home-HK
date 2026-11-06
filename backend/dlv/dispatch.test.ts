@@ -1,0 +1,147 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Actor } from '../ord/order-service.ts';
+import { DispatchService, type CourierSeed } from './dispatch-service.ts';
+
+
+// HOW TO RUN: 
+// from `backend/`, run `npx tsx --test ord/order.test.ts dlv/dispatch.test.ts`
+
+
+// could be changed by adding more test cases, but i think this is enough test coverage for the dispatch service, at least for now
+
+const restaurantPosition = { x: 0, y: 0 };
+
+function actor(id: number): Actor {
+  return { email: `courier${id}@lechef.com`, role: 'courier' };
+}
+
+function newService(seeds: CourierSeed[]) {
+  return new DispatchService(seeds, restaurantId =>
+    restaurantId === 'r1' ? restaurantPosition : undefined);
+}
+
+function courier(id: number, x: number, y: number): CourierSeed {
+  return { id, email: `courier${id}@lechef.com`, position: { x, y } };
+}
+
+// we want to basically simulate the ORD ready notification here
+function ready(service: DispatchService, orderId: number, status = 'ready' as const) {
+  service.orderReady({ orderId, restaurantId: 'r1', status });
+}
+
+// the nearest distance wins, whereas equal distances resolve to the smaller courier ID
+test('Offers only to the nearest idle courier, breaking ties by id', () => {
+  const dlv = newService([courier(2, 1, 0), courier(1, -1, 0), courier(3, 4, 0)]);
+  dlv.setDuty(actor(2), true);
+  dlv.setDuty(actor(1), true);
+  dlv.setDuty(actor(3), true);
+
+  ready(dlv, 1);
+
+  assert.equal(dlv.getCourier(actor(1)).offer?.orderId, 1);
+  assert.equal(dlv.getCourier(actor(2)).offer, null);
+  assert.equal(dlv.getCourier(actor(3)).offer, null);
+});
+
+// basically, a non-ready order must never reach an offer, even if a courier is idle, which is what this test is checking for
+test('Orders cannot be dispatched before they are ready', () => {
+  const dlv = newService([courier(1, 1, 0)]);
+  dlv.setDuty(actor(1), true);
+
+  assert.throws(() => dlv.orderReady({
+    orderId: 1,
+    restaurantId: 'r1',
+    status: 'preparing',
+  }), /Only ready orders/);
+  assert.equal(dlv.getCourier(actor(1)).offer, null);
+});
+
+// the test checks that a decline leaves the order queued and the next available courier receives it
+test('declining takes the courier off duty and offers the order to the next courier', () => {
+  const dlv = newService([courier(1, 1, 0), courier(2, 2, 0)]);
+  dlv.setDuty(actor(1), true);
+  dlv.setDuty(actor(2), true);
+  ready(dlv, 1);
+
+  dlv.declineOffer(actor(1), 1);
+
+  assert.equal(dlv.getCourier(actor(1)).state, 'offline');
+  assert.equal(dlv.getCourier(actor(2)).offer?.orderId, 1);
+});
+
+// this test checks that orders wait without a courier and retry when one becomes idle
+test('orders wait without a courier and retry when one becomes idle', () => {
+  const dlv = newService([courier(1, 1, 0)]);
+  const operator: Actor = { email: 'operator@lechef.com', role: 'operator' };
+  dlv.setDuty(actor(1), true);
+  ready(dlv, 1);
+  dlv.acceptOffer(actor(1), 1);
+
+  ready(dlv, 2);
+  assert.deepEqual(dlv.listQueuedOrders(operator).map(order => order.orderId), [2]);
+
+  dlv.startCarrying(actor(1), 1);
+  dlv.completeDelivery(actor(1), 1);
+
+  assert.equal(dlv.getCourier(actor(1)).offer?.orderId, 2);
+  assert.deepEqual(dlv.listQueuedOrders(operator), []);
+});
+
+// this one checks that active assignment blocks a second offer and both assigned/carrying duty-off attempts
+test('a courier cannot accept another order or go offline with an active order', () => {
+  const dlv = newService([courier(1, 1, 0)]);
+  dlv.setDuty(actor(1), true);
+  ready(dlv, 1);
+  dlv.acceptOffer(actor(1), 1);
+
+  ready(dlv, 2);
+  assert.equal(dlv.getCourier(actor(1)).offer, null);
+  assert.throws(() => dlv.setDuty(actor(1), false), /cannot go offline/);
+  dlv.startCarrying(actor(1), 1);
+  assert.throws(() => dlv.setDuty(actor(1), false), /cannot go offline/);
+  assert.deepEqual(dlv.listQueuedOrders({ email: 'operator@lechef.com', role: 'operator' })
+    .map(order => order.orderId), [2]);
+});
+
+// this one checks that courier cannot steal another courier's offer, and queue inspection is only for operators
+test('couriers can only accept their own offer; the dispatch queue is operator-only', () => {
+  const dlv = newService([courier(1, 1, 0), courier(2, 2, 0)]);
+  dlv.setDuty(actor(1), true);
+  dlv.setDuty(actor(2), true);
+  ready(dlv, 1);
+
+  assert.throws(() => dlv.acceptOffer(actor(2), 1), /not offered/);
+  assert.throws(() => dlv.listQueuedOrders(actor(1)), /Only operators/);
+  assert.throws(() => dlv.setDuty({ email: 'customer@lechef.com', role: 'customer' }, true), /Only couriers/);
+});
+
+// declining removes eligibility, and going on duty later triggers another dispatch attempt
+test('a declined order stays queued and is offered after a courier returns on duty', () => {
+  const dlv = newService([courier(1, 1, 0)]);
+  const operator: Actor = { email: 'operator@lechef.com', role: 'operator' };
+  dlv.setDuty(actor(1), true);
+  ready(dlv, 1);
+
+  dlv.declineOffer(actor(1), 1);
+  assert.deepEqual(dlv.listQueuedOrders(operator).map(order => order.orderId), [1]);
+
+  dlv.setDuty(actor(1), true);
+  assert.equal(dlv.getCourier(actor(1)).offer?.orderId, 1);
+});
+
+// this is to ensure only an operator may reset DLV, and reset restores offline couriers and an empty queue
+test('operator reset clears queued orders and restores couriers to offline', () => {
+  const dlv = newService([courier(1, 1, 0)]);
+  const operator: Actor = { email: 'operator@lechef.com', role: 'operator' };
+  dlv.setDuty(actor(1), true);
+  ready(dlv, 1);
+  dlv.declineOffer(actor(1), 1);
+  assert.deepEqual(dlv.listQueuedOrders(operator).map(order => order.orderId), [1]);
+
+  assert.throws(() => dlv.reset(actor(1)), /Only operators/);
+  dlv.reset(operator);
+
+  assert.equal(dlv.getCourier(actor(1)).state, 'offline');
+  assert.deepEqual(dlv.listQueuedOrders(operator), []);
+});
