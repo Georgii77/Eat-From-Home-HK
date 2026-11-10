@@ -4,13 +4,16 @@
 // anything else goes to the default in BaseOrderState which just throws an error.
 // so you can't skip a step because there's no method that does it.
 //
-// placed -> accepted -> preparing -> ready   (ready -> picked_up is the courier part, not this phase)
+// placed -> accepted -> preparing -> ready -> picked_up -> delivered
+//   (picked_up and delivered are confirmed by the assigned courier, phase 3 DLV)
 // placed -> rejected                         (needs a reason, final)
 // placed / accepted / preparing -> cancelled (final, who can cancel is checked in OrderService)
 
 import type { Order } from './order.ts';
 
-export type OrderStatus = 'placed' | 'accepted' | 'rejected' | 'preparing' | 'ready' | 'cancelled';
+export type OrderStatus =
+  | 'placed' | 'accepted' | 'rejected' | 'preparing' | 'ready' | 'cancelled'
+  | 'picked_up' | 'delivered';
 
 // error for anything ORD refuses (bad transition, no permission, sold out item etc.)
 // the routes send the message back as { error } so it shows in the dashboard console
@@ -24,6 +27,8 @@ export interface OrderState {
   startPreparing(order: Order): void;
   markReady(order: Order): void;
   cancel(order: Order): void;
+  pickUp(order: Order): void;
+  deliver(order: Order): void;
 }
 
 // by default every move is not allowed, each state below only overrides the ones it allows
@@ -36,6 +41,8 @@ abstract class BaseOrderState implements OrderState {
   startPreparing(order: Order): void { this.refuse(order, 'preparing'); }
   markReady(order: Order): void { this.refuse(order, 'ready'); }
   cancel(order: Order): void { this.refuse(order, 'cancelled'); }
+  pickUp(order: Order): void { this.refuse(order, 'picked_up'); }
+  deliver(order: Order): void { this.refuse(order, 'delivered'); }
 
   protected refuse(order: Order, target: OrderStatus): never {
     if (this.isFinal) {
@@ -43,7 +50,7 @@ abstract class BaseOrderState implements OrderState {
     }
     throw new OrderError(
       `Order #${order.id} is '${this.name}' and cannot become '${target}'. ` +
-      `Lifecycle: placed -> accepted -> preparing -> ready, with no skipped steps (reject only while placed).`
+      `Lifecycle: placed -> accepted -> preparing -> ready -> picked_up -> delivered, with no skipped steps (reject only while placed).`
     );
   }
 }
@@ -70,10 +77,22 @@ class PreparingState extends BaseOrderState {
   cancel(order: Order): void { order.changeState(OrderStates.cancelled); }
 }
 
-// last state we need for phase 2. when the courier part (DLV) gets added, pickUp() only goes here,
-// so an order can't be picked up before it's ready
+// pickUp() is only allowed here, so an order can't be picked up before it's ready (R-ORD-04)
 class ReadyState extends BaseOrderState {
   readonly name = 'ready';
+  pickUp(order: Order): void { order.changeState(OrderStates.picked_up); }
+}
+
+// the courier has the order, the only move left is delivering it
+class PickedUpState extends BaseOrderState {
+  readonly name = 'picked_up';
+  deliver(order: Order): void { order.changeState(OrderStates.delivered); }
+}
+
+// delivered closes the delivery. the operator refund (delivered -> refunded) is the PRC part,
+// so it will be added here by whoever owns R-PRC-05
+class DeliveredState extends BaseOrderState {
+  readonly name = 'delivered';
 }
 
 class RejectedState extends BaseOrderState {
@@ -94,4 +113,6 @@ export const OrderStates: Record<OrderStatus, OrderState> = {
   preparing: new PreparingState(),
   ready: new ReadyState(),
   cancelled: new CancelledState(),
+  picked_up: new PickedUpState(),
+  delivered: new DeliveredState(),
 };

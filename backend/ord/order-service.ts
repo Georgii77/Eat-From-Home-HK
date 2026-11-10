@@ -125,6 +125,28 @@ export class OrderService {
     return this.view(order);
   }
 
+  // ----- courier handoffs (phase 3, called by dlv/handoff-service.ts) -----
+  // these are not in PUT /api/orders/:id/status on purpose: the handoff service first checks
+  // that the courier is the one assigned to this order, then calls these
+
+  // ready -> picked_up (the State pattern refuses it from any other state, R-ORD-04)
+  confirmPickup(actor: Actor, orderId: number) {
+    return this.courierTransition(actor, orderId, order => order.pickUp());
+  }
+
+  // picked_up -> delivered
+  confirmDelivery(actor: Actor, orderId: number) {
+    return this.courierTransition(actor, orderId, order => order.deliver());
+  }
+
+  // operator reassigned the order to another courier (R-DLV-02). the order state doesn't change,
+  // but we still save it in the event log so there's a record of who did it and why
+  recordReassignment(actor: Actor, orderId: number, reason: string) {
+    if (actor.role !== 'operator') throw new OrderError('Only operators can reassign an order.');
+    const order = this.findOrder(orderId);
+    return this.record(order, actor, order.status, reason);
+  }
+
   // operator only: goes back to the starting state (no orders, empty queues, no events)
   reset(actor: Actor) {
     if (actor.role !== 'operator') throw new OrderError('Only operators can restore the initial state.');
@@ -198,13 +220,30 @@ export class OrderService {
     if (!this.isStaffOf(actor, order.restaurantId)) throw new OrderError('You can only manage orders of your own restaurant.');
   }
 
-  // who can see an order: operator = all, customer = their own, restaurant = their restaurant's, courier = ready ones (for later)
+  private courierTransition(actor: Actor, orderId: number, move: (order: Order) => void) {
+    if (actor.role !== 'courier') throw new OrderError('Only the assigned courier can confirm pickup or delivery.');
+    const order = this.findOrder(orderId);
+    const from = order.status;
+    move(order);
+    this.record(order, actor, from);
+    return this.view(order);
+  }
+
+  private findOrder(orderId: number): Order {
+    if (!Number.isInteger(orderId)) throw new OrderError('Order id must be a number.');
+    const order = this.orders.get(orderId);
+    if (!order) throw new OrderError(`Order #${orderId} was not found.`);
+    return order;
+  }
+
+  // who can see an order: operator = all, customer = their own, restaurant = their restaurant's,
+  // courier = orders waiting for pickup or on the way
   private canSee(actor: Actor, order: Order): boolean {
     switch (actor.role) {
       case 'operator': return true;
       case 'customer': return order.customerEmail === actor.email;
       case 'restaurant': return this.isStaffOf(actor, order.restaurantId);
-      case 'courier': return order.status === 'ready';
+      case 'courier': return order.status === 'ready' || order.status === 'picked_up';
     }
   }
 
