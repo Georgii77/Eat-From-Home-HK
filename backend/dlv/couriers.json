@@ -2,6 +2,6 @@
   {
     "id": 1,
     "email": "courier@lechef.com",
-    "position": { "x": 3, "y": 5 }
+    "position": { "lat": 45.5088, "lng": -73.5540 }
   }
 ]

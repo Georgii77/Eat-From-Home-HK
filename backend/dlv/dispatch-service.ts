@@ -7,7 +7,7 @@ import { todo } from 'node:test';
 
 export type CourierState = 'offline' | 'idle' | 'assigned' | 'carrying';  
 
-// each configuration record basically identifies a courier and their fixed position on the seeded grid
+// each configuration record basically identifies a courier and their fixed lat/lng position
 export type CourierSeed = {
   id: number;
   email: string;
@@ -51,6 +51,20 @@ export type CourierView = {
 };
 
 export class DlvError extends Error {}
+
+function isValidPosition(position: Position | undefined): position is Position {
+  return !!position
+    && Number.isFinite(position.lat) && Math.abs(position.lat) <= 90
+    && Number.isFinite(position.lng) && Math.abs(position.lng) <= 180;
+}
+
+// haversine distance in km: a degree of longitude is shorter than a degree of latitude away from the equator, so plain x/y maths would pick the wrong courier
+function distanceKm(a: Position, b: Position): number {
+  const rad = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2
+    + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
 
 // this is the observer contract: subscribers react when a courier becomes dispatch-eligible
 export interface CourierAvailabilityObserver {
@@ -99,8 +113,8 @@ class CourierRegistry {
         throw new DlvError('Courier configuration must have unique positive ids and emails.');
       }
       // this is to reject bad coordinates at startup rather than silently choosing a wrong courierr
-      if (!Number.isFinite(seed.position?.x) || !Number.isFinite(seed.position?.y)) {
-        throw new DlvError(`Courier ${seed.id} must have a valid grid position.`);
+      if (!isValidPosition(seed.position)) {
+        throw new DlvError(`Courier ${seed.id} must have a valid lat/lng position.`);
       }
       ids.add(seed.id);
       emails.add(email);
@@ -118,6 +132,10 @@ class CourierRegistry {
   subscribe(observer: CourierAvailabilityObserver): () => void {
     this.observers.add(observer);
     return () => this.observers.delete(observer);
+  }
+
+  all(): CourierRecord[] {
+    return this.couriers;
   }
 
   findByEmail(email: string): CourierRecord | undefined {
@@ -266,8 +284,8 @@ export class DispatchService implements CourierAvailabilityObserver {
     if (this.readyOrders.has(event.orderId) || this.assignments.has(event.orderId)) return;
 
     const position = this.restaurantPosition(event.restaurantId);
-    if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.y)) {
-      throw new DlvError(`Restaurant '${event.restaurantId}' has no valid grid position.`);
+    if (!isValidPosition(position)) {
+      throw new DlvError(`Restaurant '${event.restaurantId}' has no valid lat/lng position.`);
     }
 
     const pending: PendingOrder = {
@@ -332,6 +350,12 @@ export class DispatchService implements CourierAvailabilityObserver {
     this.offers.delete(orderId);
     this.dispatchQueuedOrders();
     return this.getCourier(actor);
+  }
+
+  // the dashboard map needs every courier's position and duty state, so this is operator-only like the dispatch queue
+  listCouriers(actor: Actor): CourierView[] {
+    if (actor.role !== 'operator') throw new DlvError('Only operators can view all couriers.');
+    return this.couriers.all().map(courier => this.couriers.view(courier, null));
   }
 
   // this is to keep dispatch visibility operator-scoped; couriers only see their own offer.
@@ -422,13 +446,13 @@ export class DispatchService implements CourierAvailabilityObserver {
     }
   }
 
-  // here we use Euclidean grid distance, then courier ID as the tie-breaker
+  // here we use great-circle (haversine) distance, then courier ID as the tie-breaker
   private nearestEligibleCourier(restaurantId: string): CourierRecord | undefined {
     const destination = this.restaurantPosition(restaurantId);
-    if (!destination) throw new DlvError(`Restaurant '${restaurantId}' has no grid position.`);
+    if (!destination) throw new DlvError(`Restaurant '${restaurantId}' has no lat/lng position.`);
     return this.couriers.eligible().sort((a, b) => {
-      const distanceA = Math.hypot(a.position.x - destination.x, a.position.y - destination.y);
-      const distanceB = Math.hypot(b.position.x - destination.x, b.position.y - destination.y);
+      const distanceA = distanceKm(a.position, destination);
+      const distanceB = distanceKm(b.position, destination);
       return distanceA - distanceB || a.id - b.id;
     })[0];
   }

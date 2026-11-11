@@ -10,7 +10,7 @@ import { DispatchService, type CourierSeed } from './dispatch-service.ts';
 
 // could be changed by adding more test cases, but i think this is enough test coverage for the dispatch service, at least for now
 
-const restaurantPosition = { x: 0, y: 0 };
+const restaurantPosition = { lat: 0, lng: 0 };
 
 function actor(id: number): Actor {
   return { email: `courier${id}@lechef.com`, role: 'courier' };
@@ -21,9 +21,21 @@ function newService(seeds: CourierSeed[]) {
     restaurantId === 'r1' ? restaurantPosition : undefined);
 }
 
-function courier(id: number, x: number, y: number): CourierSeed {
-  return { id, email: `courier${id}@lechef.com`, position: { x, y } };
+function courier(id: number, lat: number, lng: number): CourierSeed {
+  return { id, email: `courier${id}@lechef.com`, position: { lat, lng } };
 }
+
+// the dashboard map reads every courier's duty state and position, but only operators may
+test('listCouriers is operator-only and reports duty state and position', () => {
+  const dlv = newService([courier(1, 3, 5), courier(2, 0, 0)]);
+  dlv.setDuty(actor(1), true);
+  const list = dlv.listCouriers({ email: 'operator@lechef.com', role: 'operator' });
+  assert.deepEqual(list.map(c => [c.id, c.state, c.position]), [
+    [1, 'idle', { lat: 3, lng: 5 }],
+    [2, 'offline', { lat: 0, lng: 0 }],
+  ]);
+  assert.throws(() => dlv.listCouriers(actor(1)), /operators/);
+});
 
 // we want to basically simulate the ORD ready notification here
 function ready(service: DispatchService, orderId: number, status = 'ready' as const) {
@@ -45,6 +57,19 @@ test('Offers only to the nearest idle courier, breaking ties by id', () => {
 });
 
 // basically, a non-ready order must never reach an offer, even if a courier is idle, which is what this test is checking for
+// in Montreal a degree of longitude is ~70% as long as a degree of latitude, so the courier 0.012 deg east is nearer than the one 0.01 deg north
+test('nearest courier uses real distance, not raw degree differences', () => {
+  const dlv = new DispatchService(
+    [courier(1, 45.51, -73.57), courier(2, 45.5, -73.558)],
+    () => ({ lat: 45.5, lng: -73.57 }),
+  );
+  dlv.setDuty(actor(1), true);
+  dlv.setDuty(actor(2), true);
+  dlv.orderReady({ orderId: 1, restaurantId: 'r1', status: 'ready' });
+  assert.equal(dlv.getCourier(actor(2)).offer?.orderId, 1);
+  assert.equal(dlv.getCourier(actor(1)).offer, null);
+});
+
 test('Orders cannot be dispatched before they are ready', () => {
   const dlv = newService([courier(1, 1, 0)]);
   dlv.setDuty(actor(1), true);
