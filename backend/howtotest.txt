@@ -1,0 +1,5 @@
+To run the tests, just use 
+
+npx tsx --test ord/order.test.ts dlv/dispatch.test.ts dash/dash.test.ts
+
+on the cd backend

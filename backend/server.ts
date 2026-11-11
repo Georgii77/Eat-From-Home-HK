@@ -9,6 +9,8 @@ import { registerDispatchRoutes } from './dlv/dispatch-routes.ts';
 import { createDispatchService } from './dlv/dispatch-service.ts';
 import { HandoffService } from './dlv/handoff-service.ts';
 import { registerHandoffRoutes } from './dlv/handoff-routes.ts';
+import { registerDashRoutes } from './dash/map-routes.ts';
+import { DashService } from './dash/map-service.ts';
 import { getDb } from './db.ts';
 import {
   CatalogStore,
@@ -155,5 +157,19 @@ registerDispatchRoutes(app, dispatch);
 // PRC can listen for deliveries with handoffs.onDelivered(event => ...)
 const handoffs = new HandoffService(orders, dispatch);
 registerHandoffRoutes(app, handoffs);
+
+// dashboard: map data and Reset
+const dash = new DashService(catalog, orders, dispatch, email => reg.addressOf(email));
+registerDashRoutes(app, dash);
+
+// customers set their delivery address, but not while one of their orders is active
+app.put('/api/profile/address', (req, res) => {
+  try {
+    dash.assertCanChangeAddress(res.locals.user);
+    res.json(reg.setAddress(res.locals.token, req.body));
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message });
+  }
+});
 
 app.listen(3001, () => console.log('LeChef REG: http://localhost:3001'));
