@@ -139,6 +139,18 @@ export class OrderService {
     return this.courierTransition(actor, orderId, order => order.deliver());
   }
 
+  refundDelivered(actor: Actor, orderId: number) {
+    if (actor.role !== 'operator') throw new OrderError('Only operators can refund a delivered order.');
+    const order = this.findOrder(orderId);
+    if (order.status !== 'delivered') {
+      throw new OrderError(`Order #${orderId} must be delivered before it can be refunded.`);
+    }
+    const from = order.status;
+    order.refund();
+    this.record(order, actor, from, 'Refunded by operator.');
+    return this.view(order);
+  }
+
   // operator reassigned the order to another courier (R-DLV-02). the order state doesn't change,
   // but we still save it in the event log so there's a record of who did it and why
   recordReassignment(actor: Actor, orderId: number, reason: string) {
