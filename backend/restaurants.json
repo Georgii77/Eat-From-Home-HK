@@ -4,7 +4,7 @@
     "name": "LeChef Downtown",
     "type": "fine_dining",
     "status": "open",
-    "position": { "x": 5, "y": 5 },
+    "position": { "lat": 45.5017, "lng": -73.5673 },
     "staffEmails": ["restaurant@lechef.com"],
     "menu": [
       { "id": "m1", "name": "Filet Mignon", "price": 55, "status": "available" },
@@ -17,7 +17,7 @@
     "name": "Le Petit Bistro",
     "type": "fine_dining",
     "status": "paused",
-    "position": { "x": 1, "y": 8 },
+    "position": { "lat": 45.5240, "lng": -73.5810 },
     "staffEmails": [],
     "menu": [
       { "id": "m4", "name": "Duck Confit", "price": 42, "status": "available" }

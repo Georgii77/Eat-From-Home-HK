@@ -23,11 +23,11 @@ function setup() {
     ] },
   ];
   const orders = new OrderService(new SeedCatalog(restaurants));
-  // courier 1 is closer to the restaurant (0,0) than courier 2
+  // courier 1 is closer to the restaurant (lat 0, lng 0) than courier 2
   const dispatch = new DispatchService([
-    { id: 1, email: 'courier1@lechef.com', position: { x: 1, y: 0 } },
-    { id: 2, email: 'courier2@lechef.com', position: { x: 3, y: 0 } },
-  ], id => (id === 'r1' ? { x: 0, y: 0 } : undefined));
+    { id: 1, email: 'courier1@lechef.com', position: { lat: 1, lng: 0 } },
+    { id: 2, email: 'courier2@lechef.com', position: { lat: 3, lng: 0 } },
+  ], id => (id === 'r1' ? { lat: 0, lng: 0 } : undefined));
   const handoffs = new HandoffService(orders, dispatch);
   const delivered: DeliveredOrderEvent[] = [];
   handoffs.onDelivered(event => delivered.push(event));
