@@ -5,7 +5,6 @@ import type { OrderLine } from '../ord/order.ts';
 import type { DeliveredOrderEvent } from '../dlv/handoff-service.ts';
 import { OrderError } from '../ord/order-states.ts';
 
-
 type CatalogLookup = {
   getRestaurant(id: string): { staffEmails: string[] } | undefined;
 };
@@ -51,27 +50,128 @@ export type LedgerEntry = {
 
 export class PrcError extends Error {}
 
-function roundMoney(value: number): number {
-  return Math.round(value * 100) / 100;
+// Calculate in cents to avoid floating-point rounding errors.
+function toCents(amount: number, label: string): number {
+  if (
+    typeof amount !== 'number' ||
+    !Number.isFinite(amount) ||
+    amount < 0
+  ) {
+    throw new PrcError(
+      `${label} must be a finite number of 0 or more.`
+    );
+  }
+
+  const cents = Math.round((amount + Number.EPSILON) * 100);
+
+  if (!Number.isSafeInteger(cents)) {
+    throw new PrcError(`${label} is too large to calculate safely.`);
+  }
+
+  return cents;
 }
 
-export function loadPricingFees(url = new URL('./pricing.json', import.meta.url)): PricingFees {
-  const fees = JSON.parse(readFileSync(url, 'utf8')) as PricingFees;
-  for (const key of ['deliveryFee', 'serviceFee', 'smallOrderThreshold', 'smallOrderSurcharge'] as const) {
-    if (typeof fees[key] !== 'number' || !Number.isFinite(fees[key]) || fees[key] < 0) {
-      throw new PrcError(`pricing.json field '${key}' must be a number of 0 or more.`);
-    }
+function validateFees(fees: PricingFees): void {
+  if (!fees || typeof fees !== 'object') {
+    throw new PrcError(
+      'Pricing configuration must be an object.'
+    );
   }
+
+  for (const key of [
+    'deliveryFee',
+    'serviceFee',
+    'smallOrderThreshold',
+    'smallOrderSurcharge',
+  ] as const) {
+    toCents(fees[key], `Pricing fee '${key}'`);
+  }
+}
+
+export function loadPricingFees(
+  url = new URL('./pricing.json', import.meta.url)
+): PricingFees {
+  const fees: PricingFees = JSON.parse(
+    readFileSync(url, 'utf8')
+  );
+
+  validateFees(fees);
   return fees;
 }
 
-export function computeFare(items: OrderLine[], fees: PricingFees): FareBreakdown {
-  const subtotal = roundMoney(items.reduce((sum, line) => sum + line.price * line.quantity, 0));
-  const smallOrderSurcharge = subtotal < fees.smallOrderThreshold ? fees.smallOrderSurcharge : 0;
-  const deliveryFee = fees.deliveryFee;
-  const serviceFee = fees.serviceFee;
-  const total = roundMoney(subtotal + deliveryFee + serviceFee + smallOrderSurcharge);
-  return { subtotal, deliveryFee, serviceFee, smallOrderSurcharge, total };
+// R-PRC-01: Calculate the fare using configurable fees.
+export function computeFare(
+  items: OrderLine[],
+  fees: PricingFees
+): FareBreakdown {
+  validateFees(fees);
+
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new PrcError(
+      'A fare needs at least one order line.'
+    );
+  }
+
+  const subtotalCents = items.reduce((sum, line) => {
+    if (
+      !Number.isSafeInteger(line.quantity) ||
+      line.quantity < 1
+    ) {
+      throw new PrcError(
+        'Order line quantity must be a positive whole number.'
+      );
+    }
+
+    const lineCents =
+      toCents(line.price, 'Order line price') * line.quantity;
+
+    if (
+      !Number.isSafeInteger(lineCents) ||
+      !Number.isSafeInteger(sum + lineCents)
+    ) {
+      throw new PrcError(
+        'Order subtotal is too large to calculate safely.'
+      );
+    }
+
+    return sum + lineCents;
+  }, 0);
+
+  const deliveryCents = toCents(
+    fees.deliveryFee,
+    'Delivery fee'
+  );
+
+  const serviceCents = toCents(
+    fees.serviceFee,
+    'Service fee'
+  );
+
+  const surchargeCents =
+    subtotalCents <
+    toCents(fees.smallOrderThreshold, 'Small-order threshold')
+      ? toCents(fees.smallOrderSurcharge, 'Small-order surcharge')
+      : 0;
+
+  const totalCents =
+    subtotalCents +
+    deliveryCents +
+    serviceCents +
+    surchargeCents;
+
+  if (!Number.isSafeInteger(totalCents)) {
+    throw new PrcError(
+      'Order total is too large to calculate safely.'
+    );
+  }
+
+  return {
+    subtotal: subtotalCents / 100,
+    deliveryFee: deliveryCents / 100,
+    serviceFee: serviceCents / 100,
+    smallOrderSurcharge: surchargeCents / 100,
+    total: totalCents / 100,
+  };
 }
 
 export class PricingService {
@@ -84,21 +184,26 @@ export class PricingService {
     private catalog: CatalogLookup,
     private orders: OrderService,
     private courierIdByEmail: Map<string, number>,
-    fees: PricingFees = loadPricingFees(),
+    fees: PricingFees = loadPricingFees()
   ) {
-    this.fees = fees;
+    validateFees(fees);
+    this.fees = { ...fees };
   }
 
   getFees(): PricingFees {
     return { ...this.fees };
   }
 
-
+  // R-PRC-02: Create an order summary after delivery.
   recordDelivery(event: DeliveredOrderEvent): OrderSummary {
     if (this.summaries.has(event.orderId)) {
-      throw new PrcError(`Order #${event.orderId} already has a pricing summary.`);
+      throw new PrcError(
+        `Order #${event.orderId} already has a pricing summary.`
+      );
     }
+
     const fare = computeFare(event.items, this.fees);
+
     const summary: OrderSummary = {
       orderId: event.orderId,
       restaurantId: event.restaurantId,
@@ -110,7 +215,10 @@ export class PricingService {
       fare,
       deliveryEventId: event.eventId,
     };
+
     this.summaries.set(event.orderId, summary);
+
+    // R-PRC-03: Store a charge in the ledger.
     this.ledger.push({
       id: this.nextLedgerId++,
       orderId: event.orderId,
@@ -121,14 +229,19 @@ export class PricingService {
       fare: { ...fare },
       actorEmail: event.customerEmail.toLowerCase(),
     });
+
     return this.copySummary(summary);
   }
 
   getSummary(actor: Actor, orderId: number): OrderSummary {
     const summary = this.summaries.get(orderId);
+
     if (!summary || !this.canSee(actor, summary)) {
-      throw new PrcError(`Order summary #${orderId} was not found.`);
+      throw new PrcError(
+        `Order summary #${orderId} was not found.`
+      );
     }
+
     return this.copySummary(summary);
   }
 
@@ -139,27 +252,54 @@ export class PricingService {
       .map(summary => this.copySummary(summary));
   }
 
-
+  // Only operators may view the full financial ledger.
   listLedger(actor: Actor): LedgerEntry[] {
-    return this.ledger.map(entry => this.copyLedger(entry));
+    if (actor.role !== 'operator') {
+      throw new PrcError(
+        'Only operators can view the full pricing ledger.'
+      );
+    }
+
+    return this.ledger.map(entry =>
+      this.copyLedger(entry)
+    );
   }
 
-
   refund(actor: Actor, orderId: number) {
-    if (actor.role !== 'operator') throw new PrcError('Only operators can refund a delivered order.');
+    if (actor.role !== 'operator') {
+      throw new PrcError(
+        'Only operators can refund a delivered order.'
+      );
+    }
+
     const summary = this.summaries.get(orderId);
-    if (!summary) throw new PrcError(`Order summary #${orderId} was not found.`);
-    if (summary.status === 'refunded') throw new PrcError(`Order #${orderId} was already refunded.`);
+
+    if (!summary) {
+      throw new PrcError(
+        `Order summary #${orderId} was not found.`
+      );
+    }
+
+    if (summary.status === 'refunded') {
+      throw new PrcError(
+        `Order #${orderId} was already refunded.`
+      );
+    }
 
     let order;
+
     try {
       order = this.orders.refundDelivered(actor, orderId);
     } catch (error) {
-      if (error instanceof OrderError) throw new PrcError(error.message);
+      if (error instanceof OrderError) {
+        throw new PrcError(error.message);
+      }
+
       throw error;
     }
 
     const refundedAt = order.updatedAt;
+
     summary.status = 'refunded';
     summary.refundedAt = refundedAt;
 
@@ -181,32 +321,61 @@ export class PricingService {
   }
 
   reset(actor: Actor): void {
-    if (actor.role !== 'operator') throw new PrcError('Only operators can reset pricing and the ledger.');
+    if (actor.role !== 'operator') {
+      throw new PrcError(
+        'Only operators can reset pricing and the ledger.'
+      );
+    }
+
     this.summaries.clear();
     this.ledger = [];
     this.nextLedgerId = 1;
   }
 
-  private canSee(actor: Actor, summary: OrderSummary): boolean {
+  private canSee(
+    actor: Actor,
+    summary: OrderSummary
+  ): boolean {
     switch (actor.role) {
       case 'operator':
         return true;
+
       case 'customer':
-        return summary.customerEmail === actor.email.toLowerCase();
+        return (
+          summary.customerEmail === actor.email.toLowerCase()
+        );
+
       case 'restaurant': {
-        const restaurant = this.catalog.getRestaurant(summary.restaurantId);
-        return restaurant?.staffEmails.includes(actor.email.toLowerCase()) ?? false;
+        const restaurant = this.catalog.getRestaurant(
+          summary.restaurantId
+        );
+
+        return (
+          restaurant?.staffEmails.includes(
+            actor.email.toLowerCase()
+          ) ?? false
+        );
       }
+
       case 'courier': {
-        const courierId = this.courierIdByEmail.get(actor.email.toLowerCase());
-        return courierId !== undefined && summary.courierId === courierId;
+        const courierId = this.courierIdByEmail.get(
+          actor.email.toLowerCase()
+        );
+
+        return (
+          courierId !== undefined &&
+          summary.courierId === courierId
+        );
       }
+
       default:
         return false;
     }
   }
 
-  private copySummary(summary: OrderSummary): OrderSummary {
+  private copySummary(
+    summary: OrderSummary
+  ): OrderSummary {
     return {
       ...summary,
       items: summary.items.map(item => ({ ...item })),
@@ -214,10 +383,14 @@ export class PricingService {
     };
   }
 
-  private copyLedger(entry: LedgerEntry): LedgerEntry {
+  private copyLedger(
+    entry: LedgerEntry
+  ): LedgerEntry {
     return {
       ...entry,
-      ...(entry.fare ? { fare: { ...entry.fare } } : {}),
+      ...(entry.fare
+        ? { fare: { ...entry.fare } }
+        : {}),
     };
   }
 }
