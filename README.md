@@ -28,7 +28,7 @@ Just copy that link and paste it on a web browser, and you should be able to tes
 
 Run from `./backend`:
 ```powershell or bash
-npx tsx --test ord/order.test.ts dlv/dispatch.test.ts
+npx tsx --test ord/order.test.ts dlv/dispatch.test.ts dash/dash.test.ts
 ```
 
 The tests cover nearest/tie selection for the couriers, rejecting dispatch before `ready`, decline and re-offer behavior, no-courier queue retry, role restrictions, single active assignment, duty-off guards, and operator reset.
