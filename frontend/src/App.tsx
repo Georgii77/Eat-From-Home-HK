@@ -46,7 +46,8 @@ type OrderStatus =
   | 'ready'
   | 'cancelled'
   | 'picked_up'
-  | 'delivered';
+  | 'delivered'
+  | 'refunded';
 
 type Order = {
   id: number;
@@ -251,49 +252,70 @@ function DeliveryMap({ view, role, showLabels, onSelect, onPick }: {
   );
 }
 
-// DASH placeholder for the "Pricing & History" tab (R-DASH-01). Search App.tsx for PricingHistory to find it.
-// NON-FUNCTIONAL ON PURPOSE: the screens are laid out, but nothing here talks to PRC yet, because pricing, refunds
-// and the ledger do not exist in the backend.
-//
-// WHAT THE SPEC ASKS DASH TO SHOW
-//   customer: view their own order history (R-DASH-01)
-//   operator: view all orders and ledgers, and refund a delivered order (R-DASH-01)
-//
-// HOW TO CONNECT IT (PRC team)
-//   1. Fill in the endpoints below (the paths are a PROPOSAL, change them to whatever PRC exposes).
-//   2. In App, load the data when this tab opens (navigate('pricing')), and pass it in through the optional props
-//      `ledger`, `summaries` and `onRefund`. Until a prop is passed, its part of the screen stays in the "not connected" state.
-//   3. Add the refund state in ORD (delivered -> refunded, R-PRC-05); `onRefund` is the command the button calls.
-//
-// PROPOSED CONTRACT (not implemented anywhere yet)
-//   GET  /api/prc/ledger                  operator: every ledger entry          -> LedgerEntry[]
-//   GET  /api/prc/orders/:orderId/summary customer/operator: price breakdown    -> PriceSummary
-//   POST /api/prc/orders/:orderId/refund  operator: refund a delivered order    -> LedgerEntry (the refund entry)
-//   PRC hears about deliveries through handoffs.onDelivered(event => ...) in dlv/handoff-service.ts (R-PRC-01..03).
+// DASH Pricing & History tab (R-DASH-01), fed by PRC:
+//   GET  /api/prc/history
+//   GET  /api/prc/ledger                  operator
+//   POST /api/prc/orders/:orderId/refund  operator
 
 type LedgerEntry = {
-  id: string; // ledger entry id
+  id: string;
   orderId: number;
-  type: string; // e.g. 'charge' or 'refund' (PRC decides)
-  amount: number; // refunds negative, if PRC wants that
+  type: string;
+  amount: number;
   createdAt: string;
-  eventId?: string; // the ORD event id the entry came from (R-ORD-05)
 };
 
 type PriceSummary = {
   orderId: number;
-  lines: Array<{ label: string; amount: number }>; // items, fees, taxes ... whatever PRC computes
+  lines: Array<{ label: string; amount: number }>;
   total: number;
+  status: string;
 };
 
-const notConnected = 'Not connected: waiting for the PRC module.';
+type PrcOrderSummary = {
+  orderId: number;
+  status: 'delivered' | 'refunded';
+  fare: {
+    subtotal: number;
+    deliveryFee: number;
+    serviceFee: number;
+    smallOrderSurcharge: number;
+    total: number;
+  };
+};
 
-function PricingHistory({ role, orders, ledger, summaries, onRefund }: {
+type PrcLedgerEntry = {
+  id: number;
+  orderId: number;
+  type: 'charge' | 'refund';
+  amount: number;
+  recordedAt: string;
+};
+
+function toPriceSummary(summary: PrcOrderSummary): PriceSummary {
+  const lines = [
+    { label: 'Subtotal', amount: summary.fare.subtotal },
+    { label: 'Delivery', amount: summary.fare.deliveryFee },
+    { label: 'Service', amount: summary.fare.serviceFee },
+  ];
+  if (summary.fare.smallOrderSurcharge > 0) {
+    lines.push({ label: 'Small-order', amount: summary.fare.smallOrderSurcharge });
+  }
+  return {
+    orderId: summary.orderId,
+    lines,
+    total: summary.fare.total,
+    status: summary.status,
+  };
+}
+
+function PricingHistory({ role, orders, ledger, summaries, onRefund, busy }: {
   role: 'customer' | 'operator';
   orders: Order[];
-  ledger?: LedgerEntry[]; // operator: stays undefined until PRC provides it
-  summaries?: Record<number, PriceSummary>; // by order id, same
-  onRefund?: (orderId: number) => void; // operator: the refund command, same
+  ledger?: LedgerEntry[];
+  summaries?: Record<number, PriceSummary>;
+  onRefund?: (orderId: number) => void;
+  busy?: boolean;
 }) {
   const box = { border: '1px solid #ddd', borderRadius: 8, padding: 16, marginBottom: 16 };
   const cell = { textAlign: 'left' as const, padding: '4px 12px 4px 0' };
@@ -301,10 +323,6 @@ function PricingHistory({ role, orders, ledger, summaries, onRefund }: {
   return (
     <section style={box}>
       <h3>Pricing &amp; History</h3>
-
-      <p style={{ color: '#b00020' }}>
-        Preview only. Price breakdowns, refunds and the ledger will come from the PRC module and are not connected yet.
-      </p>
 
       <h4>{role === 'operator' ? 'All orders' : 'My order history'}</h4>
       {orders.length === 0 ? (
@@ -323,33 +341,36 @@ function PricingHistory({ role, orders, ledger, summaries, onRefund }: {
             </tr>
           </thead>
           <tbody>
-            {orders.map(order => (
-              <tr key={order.id}>
-                <td style={cell}>#{order.id}</td>
-                <td style={cell}>{order.restaurantName}</td>
-                <td style={cell}>{order.itemName}</td>
-                <td style={cell}>{order.status}</td>
-                <td style={cell}>{order.total.toFixed(2)}</td>
-                <td style={cell}>
-                  {summaries?.[order.id]
-                    ? summaries[order.id].lines.map(line => `${line.label} ${line.amount.toFixed(2)}`).join(', ')
-                    : '—'}
-                </td>
-                {role === 'operator' && (
+            {orders.map(order => {
+              const summary = summaries?.[order.id];
+              const charged = summary?.total ?? order.total;
+              return (
+                <tr key={order.id}>
+                  <td style={cell}>#{order.id}</td>
+                  <td style={cell}>{order.restaurantName}</td>
+                  <td style={cell}>{order.itemName}</td>
+                  <td style={cell}>{order.status}</td>
+                  <td style={cell}>{charged.toFixed(2)}</td>
                   <td style={cell}>
-                    {order.status === 'delivered' && (
-                      <button
-                        disabled={!onRefund}
-                        title={onRefund ? 'Refund this order' : notConnected}
-                        onClick={() => onRefund?.(order.id)}
-                      >
-                        Refund
-                      </button>
-                    )}
+                    {summary
+                      ? summary.lines.map(line => `${line.label} ${line.amount.toFixed(2)}`).join(', ')
+                      : '—'}
                   </td>
-                )}
-              </tr>
-            ))}
+                  {role === 'operator' && (
+                    <td style={cell}>
+                      {order.status === 'delivered' && (
+                        <button
+                          disabled={busy || !onRefund}
+                          onClick={() => onRefund?.(order.id)}
+                        >
+                          Refund
+                        </button>
+                      )}
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}
@@ -358,7 +379,7 @@ function PricingHistory({ role, orders, ledger, summaries, onRefund }: {
         <>
           <h4>Ledger</h4>
           {ledger === undefined ? (
-            <p>{notConnected}</p>
+            <p>Loading ledger…</p>
           ) : ledger.length === 0 ? (
             <p>No ledger entries yet.</p>
           ) : (
@@ -416,6 +437,8 @@ export default function App() {
   const [restaurantStatus, setRestaurantStatus] = useState<Record<string, Restaurant['status']>>({});
   const [courierView, setCourierView] = useState<CourierView | null>(null);
   const [dispatchQueue, setDispatchQueue] = useState<DispatchEntry[]>([]);
+  const [priceSummaries, setPriceSummaries] = useState<Record<number, PriceSummary>>({});
+  const [ledger, setLedger] = useState<LedgerEntry[] | undefined>(undefined);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState('');
   const [selectedItemId, setSelectedItemId] = useState('');
   const [itemName, setItemName] = useState('');
@@ -831,6 +854,62 @@ export default function App() {
     });
   }
 
+  function loadPricing() {
+    void run(async () => {
+      const result = await request<Order[]>('/orders');
+      setOrders(result);
+
+      const history = await request<PrcOrderSummary[]>('/prc/history');
+      const mapped: Record<number, PriceSummary> = {};
+      for (const summary of history) {
+        mapped[summary.orderId] = toPriceSummary(summary);
+      }
+      setPriceSummaries(mapped);
+
+      if (user?.role === 'operator') {
+        const entries = await request<PrcLedgerEntry[]>('/prc/ledger');
+        setLedger(entries.map(entry => ({
+          id: String(entry.id),
+          orderId: entry.orderId,
+          type: entry.type,
+          amount: entry.amount,
+          createdAt: entry.recordedAt,
+        })));
+      } else {
+        setLedger(undefined);
+      }
+
+      setNotice(`Loaded ${history.length} priced order(s).`);
+    });
+  }
+
+  function refundOrder(orderId: number) {
+    void run(async () => {
+      const result = await request<{ summary: PrcOrderSummary; order: Order }>(
+        `/prc/orders/${orderId}/refund`,
+        'POST',
+      );
+      setOrders(old =>
+        old.map(order => (order.id === orderId ? result.order : order)),
+      );
+      setPriceSummaries(old => ({
+        ...old,
+        [orderId]: toPriceSummary(result.summary),
+      }));
+      if (user?.role === 'operator') {
+        const entries = await request<PrcLedgerEntry[]>('/prc/ledger');
+        setLedger(entries.map(entry => ({
+          id: String(entry.id),
+          orderId: entry.orderId,
+          type: entry.type,
+          amount: entry.amount,
+          createdAt: entry.recordedAt,
+        })));
+      }
+      setNotice(`Order #${orderId} refunded.`);
+    });
+  }
+
   // REG: Logout
   function logout() {
     void run(async () => {
@@ -851,6 +930,8 @@ export default function App() {
         setMenuRestaurant(null);
         setCourierView(null);
         setDispatchQueue([]);
+        setPriceSummaries({});
+        setLedger(undefined);
         setRestaurantStatus({});
         setSelectedRestaurantId('');
         setSelectedItemId('');
@@ -914,7 +995,7 @@ export default function App() {
     }
 
     if (view === 'pricing') {
-      loadOrders(); // history and refund rows come from the orders; prices, refunds and the ledger wait for PRC
+      loadPricing();
     }
   }
 
@@ -1312,9 +1393,16 @@ export default function App() {
             </section>
           )}
 
-          {/* DASH: Pricing & History (placeholder until the PRC module exists) */}
+          {/* DASH: Pricing & History (PRC) */}
           {activeView === 'pricing' && (user.role === 'customer' || user.role === 'operator') && (
-            <PricingHistory role={user.role} orders={orders} />
+            <PricingHistory
+              role={user.role}
+              orders={orders}
+              summaries={priceSummaries}
+              ledger={user.role === 'operator' ? ledger : undefined}
+              onRefund={user.role === 'operator' ? refundOrder : undefined}
+              busy={busy}
+            />
           )}
 
           {/* DASH: Delivery (courier duty and offers, operator dispatch queue) */}

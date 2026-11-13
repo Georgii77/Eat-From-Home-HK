@@ -1,0 +1,6 @@
+{
+  "deliveryFee": 4.99,
+  "serviceFee": 1.5,
+  "smallOrderThreshold": 20,
+  "smallOrderSurcharge": 2
+}

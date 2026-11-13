@@ -9,6 +9,9 @@ import { registerDispatchRoutes } from './dlv/dispatch-routes.ts';
 import { createDispatchService } from './dlv/dispatch-service.ts';
 import { HandoffService } from './dlv/handoff-service.ts';
 import { registerHandoffRoutes } from './dlv/handoff-routes.ts';
+import type { CourierSeed } from './dlv/dispatch-service.ts';
+import { PricingService } from './prc/pricing-service.ts';
+import { registerPricingRoutes } from './prc/pricing-routes.ts';
 import { registerDashRoutes } from './dash/map-routes.ts';
 import { DashService } from './dash/map-service.ts';
 import { getDb } from './db.ts';
@@ -19,6 +22,7 @@ import {
 } from './restaurant.ts';
 const users = JSON.parse(readFileSync(new URL('./users.json', import.meta.url), 'utf8')) as NewUser[];
 const restaurants = JSON.parse(readFileSync(new URL('./restaurants.json', import.meta.url), 'utf8')) as Restaurant[];
+const courierSeeds = JSON.parse(readFileSync(new URL('./dlv/couriers.json', import.meta.url), 'utf8')) as CourierSeed[];
 const reg = new RegService(users);
 const catalog = new CatalogStore(restaurants);
 const app = express();
@@ -145,18 +149,25 @@ app.put('/api/restaurants/:id/status', (req, res) => {
 // here im basically sharing the live restaurant catalog so dispatch uses the same seeded positions as the ui
 const orders = new OrderService(catalog);
 const dispatch = createDispatchService(catalog);
+const courierIdByEmail = new Map(courierSeeds.map(courier => [courier.email.toLowerCase(), courier.id]));
+const pricing = new PricingService(catalog, orders, courierIdByEmail);
+
 registerOrderRoutes(
   app,
   orders,
   event => dispatch.orderReady(event),  // basically a ready order becomes eligible for dispatch immediately after the order update succeeds
-  actor => dispatch.reset(actor),
+  actor => {
+    dispatch.reset(actor);
+    pricing.reset(actor);
+  },
 );
 registerDispatchRoutes(app, dispatch);
 
 // pickup / delivery by the courier + operator reassignment (DLV member 3)
-// PRC can listen for deliveries with handoffs.onDelivered(event => ...)
 const handoffs = new HandoffService(orders, dispatch);
+handoffs.onDelivered(event => pricing.recordDelivery(event));
 registerHandoffRoutes(app, handoffs);
+registerPricingRoutes(app, pricing);
 
 // dashboard: map data and Reset
 const dash = new DashService(catalog, orders, dispatch, email => reg.addressOf(email));
