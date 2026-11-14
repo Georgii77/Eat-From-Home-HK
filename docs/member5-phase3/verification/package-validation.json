@@ -1,0 +1,20 @@
+{
+  "sourceArchiveUnchanged": true,
+  "sourceFilesCompared": 46,
+  "extractedSourceChanges": [],
+  "useCases": 9,
+  "pdfPages": 21,
+  "umlSources": 3,
+  "existingTests": {
+    "total": 45,
+    "passed": 42,
+    "failed": 3
+  },
+  "localChecks": {
+    "total": 7,
+    "passed": 7,
+    "note": "P5-06/07 characterize existing defects"
+  },
+  "remoteWritesPerformed": false,
+  "visualReview": "All 21 final pages rendered. Five pages with source-reference corrections visually re-reviewed; other 16 final renderings match reviewed initial renderings pixel-for-pixel."
+}

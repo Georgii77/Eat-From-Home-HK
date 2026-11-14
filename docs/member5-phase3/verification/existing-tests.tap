@@ -1,0 +1,367 @@
+TAP version 13
+# Subtest: queue bands: short under 3, building 3-5, long at 6+, paused is always long
+ok 1 - queue bands: short under 3, building 3-5, long at 6+, paused is always long
+  ---
+  duration_ms: 0.627834
+  type: 'test'
+  ...
+# Subtest: map view counts queued orders per restaurant and bands them
+ok 2 - map view counts queued orders per restaurant and bands them
+  ---
+  duration_ms: 1.478833
+  type: 'test'
+  ...
+# Subtest: couriers appear for operators only, and only while on duty
+ok 3 - couriers appear for operators only, and only while on duty
+  ---
+  duration_ms: 0.614041
+  type: 'test'
+  ...
+# Subtest: a restaurant sees only couriers that hold an order for its own restaurant
+ok 4 - a restaurant sees only couriers that hold an order for its own restaurant
+  ---
+  duration_ms: 0.39475
+  type: 'test'
+  ...
+# Subtest: a courier sees themselves (only while on duty), never another courier
+not ok 5 - a courier sees themselves (only while on duty), never another courier
+  ---
+  duration_ms: 0.642958
+  type: 'test'
+  location: '/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/dash/dash.test.ts:87:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   1
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 1
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/dash/dash.test.ts:101:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a customer sees the courier holding their order, from acceptance on, and nobody elses
+not ok 6 - a customer sees the courier holding their order, from acceptance on, and nobody elses
+  ---
+  duration_ms: 0.477834
+  type: 'test'
+  location: '/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/dash/dash.test.ts:106:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     1,
+    -     'assigned'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 1
+      1: 'assigned'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/dash/dash.test.ts:115:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: address is locked while an order is active, and free again once it is cancelled
+ok 7 - address is locked while an order is active, and free again once it is cancelled
+  ---
+  duration_ms: 0.428209
+  type: 'test'
+  ...
+# Subtest: the address lock is per customer
+ok 8 - the address lock is per customer
+  ---
+  duration_ms: 0.084959
+  type: 'test'
+  ...
+# Subtest: listCouriers is operator-only and reports duty state and position
+ok 9 - listCouriers is operator-only and reports duty state and position
+  ---
+  duration_ms: 2.205208
+  type: 'test'
+  ...
+# Subtest: Offers only to the nearest idle courier, breaking ties by id
+ok 10 - Offers only to the nearest idle courier, breaking ties by id
+  ---
+  duration_ms: 1.149708
+  type: 'test'
+  ...
+# Subtest: nearest courier uses real distance, not raw degree differences
+ok 11 - nearest courier uses real distance, not raw degree differences
+  ---
+  duration_ms: 0.202125
+  type: 'test'
+  ...
+# Subtest: Orders cannot be dispatched before they are ready
+ok 12 - Orders cannot be dispatched before they are ready
+  ---
+  duration_ms: 0.09075
+  type: 'test'
+  ...
+# Subtest: declining takes the courier off duty and offers the order to the next courier
+ok 13 - declining takes the courier off duty and offers the order to the next courier
+  ---
+  duration_ms: 0.528416
+  type: 'test'
+  ...
+# Subtest: orders wait without a courier and retry when one becomes idle
+ok 14 - orders wait without a courier and retry when one becomes idle
+  ---
+  duration_ms: 0.228708
+  type: 'test'
+  ...
+# Subtest: a courier cannot accept another order or go offline with an active order
+ok 15 - a courier cannot accept another order or go offline with an active order
+  ---
+  duration_ms: 0.177333
+  type: 'test'
+  ...
+# Subtest: couriers can only accept their own offer; the dispatch queue is operator-only
+ok 16 - couriers can only accept their own offer; the dispatch queue is operator-only
+  ---
+  duration_ms: 0.097458
+  type: 'test'
+  ...
+# Subtest: a declined order stays queued and is offered after a courier returns on duty
+ok 17 - a declined order stays queued and is offered after a courier returns on duty
+  ---
+  duration_ms: 0.286375
+  type: 'test'
+  ...
+# Subtest: operator reset clears queued orders and restores couriers to offline
+ok 18 - operator reset clears queued orders and restores couriers to offline
+  ---
+  duration_ms: 0.350333
+  type: 'test'
+  ...
+# Subtest: happy path: ready -> picked_up -> delivered, courier assigned -> carrying -> idle
+ok 19 - happy path: ready -> picked_up -> delivered, courier assigned -> carrying -> idle
+  ---
+  duration_ms: 3.399167
+  type: 'test'
+  ...
+# Subtest: cannot pick up an order that was only offered, not accepted
+ok 20 - cannot pick up an order that was only offered, not accepted
+  ---
+  duration_ms: 0.627083
+  type: 'test'
+  ...
+# Subtest: cannot confirm delivery before pickup, and nothing changes
+ok 21 - cannot confirm delivery before pickup, and nothing changes
+  ---
+  duration_ms: 0.245667
+  type: 'test'
+  ...
+# Subtest: cannot pick up twice or deliver twice
+ok 22 - cannot pick up twice or deliver twice
+  ---
+  duration_ms: 0.13025
+  type: 'test'
+  ...
+# Subtest: the State pattern refuses picked_up / delivered from the wrong state (ORD level)
+ok 23 - the State pattern refuses picked_up / delivered from the wrong state (ORD level)
+  ---
+  duration_ms: 0.129875
+  type: 'test'
+  ...
+# Subtest: only the assigned courier can confirm pickup or delivery
+ok 24 - only the assigned courier can confirm pickup or delivery
+  ---
+  duration_ms: 0.2695
+  type: 'test'
+  ...
+# Subtest: a courier cannot go offline while carrying, and holds only one order at a time
+ok 25 - a courier cannot go offline while carrying, and holds only one order at a time
+  ---
+  duration_ms: 0.222042
+  type: 'test'
+  ...
+# Subtest: operator can reassign an accepted order before pickup; it goes to the next nearest courier
+ok 26 - operator can reassign an accepted order before pickup; it goes to the next nearest courier
+  ---
+  duration_ms: 0.31225
+  type: 'test'
+  ...
+# Subtest: reassignment: operator only, not after pickup, and waits in the queue if nobody is idle
+ok 27 - reassignment: operator only, not after pickup, and waits in the queue if nobody is idle
+  ---
+  duration_ms: 0.4105
+  type: 'test'
+  ...
+# Subtest: a courier can follow the order while it is ready or on the way
+ok 28 - a courier can follow the order while it is ready or on the way
+  ---
+  duration_ms: 0.3825
+  type: 'test'
+  ...
+# Subtest: happy path: placed -> accepted -> preparing -> ready
+ok 29 - happy path: placed -> accepted -> preparing -> ready
+  ---
+  duration_ms: 2.211083
+  type: 'test'
+  ...
+# Subtest: R-ORD-04: transitions that skip a state are rejected and change nothing
+not ok 30 - R-ORD-04: transitions that skip a state are rejected and change nothing
+  ---
+  duration_ms: 1.280583
+  type: 'test'
+  location: '/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/ord/order.test.ts:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /no skipped steps/. Input:
+    
+    "Error: Order #1 is 'accepted' and cannot become 'ready'. "
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: "Order #1 is 'accepted' and cannot become 'ready'. "
+  stack: |-
+    AcceptedState.refuse (/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/ord/order-states.ts:53:11)
+    AcceptedState.markReady (/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/ord/order-states.ts:43:40)
+    Order.markReady (/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/ord/order.ts:33:34)
+    OrderService.changeStatus (/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/ord/order-service.ts:116:15)
+    <anonymous> (/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/ord/order.test.ts:50:27)
+    getActual (node:assert:609:5)
+    Function.throws (node:assert:757:24)
+    TestContext.<anonymous> (/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/ord/order.test.ts:50:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/Users/heshamrabie/Desktop/UNIVERSITY/Fall 2026/SOEN 343/Member5_P3_kit/reference/Eat-From-Home-HK-main/backend/ord/order.test.ts:50:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: R-ORD-04: rejected is final and keeps its reason
+ok 31 - R-ORD-04: rejected is final and keeps its reason
+  ---
+  duration_ms: 0.351834
+  type: 'test'
+  ...
+# Subtest: a ready order cannot be rejected or cancelled
+ok 32 - a ready order cannot be rejected or cancelled
+  ---
+  duration_ms: 0.205792
+  type: 'test'
+  ...
+# Subtest: unknown statuses are refused
+ok 33 - unknown statuses are refused
+  ---
+  duration_ms: 0.194167
+  type: 'test'
+  ...
+# Subtest: R-ORD-05: every transition is recorded with a unique event id
+ok 34 - R-ORD-05: every transition is recorded with a unique event id
+  ---
+  duration_ms: 0.532458
+  type: 'test'
+  ...
+# Subtest: R-ORD-05: a refused command records no event
+ok 35 - R-ORD-05: a refused command records no event
+  ---
+  duration_ms: 0.166875
+  type: 'test'
+  ...
+# Subtest: R-ORD-03: accepted orders are prepared in arrival order
+ok 36 - R-ORD-03: accepted orders are prepared in arrival order
+  ---
+  duration_ms: 0.266083
+  type: 'test'
+  ...
+# Subtest: R-ORD-03: the queue never refuses an order (no capacity limit)
+ok 37 - R-ORD-03: the queue never refuses an order (no capacity limit)
+  ---
+  duration_ms: 0.400459
+  type: 'test'
+  ...
+# Subtest: queues are per restaurant
+ok 38 - queues are per restaurant
+  ---
+  duration_ms: 0.826833
+  type: 'test'
+  ...
+# Subtest: R-ORD-02: cannot order a sold-out item or from a paused restaurant
+ok 39 - R-ORD-02: cannot order a sold-out item or from a paused restaurant
+  ---
+  duration_ms: 0.092166
+  type: 'test'
+  ...
+# Subtest: placement validates quantity, items and uses the menu price
+ok 40 - placement validates quantity, items and uses the menu price
+  ---
+  duration_ms: 0.145083
+  type: 'test'
+  ...
+# Subtest: permissions: only customers place orders
+ok 41 - permissions: only customers place orders
+  ---
+  duration_ms: 0.057666
+  type: 'test'
+  ...
+# Subtest: permissions: only staff of that restaurant accept / prepare / mark ready
+ok 42 - permissions: only staff of that restaurant accept / prepare / mark ready
+  ---
+  duration_ms: 0.071042
+  type: 'test'
+  ...
+# Subtest: permissions: cancelling
+ok 43 - permissions: cancelling
+  ---
+  duration_ms: 0.089625
+  type: 'test'
+  ...
+# Subtest: permissions: each role only sees its own orders
+ok 44 - permissions: each role only sees its own orders
+  ---
+  duration_ms: 0.120833
+  type: 'test'
+  ...
+# Subtest: reset is operator only and restores the initial state
+ok 45 - reset is operator only and restores the initial state
+  ---
+  duration_ms: 0.062708
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 42
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 350.612792

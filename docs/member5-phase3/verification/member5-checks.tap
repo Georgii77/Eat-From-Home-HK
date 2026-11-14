@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: P5-01: configured fare and exact threshold boundary
+ok 1 - P5-01: configured fare and exact threshold boundary
+  ---
+  duration_ms: 0.983291
+  type: 'test'
+  ...
+# Subtest: P5-02: offer keeps idle; acceptance binds; handoffs generate summary/charge
+ok 2 - P5-02: offer keeps idle; acceptance binds; handoffs generate summary/charge
+  ---
+  duration_ms: 4.238916
+  type: 'test'
+  ...
+# Subtest: P5-03: role-scoped summary/history and duplicate delivery refusal
+ok 3 - P5-03: role-scoped summary/history and duplicate delivery refusal
+  ---
+  duration_ms: 0.411667
+  type: 'test'
+  ...
+# Subtest: P5-04: operator refund appends positive typed entry, original charge remains
+ok 4 - P5-04: operator refund appends positive typed entry, original charge remains
+  ---
+  duration_ms: 0.350292
+  type: 'test'
+  ...
+# Subtest: P5-05: no courier queues; duty-on retries automatically
+ok 5 - P5-05: no courier queues; duty-on retries automatically
+  ---
+  duration_ms: 0.147209
+  type: 'test'
+  ...
+# Subtest: P5-06 FINDING: unrelated customer can read full ledger in current source
+ok 6 - P5-06 FINDING: unrelated customer can read full ledger in current source
+  ---
+  duration_ms: 0.166541
+  type: 'test'
+  ...
+# Subtest: P5-07 FINDING: cancelled order has no PRC history or ledger record
+ok 7 - P5-07 FINDING: cancelled order has no PRC history or ledger record
+  ---
+  duration_ms: 0.173875
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 250.425584
