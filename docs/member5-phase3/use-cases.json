@@ -1,0 +1,243 @@
+[
+  {
+    "id": "UC-DLV-01",
+    "req": "R-DLV-01",
+    "title": "Dispatch a ready order",
+    "actor": "Restaurant staff (initiating actor); DLV is the receiving subsystem.",
+    "description": "Make an order eligible for courier dispatch only after the restaurant has successfully marked it ready.",
+    "pre": "The initiating staff member is authenticated and belongs to the order restaurant. The order is preparing. Restaurant and courier coordinates are valid.",
+    "post": "The order remains ready. DLV records one pending ready-order record and either creates one courier offer or retains the order in the dispatch queue. No accepted assignment exists until UC-DLV-02 succeeds.",
+    "inputs": "Authenticated staff session, order ID, target status ready; server-produced order ID, restaurant ID and ready status.",
+    "outputs": "Updated ready order with lastEventId; courier offer or queued order.",
+    "steps": [
+      "Staff submits the ready command for their restaurant order.",
+      "OrderService checks role and ownership; PreparingState permits ready and ORD records an event ID.",
+      "The order route invokes the ready callback wired in server.ts.",
+      "DispatchService.orderReady verifies ready status and valid IDs/coordinates; repeated readiness is ignored.",
+      "DLV inserts the order into readyOrders and DispatchQueue, then attempts dispatch.",
+      "If an eligible courier exists, DLV offers the order using UC-DLV-02; otherwise UC-DLV-04 retains it."
+    ],
+    "alts": [
+      "A non-ready event is rejected before queue/offer mutation (R-DLV-01).",
+      "An unauthorized staff member or skipped ORD transition is refused (R-REG-02, R-ORD-04).",
+      "No eligible courier is a valid queued outcome, not an order rejection (R-DLV-04)."
+    ],
+    "code": "backend/ord/order-routes.ts:61; backend/dlv/dispatch-service.ts:277; backend/server.ts (ready callback)",
+    "fig": "B1, B3",
+    "tests": "dispatch.test.ts:73; order.test.ts:44; P5-05"
+  },
+  {
+    "id": "UC-DLV-02",
+    "req": "R-DLV-02",
+    "title": "Offer, accept or reassign a delivery",
+    "actor": "Courier; Platform Operator for the reassignment extension.",
+    "description": "Offer a ready order to the nearest eligible courier, let only that courier accept it, and preserve an accepted binding unless an operator explicitly reassigns it before pickup.",
+    "pre": "A ready order is pending. Eligible couriers are idle, on duty and have no outstanding offer. Acceptance requires an existing offer to the authenticated configured courier.",
+    "post": "On acceptance the courier is assigned, activeOrderId identifies exactly this order, the offer is removed and the order leaves the waiting queue. The order remains ready. Operator reassignment releases the old binding and reoffers or queues the order.",
+    "inputs": "Ready-order restaurant position, seeded courier IDs/positions; courier session and offered order ID; operator session and order ID for reassignment.",
+    "outputs": "Courier view or reassignment result with previousCourierId, offeredTo, eventId and reason.",
+    "steps": [
+      "DLV selects eligible couriers and ranks them by distance, breaking equal distances by lowest courier ID.",
+      "DLV reserves one offer for the selected courier. An offer alone leaves courier.state idle.",
+      "The courier views and accepts their own offer.",
+      "DLV checks offer ownership and courier availability, sets activeOrderId and state assigned, and removes the offer and queue entry.",
+      "DLV retries other queued orders without changing this accepted assignment."
+    ],
+    "alts": [
+      "Decline or duty-off with a pending offer clears that offer, sets the courier offline and immediately retries the waiting order with another eligible courier.",
+      "Operator reassignment before pickup releases the old courier to offline, moves the order to the queue front and retries. HandoffService records the command as an ORD event. There is no automatic stall timeout.",
+      "An unrelated courier, a second accepted order, non-operator reassignment or reassignment while carrying is refused.",
+      "Distance mismatch G1: the specification requires straight-line grid distance; the reviewed source uses Haversine distance. Figures disclose the implemented rule rather than claiming equivalence."
+    ],
+    "code": "backend/dlv/dispatch-service.ts:328,343,406,450; backend/dlv/handoff-service.ts:79",
+    "fig": "B1, B2, B3",
+    "tests": "dispatch.test.ts:46,86,117,133; handoff.test.ts:163,188"
+  },
+  {
+    "id": "UC-DLV-03",
+    "req": "R-DLV-03",
+    "title": "Manage duty and confirm safe handoffs",
+    "actor": "Courier.",
+    "description": "Manage availability and complete pickup/delivery while enforcing one active order, assignment ownership and the required order/courier state pairs.",
+    "pre": "The courier is authenticated and configured. Duty-on starts from offline. Pickup requires an accepted assignment to this courier with order ready. Delivery requires that same order picked_up and courier carrying.",
+    "post": "Duty-on yields idle and triggers retry. Pickup yields order picked_up and courier carrying. Delivery yields order delivered and courier idle with no active order; ORD records transition IDs and a delivered event is passed to PRC. Successful duty-off yields offline.",
+    "inputs": "Courier session; boolean onDuty for a duty toggle; order ID for pickup or delivery.",
+    "outputs": "Courier view; pickup/delivery result containing order and courier; delivered-event facts for PRC.",
+    "steps": [
+      "The courier goes on duty; CourierRegistry moves offline to idle and notifies availability observers.",
+      "After accepting an offer through UC-DLV-02, the courier confirms pickup.",
+      "HandoffService verifies activeOrderId and assigned state, asks ORD to perform ready to picked_up, then sets the courier carrying.",
+      "The courier confirms delivery; HandoffService checks ownership and carrying state.",
+      "ORD performs picked_up to delivered and records an event ID. DLV clears the assignment, sets the courier idle and immediately retries the queue.",
+      "HandoffService invokes delivered handlers with order lines, customer, courier, timestamp and delivery event ID; PRC performs UC-PRC-01 through UC-PRC-03."
+    ],
+    "alts": [
+      "Duty-off while carrying is refused. The implementation additionally refuses duty-off while assigned.",
+      "Pickup before acceptance, delivery before pickup, duplicate handoffs, a wrong courier and a second assignment are refused.",
+      "An idle courier without an offer can go offline; duty-off with a pending offer follows the decline branch of UC-DLV-02.",
+      "No physical travel, location verification or payment-provider transaction is simulated."
+    ],
+    "code": "backend/dlv/handoff-service.ts:41,54; backend/dlv/dispatch-service.ts:303; backend/ord/order-service.ts:133,138",
+    "fig": "B1, B2, B3",
+    "tests": "handoff.test.ts:47,79,88,100,125,142; P5-02"
+  },
+  {
+    "id": "UC-DLV-04",
+    "req": "R-DLV-04",
+    "title": "Queue and retry an unassigned ready order",
+    "actor": "DLV availability notification (trigger); Platform Operator observes the queue.",
+    "description": "Keep a ready order waiting when no eligible courier exists and retry automatically when a courier becomes idle.",
+    "pre": "A ready order is known to DLV and no eligible courier is available, or an availability notification occurs with waiting orders.",
+    "post": "The order stays ready until accepted/picked up. It is either still queued or has one pending offer; acceptance removes it from the internal queue. Retry never changes the fixed courier selection rule.",
+    "inputs": "Ready-order facts; courier-idle notification caused by duty-on or completed delivery; operator session for queue inspection.",
+    "outputs": "Operator-visible waiting queue; eventual courier offer; unchanged ready order if nobody qualifies.",
+    "steps": [
+      "DLV enqueues the ready order once before attempting dispatch.",
+      "If no eligible courier exists, dispatch stops and retains waiting orders.",
+      "An authenticated operator can inspect orders awaiting offers.",
+      "A courier going on duty or completing delivery causes CourierRegistry to notify DispatchService.onCourierIdle.",
+      "DLV retries queued orders in insertion order, skipping orders already offered, and applies UC-DLV-02.",
+      "Once the courier accepts, the order is removed from the queue."
+    ],
+    "alts": [
+      "If no courier qualifies during retry, the order continues waiting without a fabricated assignment.",
+      "Declining an offer clears it and retries immediately; the order remains available.",
+      "The operator queue view hides orders that already have outstanding offers, although those remain internally queued until acceptance.",
+      "Explicit operator reassignment has a queue-front exception; this is distinct from normal insertion-order retry."
+    ],
+    "code": "backend/dlv/dispatch-service.ts:75 (DispatchQueue),273,362,431; CourierRegistry.goOnDuty and completeDelivery",
+    "fig": "B1, B2, B3",
+    "tests": "dispatch.test.ts:99,145; handoff.test.ts:188; P5-05"
+  },
+  {
+    "id": "UC-PRC-01",
+    "req": "R-PRC-01",
+    "title": "Compute a deterministic delivered-order charge",
+    "actor": "DLV delivered-event publisher (supporting actor); Customer is the beneficiary.",
+    "description": "Compute the fare from captured order lines and four configured pricing values using the same deterministic rule for the same inputs.",
+    "pre": "PricingService has loaded four finite nonnegative values from pricing.json. A successful delivery publishes captured menu-price order lines. No summary exists for this order yet.",
+    "post": "A fare breakdown contains subtotal, delivery fee, service fee, applicable small-order surcharge and total rounded to two decimals. UC-PRC-02 and UC-PRC-03 retain it.",
+    "inputs": "DeliveredOrderEvent.items (price and quantity); deliveryFee, serviceFee, smallOrderThreshold and smallOrderSurcharge.",
+    "outputs": "FareBreakdown; current fee values are also readable through GET /api/prc/fees after authentication.",
+    "steps": [
+      "At service construction loadPricingFees reads pricing.json and validates all four values.",
+      "Delivery calls PricingService.recordDelivery with captured order facts.",
+      "computeFare rounds the sum of price times quantity to two decimals.",
+      "If rounded subtotal is strictly less than the threshold, apply the configured surcharge; at equality apply zero.",
+      "Add subtotal, delivery fee, service fee and surcharge, round the total to two decimals, and retain the breakdown."
+    ],
+    "alts": [
+      "An invalid configured fee throws PrcError rather than silently substituting a value.",
+      "A second recordDelivery for the same order throws and adds no duplicate charge.",
+      "The code uses numeric arithmetic and Math.round(value * 100) / 100. Same-input determinism is supported; this is not a general decimal-money library."
+    ],
+    "code": "backend/prc/pricing-service.ts:58 (loadPricingFees),68 (computeFare),97 (recordDelivery); backend/prc/pricing.json",
+    "fig": "B1, B3",
+    "tests": "P5-01, P5-02, P5-03"
+  },
+  {
+    "id": "UC-PRC-02",
+    "req": "R-PRC-02",
+    "title": "View an order summary after delivery",
+    "actor": "Customer (other authorized roles may retrieve summaries within their scope).",
+    "description": "Provide a delivered-order summary showing ordered items and computed fare, with later refund status if applicable.",
+    "pre": "The user is authenticated. A successful delivery has created a pricing summary. The requesting user is authorized for that order under UC-PRC-04.",
+    "post": "The authorized user receives a copy of the summary. Reading it does not mutate the order, fare or ledger.",
+    "inputs": "Authenticated user and order ID for GET /api/prc/orders/:orderId/summary, or the history request used by the current dashboard.",
+    "outputs": "Order ID, restaurant ID, customer email, courier ID, items, deliveredAt, status, fare, deliveryEventId and optional refundedAt.",
+    "steps": [
+      "DLV invokes the delivered handler and recordDelivery constructs a summary from delivered facts and UC-PRC-01 fare.",
+      "The customer opens Pricing & History and requests a refresh (the implemented dashboard reads /api/prc/history).",
+      "PricingService filters history using canSee and returns defensive copies.",
+      "The dashboard maps the fare to subtotal, delivery, service and optional small-order rows and displays the total."
+    ],
+    "alts": [
+      "For the dedicated summary API, an absent summary or unauthorized order produces the same not-found error.",
+      "Before delivery, there is no PRC summary. Dashboard order.total is only an item subtotal fallback, not evidence of a final billed fare.",
+      "There is no push notification of the summary in the reviewed code; a subsequent authenticated read provides it."
+    ],
+    "code": "backend/prc/pricing-service.ts:97,127; backend/prc/pricing-routes.ts; frontend/src/App.tsx:295,858",
+    "fig": "B1, B3",
+    "tests": "P5-02, P5-03"
+  },
+  {
+    "id": "UC-PRC-03",
+    "req": "R-PRC-03",
+    "title": "Record a charge and inspect billing ledger",
+    "actor": "DLV delivered-event publisher for recording; Platform Operator for inspection.",
+    "description": "Retain billing entries with order ID, entry type, state at recording, timestamp and charge. The full requirement covers all orders; the reviewed implementation records delivered charges and later refunds only (G3).",
+    "pre": "A successful delivery provides order facts and a computed fare. Inspection requires authentication; operator-only ledger access is the intended role boundary but is missing in the reviewed endpoint (G2).",
+    "post": "After delivery exactly one charge entry exists for the order with status delivered. A later refund appends a separate entry with status refunded and leaves the original charge unchanged. Rejected/cancelled orders are currently absent.",
+    "inputs": "Delivered event and fare; authenticated operator ledger request; optional operator refund through UC-PRC-05.",
+    "outputs": "Ledger entries: id, orderId, type, status, amount, recordedAt, fare, actorEmail.",
+    "steps": [
+      "recordDelivery rejects duplicate summaries, then computes fare and stores the summary.",
+      "The service appends a charge entry with the delivered timestamp, fare total and customer identity.",
+      "An operator requests GET /api/prc/ledger.",
+      "The current route returns copied entries in append order. The intended operator access guard is an outstanding implementation gap."
+    ],
+    "alts": [
+      "Refund is a separate positive amount with type refund; compute a net by subtracting refund amounts from charge amounts. Do not add both as revenue.",
+      "Reset clears the in-memory ledger and restarts IDs. Persistence across restart is not implemented.",
+      "G2: listLedger ignores actor.role and the route has no extra role check, so any authenticated user can currently obtain the entire ledger.",
+      "G3: only delivered and refunded records/timestamps are stored in PRC, rather than all order outcomes and lifecycle timestamps. ORD EventLog separately stores transitions."
+    ],
+    "code": "backend/prc/pricing-service.ts:97,143,148,183; backend/prc/pricing-routes.ts:35; backend/ord/event-log.ts",
+    "fig": "B1, B3",
+    "tests": "P5-02, P5-04; finding checks P5-06 and P5-07"
+  },
+  {
+    "id": "UC-PRC-04",
+    "req": "R-PRC-04",
+    "title": "Read history within the authenticated role",
+    "actor": "Customer, Restaurant staff, Courier or Platform Operator.",
+    "description": "Return only authorized priced order summaries for the current actor. Apply the same visibility rule to individual summary lookup.",
+    "pre": "A user is authenticated. PRC may contain zero or more delivered/refunded summaries. Restaurant staff membership and courier email-to-ID mappings are configured.",
+    "post": "The response contains only summaries permitted by that actor: own customer orders, own restaurant orders, deliveries carried by that courier, or every summary for an operator. No state changes.",
+    "inputs": "Authenticated email and role, current catalog staff memberships and courier mapping; GET /api/prc/history.",
+    "outputs": "Authorized OrderSummary array sorted by ascending order ID, or an empty array.",
+    "steps": [
+      "The server resolves the authenticated user from the bearer session.",
+      "PricingService.listHistory evaluates canSee for each summary.",
+      "A customer matches customerEmail; restaurant staff match the restaurant staffEmails; a courier matches the summary courierId via their email mapping; an operator matches all.",
+      "The service sorts visible summaries by orderId and returns copies of items and fare.",
+      "The requesting client displays only those results."
+    ],
+    "alts": [
+      "An unrelated customer, restaurant or courier receives no matching summary. An unknown role sees none.",
+      "The backend supports all four roles, but the reviewed dashboard renders Pricing & History only for customer and operator (G4).",
+      "History is currently priced delivered/refunded summaries, not every active/rejected/cancelled order (G3). The unguarded raw ledger route G2 bypasses this scoped interface."
+    ],
+    "code": "backend/prc/pricing-service.ts:127,135,190; backend/prc/pricing-routes.ts; frontend/src/App.tsx:1398",
+    "fig": "B3 (customer read); B1/B2 supply ownership facts",
+    "tests": "P5-03; P5-06 demonstrates separate ledger bypass"
+  },
+  {
+    "id": "UC-PRC-05",
+    "req": "R-PRC-05",
+    "title": "Refund a delivered order as operator",
+    "actor": "Platform Operator.",
+    "description": "Refund one delivered order through an explicit operator command while preserving the original billing record.",
+    "pre": "The operator is authenticated. A pricing summary exists, its status is not refunded, and ORD status is delivered.",
+    "post": "ORD and summary status are refunded; refundedAt is set from the ORD update; a new refund ledger entry is appended. The original delivered charge remains unchanged. A second refund is refused.",
+    "inputs": "Operator session and order ID; POST /api/prc/orders/:orderId/refund.",
+    "outputs": "Updated summary and order with ORD event ID available on the order; separate refund entry in the ledger.",
+    "steps": [
+      "The operator selects Refund for a delivered order.",
+      "PricingService.refund checks operator role, existing summary and absence of a previous refund.",
+      "OrderService.refundDelivered verifies delivered status, invokes DeliveredState.refund and records the transition event.",
+      "PRC updates summary.status and refundedAt.",
+      "PRC appends a distinct refund entry with its own ID, positive original fare total, refunded status, timestamp and operator identity.",
+      "The endpoint returns the updated order and summary; the operator dashboard refreshes ledger data."
+    ],
+    "alts": [
+      "A non-operator is refused without changing order, summary or ledger.",
+      "Missing summary, a non-delivered ORD state or a previously refunded summary is refused.",
+      "Refund is a simulator billing record; no external payment reversal is implemented.",
+      "The original charge entry remains delivered as a historical snapshot; the current final status is in the summary and refund entry."
+    ],
+    "code": "backend/prc/pricing-service.ts:148; backend/ord/order-service.ts:142; backend/ord/order-states.ts:93; frontend/src/App.tsx:886",
+    "fig": "B1",
+    "tests": "P5-04"
+  }
+]
