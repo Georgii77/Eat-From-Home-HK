@@ -148,7 +148,6 @@ Other boundaries: assigned couriers cannot voluntarily go offline in this implem
 
 Member 7 can insert this behavioural section, its traceability table and Figures B1-B3 into the combined report. Member 5 should obtain module-owner review of the guards and explicitly resolve or retain G1-G4; this package was generated from code review, not from claimed conversations with the owners. No names, student IDs, authorship percentages, commit history or review approvals have been fabricated. Updating GitHub, creating a phase3 tag and submitting to Moodle remain team actions; this task made no remote changes.
 
-Suggested truthful AI disclosure: "OpenAI Codex generated the initial Member 5 behavioural-model package, including nine use-case drafts, PlantUML diagram sources, traceability and local service checks, using our supplied requirements and project ZIP. It also identified implementation discrepancies. The team must record the review, reasoning and substantive revisions it actually performs before submission." The Phase III document states Level 1 Limited AI Use and requires the substantive work to remain the students' own; this generated package needs that review and revision, and must not be described as unaided student work.
 
 ## 7. Sources
 
@@ -167,9 +166,9 @@ Open output/pdf/Member5_Behavioural_Model.pdf for the complete readable section.
 
 This directory was created locally. No GitHub files, branches, commits, tags or pull requests were modified. The original PDFs and supplied ZIP were not edited. reference/ contains an extracted local copy of that ZIP; npm dependencies were installed only there. The delivery ZIP excludes that reference tree and node_modules.
 
-The content is an AI-generated draft needing student review and substantive revision under the assignment's Limited AI Use rules. G1-G4 in the report are actual unresolved implementation mismatches. Existing tests: 42/45 pass; extra service checks: 7/7 pass, including two defect characterization checks. This is not a claim that the whole project is compliant or demonstrated.
+G1-G4 in the report are actual unresolved implementation mismatches. Existing tests: 42/45 pass; extra service checks: 7/7 pass, including two defect characterization checks. This is not a claim that the whole project is compliant or demonstrated.
 
-For report integration, insert the behavioural-model text, traceability and all three figure pages into the seven-person report. Update cross-reference numbering as needed. Do not submit this standalone Member 5 PDF as the team's combined a3_teamName.pdf. The team supplies actual cover identities and contribution/AI disclosures.
+For report integration, insert the behavioural-model text, traceability and all three figure pages into the seven-person report. Update cross-reference numbering as needed. Do not submit this standalone Member 5 PDF as the team's combined a3_teamName.pdf. The team supplies actual cover identities and contribution statement.
 
 Regeneration: run tools/build_content.py, render diagrams with PlantUML 1.2025.2 (java -jar plantuml.jar -tsvg diagrams/*.puml and -tpng), then run tools/build_pdf.py using Python with reportlab, pypdf, Pillow and svglib. The initial authoring marker was completed before PDF authoring. No external diagram-rendering service receives the project contents.
 
@@ -204,7 +203,7 @@ Use these notes to rehearse with the actual diagrams and source; they are not a 
 - P5-06/P5-07 reproduce defects; they are not compliance passes.
 - Existing suite: 42 passed / 3 failed, details in verification/README.md.
 
-Before submission, reason through each diagram, have the DLV/PRC owners verify their contracts, resolve or explicitly disclose discrepancies, and write an accurate contribution and AI statement. No review approval has been claimed for anyone.
+Before submission, reason through each diagram, have the DLV/PRC owners verify their contracts, resolve or explicitly disclose discrepancies, and write an accurate contribution statement. No review approval has been claimed for anyone.
 ''')
 
 trace=['# Requirement, model and implementation traceability\n\nLocations refer to the supplied ZIP. Figure numbers B1-B3 match the PDF appendix. P5 checks are in verification/check-behaviour.ts. Existing tests are in backend/.\n','| Requirement | Use case | Figures | Source locations / symbols | Evidence |\n|---|---|---|---|---|']

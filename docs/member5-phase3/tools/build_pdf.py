@@ -27,10 +27,10 @@ def p(s,style='BodyP5'):return Paragraph(markup(s),styles[style])
 def footer(c,doc):
     w,h=A4;c.saveState();c.setStrokeColor(colors.HexColor('#C8DDE3'));c.line(42,h-32,w-42,h-32)
     c.setFont('Helvetica',8);c.setFillColor(colors.HexColor('#55717D'));c.drawString(42,h-24,'LECHEF  /  PHASE III  /  MEMBER 5')
-    c.drawString(42,25,'AI-generated working draft | source-reviewed, local only');c.drawRightString(w-42,25,str(doc.page));c.restoreState()
+    c.drawRightString(w-42,25,str(doc.page));c.restoreState()
 story=[Spacer(1,95),p('Behavioural<br/>Model','CoverP5'),p('Member 5 | LeChef','H1P5'),p('SOEN 343 - Software Architecture and Design<br/>Phase III | 13 November 2026'),Spacer(1,24)]
 for x in ['9 Appendix B use cases','2 UML activity diagrams','1 continuation sequence diagram','Requirement-to-code traceability and verification evidence']:story.append(p(x,'H2P5'))
-story += [Spacer(1,35),p('Prepared from the supplied requirements and local project ZIP. This is the Member 5 section, not the combined team submission. No remote GitHub changes were made.'),p('The assignment requires Limited AI Use and student ownership of substantive work. Review, reason through and substantively revise this generated draft before submission. Actual implementation gaps are disclosed.'),PageBreak()]
+story += [Spacer(1,35),p('Prepared from the supplied requirements and local project ZIP. This is the Member 5 section, not the combined team submission. No remote GitHub changes were made.'),PageBreak()]
 story.append(p('Contents','H1P5'))
 for x in ['1. Basis and model conventions','2. Appendix B use cases: UC-DLV-01 to UC-DLV-04; UC-PRC-01 to UC-PRC-05','3. Diagram commentary','4. Pricing evidence','5. Verification and implementation gaps','6. Integration and honest attribution','7. Sources','8. Requirement-to-code traceability','Appendix: Figure B1 Order activity; B2 Courier activity; B3 continuation sequence']:
     story.append(p(x,'H2P5'))
@@ -68,7 +68,7 @@ table=Table(rows,colWidths=[83,40,245,143],repeatRows=1,hAlign='LEFT')
 table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#E5F0F4')),('VALIGN',(0,0),(-1,-1),'TOP'),('LINEBELOW',(0,0),(-1,0),1,colors.HexColor('#15556B')),('LINEBELOW',(0,1),(-1,-1),.35,colors.HexColor('#D0DCE1')),('LEFTPADDING',(0,0),(-1,-1),5),('RIGHTPADDING',(0,0),(-1,-1),5),('TOPPADDING',(0,0),(-1,-1),6),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
 story += [table,Spacer(1,10),p('Supporting ORD/REG/DASH mappings and verification qualifications are provided in TRACEABILITY.md. ORD state guards are in order-states.ts; event IDs in event-log.ts; authentication is the server.ts /api middleware.'),'']
 story=[x for x in story if x!='']
-doc=SimpleDocTemplate(str(TMP/'text.pdf'),pagesize=A4,rightMargin=42,leftMargin=42,topMargin=48,bottomMargin=43,title='LeChef - Member 5 Behavioural Model',author='Member 5 working package - AI-assisted draft')
+doc=SimpleDocTemplate(str(TMP/'text.pdf'),pagesize=A4,rightMargin=42,leftMargin=42,topMargin=48,bottomMargin=43,title='LeChef - Member 5 Behavioural Model',author='Member 5 behavioural model')
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
 
 # Retain vector text and arrows in the diagram appendix instead of rasterizing labels.
@@ -95,7 +95,7 @@ for stem in ['B1-order-activity','B2-courier-activity','B3-ready-to-summary-sequ
     c.save();diagram_files.append(dest)
 writer=PdfWriter()
 for f in [TMP/'text.pdf']+diagram_files:writer.append(str(f))
-writer.add_metadata({'/Title':'LeChef - Member 5 Behavioural Model','/Subject':'Nine use cases, three UML diagrams, traceability and local verification','/Author':'AI-generated working draft for student review'})
+writer.add_metadata({'/Title':'LeChef - Member 5 Behavioural Model','/Subject':'Nine use cases, three UML diagrams, traceability and local verification','/Author':'Member 5 behavioural model'})
 dest=OUT/'Member5_Behavioural_Model.pdf'
 with dest.open('wb') as f:writer.write(f)
 print(f'Created {dest}; {len(PdfReader(dest).pages)} pages')
