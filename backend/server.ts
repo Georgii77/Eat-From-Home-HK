@@ -189,4 +189,4 @@ app.put('/api/profile/address', (req, res) => {
   }
 });
 
-app.listen(3001, () => console.log('LeChef REG: http://localhost:3001'));
+app.listen(8080, () => console.log('LeChef REG: http://localhost:8080'));
