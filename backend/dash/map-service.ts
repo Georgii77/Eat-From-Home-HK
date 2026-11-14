@@ -78,10 +78,12 @@ export class DashService {
     private orders: OrderService,
     private dispatch: DispatchService,
     private addressOf: (email: string) => Address | undefined,
+    // optional so demos that reset the map also clear PRC charges / history
+    private clearPricing?: (actor: Actor) => void,
   ) {}
 
   //  - restaurants: staff see only their own restaurant, everyone else sees them all
-  //  - couriers: operators see every on-duty courier, themselves,, a restaurant sees only couriers holding one of its orders
+  //  - couriers: use canSeeCourier (operator all on-duty, courier self, restaurant/customer only if holding their order)
   //  - customers also get their own address, couriers the drop-off once carrying
 
   mapView(actor: Actor): MapView {
@@ -126,28 +128,17 @@ export class DashService {
 
     const visibleIds = new Set(visible.map((restaurant) => restaurant.id)); //to check if the restaurant can see
 
-    //Courier marker production
-    const couriers: MapCourier[] =
-      actor.role === "operator" || actor.role === "restaurant"
-        ? this.dispatch
-            .listCouriers(DASH_READER)
-            .filter((courier) => courier.state !== "offline")
-            .filter(
-              (courier) =>
-                actor.role === "operator" ||
-                (courier.activeOrderId !== null &&
-                  visibleIds.has(
-                    this.orders.getOrder(DASH_READER, courier.activeOrderId)
-                      .restaurantId,
-                  )),
-            )
-            .map((courier) => ({
-              id: courier.id,
-              state: courier.state,
-              position: { ...courier.position },
-              orderId: courier.activeOrderId,
-            }))
-        : [];
+    // Courier markers: on-duty only, then role filter (R-DASH-02)
+    const couriers: MapCourier[] = this.dispatch
+      .listCouriers(DASH_READER)
+      .filter((courier) => courier.state !== "offline")
+      .filter((courier) => this.canSeeCourier(actor, courier, visibleIds))
+      .map((courier) => ({
+        id: courier.id,
+        state: courier.state,
+        position: { ...courier.position },
+        orderId: courier.activeOrderId,
+      }));
 
     return {
       thresholds: { buildingAt: BUILDING_AT, longAt: LONG_AT },
@@ -230,9 +221,10 @@ export class DashService {
     this.orders.reset(actor);
     this.dispatch.reset(actor);
     this.catalog.reset();
+    this.clearPricing?.(actor);
     return {
       message:
-        "Restored the seeded scenario: orders, queues, couriers, restaurants and menus.",
+        "Restored the seeded scenario: orders, queues, couriers, restaurants, menus and pricing.",
     };
   }
 }
