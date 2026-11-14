@@ -1,7 +1,6 @@
-
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import * as L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import * as L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 // a delivery address: the text a courier reads and the spot on the map
 type Address = { text: string; lat: number; lng: number };
@@ -17,7 +16,7 @@ type MenuItem = {
   id: string;
   name: string;
   price: number;
-  status: 'available' | 'sold_out';
+  status: "available" | "sold_out";
   restaurantId: string;
   restaurantName: string;
 };
@@ -26,28 +25,28 @@ type ManagedMenuItem = {
   id: string;
   name: string;
   price: number;
-  status: 'available' | 'sold_out';
+  status: "available" | "sold_out";
 };
 
 type Restaurant = {
   id: string;
   name: string;
   position: { lat: number; lng: number };
-  status: 'open' | 'paused' | 'closed';
+  status: "open" | "paused" | "closed";
   staffEmails: string[];
   menu: ManagedMenuItem[];
 };
 
 type OrderStatus =
-  | 'placed'
-  | 'accepted'
-  | 'rejected'
-  | 'preparing'
-  | 'ready'
-  | 'cancelled'
-  | 'picked_up'
-  | 'delivered'
-  | 'refunded';
+  | "placed"
+  | "accepted"
+  | "rejected"
+  | "preparing"
+  | "ready"
+  | "cancelled"
+  | "picked_up"
+  | "delivered"
+  | "refunded";
 
 type Order = {
   id: number;
@@ -70,10 +69,18 @@ type QueueSummary = {
   ready: number[];
 };
 
-type View = 'profile' | 'menu' | 'orders' | 'queue' | 'manage' | 'map' | 'delivery' | 'pricing';
+type View =
+  | "profile"
+  | "menu"
+  | "orders"
+  | "queue"
+  | "manage"
+  | "map"
+  | "delivery"
+  | "pricing";
 
 const box = {
-  border: '1px solid #ddd',
+  border: "1px solid #ddd",
   borderRadius: 8,
   padding: 16,
   marginBottom: 16,
@@ -82,22 +89,27 @@ const box = {
 // R-DASH-02/03: city map (Leaflet + OpenStreetMap tiles). The data comes from GET /api/dash/map,
 // which already decides each restaurant's queue band, so the UI only turns bands into colours.
 type Position = { lat: number; lng: number };
-type QueueBand = 'short' | 'building' | 'long';
-type CourierState = 'idle' | 'assigned' | 'carrying';
+type QueueBand = "short" | "building" | "long";
+type CourierState = "idle" | "assigned" | "carrying";
 
 type MapView = {
   thresholds: { buildingAt: number; longAt: number };
   restaurants: Array<{
     id: string;
     name: string;
-    status: 'open' | 'paused' | 'closed';
+    status: "open" | "paused" | "closed";
     position: Position;
     queueLength: number;
     band: QueueBand;
     preparing: number;
     ready: number;
   }>;
-  couriers: Array<{ id: number; state: CourierState; position: Position; orderId: number | null }>; // on duty only
+  couriers: Array<{
+    id: number;
+    state: CourierState;
+    position: Position;
+    orderId: number | null;
+  }>; // on duty only
   unplaced: Array<{ id: string; name: string }>; // restaurants with no valid lat/lng
   myAddress: Address | null; // customers: their own address
   addressLocked: boolean; // customers: an order is active, so the address cannot change
@@ -108,7 +120,7 @@ type MapView = {
 type CourierView = {
   id: number;
   email: string;
-  state: 'offline' | 'idle' | 'assigned' | 'carrying';
+  state: "offline" | "idle" | "assigned" | "carrying";
   position: Position;
   activeOrderId: number | null;
   offer: { orderId: number; restaurantId: string; offeredAt: string } | null;
@@ -116,19 +128,25 @@ type CourierView = {
 type DispatchEntry = { orderId: number; restaurantId: string; readyAt: string };
 
 const BAND_FILL: Record<QueueBand, string> = {
-  short: '#2e7d32',
-  building: '#f9a825',
-  long: '#d32f2f',
+  short: "#2e7d32",
+  building: "#f9a825",
+  long: "#d32f2f",
 };
 
 // courier state badge colour (the state name is also in the label, so colour is not the only cue)
 const COURIER_FILL: Record<CourierState, string> = {
-  idle: '#1565c0',
-  assigned: '#6a1b9a',
-  carrying: '#ef6c00',
+  idle: "#1565c0",
+  assigned: "#6a1b9a",
+  carrying: "#ef6c00",
 };
 
-function DeliveryMap({ view, role, showLabels, onSelect, onPick }: {
+function DeliveryMap({
+  view,
+  role,
+  showLabels,
+  onSelect,
+  onPick,
+}: {
   view: MapView | null;
   role: string; // decides how a courier is labelled: "You", "Your courier" or "Courier N"
   showLabels: boolean;
@@ -142,15 +160,18 @@ function DeliveryMap({ view, role, showLabels, onSelect, onPick }: {
   onPickRef.current = onPick;
   const empty =
     !view ||
-    (view.restaurants.length === 0 && view.couriers.length === 0 && !view.myAddress && !view.delivery?.address);
+    (view.restaurants.length === 0 &&
+      view.couriers.length === 0 &&
+      !view.myAddress &&
+      !view.delivery?.address);
 
   useEffect(() => {
     if (!view || empty || !container.current) return;
 
     const map = L.map(container.current);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors',
+      attribution: "&copy; OpenStreetMap contributors",
     }).addTo(map);
 
     const points: L.LatLng[] = [];
@@ -159,14 +180,17 @@ function DeliveryMap({ view, role, showLabels, onSelect, onPick }: {
       const point = L.latLng(restaurant.position.lat, restaurant.position.lng);
       points.push(point);
       L.circleMarker(point, {
-        radius: 12, color: '#222', weight: 2, fillOpacity: 1,
+        radius: 12,
+        color: "#222",
+        weight: 2,
+        fillOpacity: 1,
         fillColor: BAND_FILL[restaurant.band],
       })
         .bindTooltip(
-          `${restaurant.name} · ${restaurant.queueLength} queued${restaurant.status === 'open' ? '' : ` (${restaurant.status})`}`,
-          { permanent: showLabels, direction: 'bottom' },
+          `${restaurant.name} · ${restaurant.queueLength} queued${restaurant.status === "open" ? "" : ` (${restaurant.status})`}`,
+          { permanent: showLabels, direction: "bottom" },
         )
-        .on('click', () => onSelectRef.current(restaurant.id))
+        .on("click", () => onSelectRef.current(restaurant.id))
         .addTo(map);
     }
 
@@ -176,49 +200,79 @@ function DeliveryMap({ view, role, showLabels, onSelect, onPick }: {
       // a car on a disc coloured by state (the state is also in the label, so colour is not the only cue)
       const carIcon = L.divIcon({
         html: `<span style="display:inline-block;background:${COURIER_FILL[courier.state]};border:2px solid #fff;border-radius:50%;padding:1px 3px;font-size:18px;line-height:22px;box-shadow:0 1px 3px rgba(0,0,0,.5)">🚗</span>`,
-        className: '',
+        className: "",
         iconSize: [32, 32],
         iconAnchor: [16, 16],
       });
-      const who = role === 'courier' ? 'You' : role === 'customer' ? 'Your courier' : `Courier ${courier.id}`;
+      const who =
+        role === "courier"
+          ? "You"
+          : role === "customer"
+            ? "Your courier"
+            : `Courier ${courier.id}`;
       L.marker(point, { icon: carIcon })
-        .bindTooltip(`${who} · ${courier.state}`, { permanent: showLabels, direction: 'top', offset: [0, -16] })
+        .bindTooltip(`${who} · ${courier.state}`, {
+          permanent: showLabels,
+          direction: "top",
+          offset: [0, -16],
+        })
         .addTo(map);
     }
 
     // delivery addresses: a customer's own address, or a courier's drop-off once the order is picked up
-    const homeIcon = L.divIcon({ html: '<span style="font-size:26px">🏠</span>', className: '', iconSize: [30, 30] });
+    const homeIcon = L.divIcon({
+      html: '<span style="font-size:26px">🏠</span>',
+      className: "",
+      iconSize: [30, 30],
+    });
     const addressMarkers: Array<[Address, string]> = [];
-    if (view.myAddress) addressMarkers.push([view.myAddress, `My address: ${view.myAddress.text}`]);
+    if (view.myAddress)
+      addressMarkers.push([
+        view.myAddress,
+        `My address: ${view.myAddress.text}`,
+      ]);
     if (view.delivery?.address) {
-      addressMarkers.push([view.delivery.address, `Deliver order #${view.delivery.orderId} to: ${view.delivery.address.text}`]);
+      addressMarkers.push([
+        view.delivery.address,
+        `Deliver order #${view.delivery.orderId} to: ${view.delivery.address.text}`,
+      ]);
     }
     for (const [address, label] of addressMarkers) {
       const point = L.latLng(address.lat, address.lng);
       points.push(point);
       L.marker(point, { icon: homeIcon })
-        .bindTooltip(label, { permanent: showLabels, direction: 'top', offset: [0, -14] })
+        .bindTooltip(label, {
+          permanent: showLabels,
+          direction: "top",
+          offset: [0, -14],
+        })
         .addTo(map);
     }
 
     // choosing an address: the next click on the map reports its position
-    map.on('click', (event: L.LeafletMouseEvent) => onPickRef.current?.(event.latlng.lat, event.latlng.lng));
+    map.on("click", (event: L.LeafletMouseEvent) =>
+      onPickRef.current?.(event.latlng.lat, event.latlng.lng),
+    );
 
     // dataset bounds: zoom and centre so every marker is visible; maxZoom stops a lone marker zooming in too far
     map.fitBounds(L.latLngBounds(points), { padding: [60, 60], maxZoom: 16 });
 
-    return () => { map.remove(); };
+    return () => {
+      map.remove();
+    };
   }, [view, empty, showLabels]);
 
   // crosshair while choosing an address
   useEffect(() => {
-    if (container.current) container.current.style.cursor = onPick ? 'crosshair' : '';
+    if (container.current)
+      container.current.style.cursor = onPick ? "crosshair" : "";
   }, [onPick, empty]);
 
   // restaurants that exist but cannot be placed are named, so they are never silently missing
   const unplacedNote = view && view.unplaced.length > 0 && (
-    <p style={{ fontSize: 14, color: '#b00020' }}>
-      Not shown (no valid map position): {view.unplaced.map(entry => entry.name).join(', ')}.
+    <p style={{ fontSize: 14, color: "#b00020" }}>
+      Not shown (no valid map position):{" "}
+      {view.unplaced.map((entry) => entry.name).join(", ")}.
     </p>
   );
 
@@ -235,17 +289,23 @@ function DeliveryMap({ view, role, showLabels, onSelect, onPick }: {
   const { buildingAt, longAt } = view.thresholds;
   return (
     <>
-      <div ref={container} style={{ height: 420, border: '1px solid #ddd', borderRadius: 8 }} />
+      <div
+        ref={container}
+        style={{ height: 420, border: "1px solid #ddd", borderRadius: 8 }}
+      />
       <p style={{ fontSize: 14 }}>
-        Restaurants show the number of waiting orders:{' '}
-        <span style={{ color: BAND_FILL.short }}>●</span> short (under {buildingAt}){' '}
-        <span style={{ color: BAND_FILL.building }}>●</span> building ({buildingAt}-{longAt - 1}){' '}
-        <span style={{ color: BAND_FILL.long }}>●</span> long ({longAt}+ or paused){' '}
-        🚗 on-duty courier, coloured by state:{' '}
-        <span style={{ color: COURIER_FILL.idle }}>●</span> idle{' '}
-        <span style={{ color: COURIER_FILL.assigned }}>●</span> assigned{' '}
+        Restaurants show the number of waiting orders:{" "}
+        <span style={{ color: BAND_FILL.short }}>●</span> short (under{" "}
+        {buildingAt}) <span style={{ color: BAND_FILL.building }}>●</span>{" "}
+        building ({buildingAt}-{longAt - 1}){" "}
+        <span style={{ color: BAND_FILL.long }}>●</span> long ({longAt}+ or
+        paused) 🚗 on-duty courier, coloured by state:{" "}
+        <span style={{ color: COURIER_FILL.idle }}>●</span> idle{" "}
+        <span style={{ color: COURIER_FILL.assigned }}>●</span> assigned{" "}
         <span style={{ color: COURIER_FILL.carrying }}>●</span> carrying.
-        {(view.myAddress || view.delivery?.address) && <> 🏠 = delivery address.</>}
+        {(view.myAddress || view.delivery?.address) && (
+          <> 🏠 = delivery address.</>
+        )}
       </p>
       {unplacedNote}
     </>
@@ -274,7 +334,7 @@ type PriceSummary = {
 
 type PrcOrderSummary = {
   orderId: number;
-  status: 'delivered' | 'refunded';
+  status: "delivered" | "refunded";
   fare: {
     subtotal: number;
     deliveryFee: number;
@@ -287,19 +347,22 @@ type PrcOrderSummary = {
 type PrcLedgerEntry = {
   id: number;
   orderId: number;
-  type: 'charge' | 'refund';
+  type: "charge" | "refund";
   amount: number;
   recordedAt: string;
 };
 
 function toPriceSummary(summary: PrcOrderSummary): PriceSummary {
   const lines = [
-    { label: 'Subtotal', amount: summary.fare.subtotal },
-    { label: 'Delivery', amount: summary.fare.deliveryFee },
-    { label: 'Service', amount: summary.fare.serviceFee },
+    { label: "Subtotal", amount: summary.fare.subtotal },
+    { label: "Delivery", amount: summary.fare.deliveryFee },
+    { label: "Service", amount: summary.fare.serviceFee },
   ];
   if (summary.fare.smallOrderSurcharge > 0) {
-    lines.push({ label: 'Small-order', amount: summary.fare.smallOrderSurcharge });
+    lines.push({
+      label: "Small-order",
+      amount: summary.fare.smallOrderSurcharge,
+    });
   }
   return {
     orderId: summary.orderId,
@@ -309,22 +372,34 @@ function toPriceSummary(summary: PrcOrderSummary): PriceSummary {
   };
 }
 
-function PricingHistory({ role, orders, ledger, summaries, onRefund, busy }: {
-  role: 'customer' | 'operator';
+function PricingHistory({
+  role,
+  orders,
+  ledger,
+  summaries,
+  onRefund,
+  busy,
+}: {
+  role: "customer" | "operator";
   orders: Order[];
   ledger?: LedgerEntry[];
   summaries?: Record<number, PriceSummary>;
   onRefund?: (orderId: number) => void;
   busy?: boolean;
 }) {
-  const box = { border: '1px solid #ddd', borderRadius: 8, padding: 16, marginBottom: 16 };
-  const cell = { textAlign: 'left' as const, padding: '4px 12px 4px 0' };
+  const box = {
+    border: "1px solid #ddd",
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 16,
+  };
+  const cell = { textAlign: "left" as const, padding: "4px 12px 4px 0" };
 
   return (
     <section style={box}>
       <h3>Pricing &amp; History</h3>
 
-      <h4>{role === 'operator' ? 'All orders' : 'My order history'}</h4>
+      <h4>{role === "operator" ? "All orders" : "My order history"}</h4>
       {orders.length === 0 ? (
         <p>No orders to show.</p>
       ) : (
@@ -337,11 +412,11 @@ function PricingHistory({ role, orders, ledger, summaries, onRefund, busy }: {
               <th style={cell}>Status</th>
               <th style={cell}>Total</th>
               <th style={cell}>Price breakdown</th>
-              {role === 'operator' && <th style={cell}>Refund</th>}
+              {role === "operator" && <th style={cell}>Refund</th>}
             </tr>
           </thead>
           <tbody>
-            {orders.map(order => {
+            {orders.map((order) => {
               const summary = summaries?.[order.id];
               const charged = summary?.total ?? order.total;
               return (
@@ -353,12 +428,16 @@ function PricingHistory({ role, orders, ledger, summaries, onRefund, busy }: {
                   <td style={cell}>{charged.toFixed(2)}</td>
                   <td style={cell}>
                     {summary
-                      ? summary.lines.map(line => `${line.label} ${line.amount.toFixed(2)}`).join(', ')
-                      : '—'}
+                      ? summary.lines
+                          .map(
+                            (line) => `${line.label} ${line.amount.toFixed(2)}`,
+                          )
+                          .join(", ")
+                      : "—"}
                   </td>
-                  {role === 'operator' && (
+                  {role === "operator" && (
                     <td style={cell}>
-                      {order.status === 'delivered' && (
+                      {order.status === "delivered" && (
                         <button
                           disabled={busy || !onRefund}
                           onClick={() => onRefund?.(order.id)}
@@ -375,7 +454,7 @@ function PricingHistory({ role, orders, ledger, summaries, onRefund, busy }: {
         </table>
       )}
 
-      {role === 'operator' && (
+      {role === "operator" && (
         <>
           <h4>Ledger</h4>
           {ledger === undefined ? (
@@ -394,13 +473,15 @@ function PricingHistory({ role, orders, ledger, summaries, onRefund, busy }: {
                 </tr>
               </thead>
               <tbody>
-                {ledger.map(entry => (
+                {ledger.map((entry) => (
                   <tr key={entry.id}>
                     <td style={cell}>{entry.id}</td>
                     <td style={cell}>#{entry.orderId}</td>
                     <td style={cell}>{entry.type}</td>
                     <td style={cell}>{entry.amount.toFixed(2)}</td>
-                    <td style={cell}>{new Date(entry.createdAt).toLocaleString()}</td>
+                    <td style={cell}>
+                      {new Date(entry.createdAt).toLocaleString()}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -414,90 +495,85 @@ function PricingHistory({ role, orders, ledger, summaries, onRefund, busy }: {
 
 export default function App() {
   const [registering, setRegistering] = useState(false);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [token, setToken] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [token, setToken] = useState("");
   const [user, setUser] = useState<User | null>(null);
 
   // Member 6: Dashboard state
-  const [activeView, setActiveView] = useState<View>('profile');
+  const [activeView, setActiveView] = useState<View>("profile");
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [mapView, setMapView] = useState<MapView | null>(null);
   const [showLabels, setShowLabels] = useState(true);
-  const [selectedMapId, setSelectedMapId] = useState('');
+  const [selectedMapId, setSelectedMapId] = useState("");
   const [pickingAddress, setPickingAddress] = useState(false);
-  const [menuRestaurant, setMenuRestaurant] = useState<{ id: string; name: string } | null>(null);
-  const [restaurantStatus, setRestaurantStatus] = useState<Record<string, Restaurant['status']>>({});
+  const [menuRestaurant, setMenuRestaurant] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [restaurantStatus, setRestaurantStatus] = useState<
+    Record<string, Restaurant["status"]>
+  >({});
   const [courierView, setCourierView] = useState<CourierView | null>(null);
   const [dispatchQueue, setDispatchQueue] = useState<DispatchEntry[]>([]);
-  const [priceSummaries, setPriceSummaries] = useState<Record<number, PriceSummary>>({});
+  const [priceSummaries, setPriceSummaries] = useState<
+    Record<number, PriceSummary>
+  >({});
   const [ledger, setLedger] = useState<LedgerEntry[] | undefined>(undefined);
-  const [selectedRestaurantId, setSelectedRestaurantId] = useState('');
-  const [selectedItemId, setSelectedItemId] = useState('');
-  const [itemName, setItemName] = useState('');
-  const [itemPrice, setItemPrice] = useState('');
-  const [newItemName, setNewItemName] = useState('');
-  const [newItemPrice, setNewItemPrice] = useState('');
-  const selectedRestaurant = restaurants.find(restaurant => restaurant.id === selectedRestaurantId);
-  const selectedItem = selectedRestaurant?.menu.find(item => item.id === selectedItemId);
+  const [selectedRestaurantId, setSelectedRestaurantId] = useState("");
+  const [selectedItemId, setSelectedItemId] = useState("");
+  const [itemName, setItemName] = useState("");
+  const [itemPrice, setItemPrice] = useState("");
+  const [newItemName, setNewItemName] = useState("");
+  const [newItemPrice, setNewItemPrice] = useState("");
+  const selectedRestaurant = restaurants.find(
+    (restaurant) => restaurant.id === selectedRestaurantId,
+  );
+  const selectedItem = selectedRestaurant?.menu.find(
+    (item) => item.id === selectedItemId,
+  );
 
   // Member 6: API integration and command/error logging
   async function request<T>(
     path: string,
-    method = 'GET',
-    data?: unknown
+    method = "GET",
+    data?: unknown,
   ): Promise<T> {
-    setMessages(old => [...old, `${method} ${path}`]);
+    setMessages((old) => [...old, `${method} ${path}`]);
 
     try {
-      const response = await fetch(
-        '/api' + path,
-        {
-          method,
-          headers: {
-            'Content-Type': 'application/json',
-            ...(token
-              ? { Authorization: `Bearer ${token}` }
-              : {}),
-          },
-          body:
-            data === undefined
-              ? undefined
-              : JSON.stringify(data),
-        }
-      );
+      const response = await fetch("/api" + path, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: data === undefined ? undefined : JSON.stringify(data),
+      });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          result.error || `HTTP ${response.status}`
-        );
+        throw new Error(result.error || `HTTP ${response.status}`);
       }
 
-      setMessages(old => [
+      setMessages((old) => [
         ...old,
         `${method} ${path} - OK (${response.status})`,
       ]);
 
       return result as T;
     } catch (error) {
-      const text =
-        error instanceof Error
-          ? error.message
-          : 'Unknown error';
+      const text = error instanceof Error ? error.message : "Unknown error";
 
-      setMessages(old => [
-        ...old,
-        `${method} ${path} - ERROR: ${text}`,
-      ]);
+      setMessages((old) => [...old, `${method} ${path} - ERROR: ${text}`]);
 
       throw error;
     }
@@ -506,16 +582,12 @@ export default function App() {
   // Member 6: Handle loading and errors
   async function run(action: () => Promise<void>) {
     setBusy(true);
-    setNotice('');
+    setNotice("");
 
     try {
       await action();
     } catch (error) {
-      setNotice(
-        error instanceof Error
-          ? error.message
-          : 'Unexpected error'
-      );
+      setNotice(error instanceof Error ? error.message : "Unexpected error");
     } finally {
       setBusy(false);
     }
@@ -527,20 +599,20 @@ export default function App() {
 
     void run(async () => {
       if (registering) {
-        await request<User>('/register', 'POST', {
+        await request<User>("/register", "POST", {
           name,
           email,
           password,
         });
 
         setRegistering(false);
-        setPassword('');
-        setNotice('Account created. Please log in.');
+        setPassword("");
+        setNotice("Account created. Please log in.");
       } else {
         const result = await request<{
           token: string;
           user: User;
-        }>('/login', 'POST', {
+        }>("/login", "POST", {
           email,
           password,
         });
@@ -548,9 +620,9 @@ export default function App() {
         setToken(result.token);
         setUser(result.user);
         setName(result.user.name);
-        setPassword('');
-        setActiveView('map');
-        setNotice('Logged in.');
+        setPassword("");
+        setActiveView("map");
+        setNotice("Logged in.");
       }
     });
   }
@@ -558,37 +630,39 @@ export default function App() {
   // REG: Update profile
   function saveName() {
     void run(async () => {
-      const updated = await request<User>(
-        '/profile',
-        'PUT',
-        { name }
-      );
+      const updated = await request<User>("/profile", "PUT", { name });
 
       setUser(updated);
       setName(updated.name);
-      setNotice('Profile updated.');
+      setNotice("Profile updated.");
     });
   }
 
   // Member 6: Browse restaurant menu
   // with a restaurant id it shows only that restaurant's menu (used when a customer picks it on the map)
-  function browseMenu(restaurantId = '') {
+  function browseMenu(restaurantId = "") {
     void run(async () => {
-      const list = await request<Restaurant[]>('/restaurants');
-      const target = list.find(entry => entry.id === restaurantId);
+      const list = await request<Restaurant[]>("/restaurants");
+      const target = list.find((entry) => entry.id === restaurantId);
 
-      setRestaurantStatus(Object.fromEntries(list.map(entry => [entry.id, entry.status])));
+      setRestaurantStatus(
+        Object.fromEntries(list.map((entry) => [entry.id, entry.status])),
+      );
       setMenuRestaurant(target ? { id: target.id, name: target.name } : null);
 
       // the menu route only serves open restaurants, so a paused or closed one is explained here instead of being an error
-      if (target && target.status !== 'open') {
+      if (target && target.status !== "open") {
         setMenu([]);
-        setNotice(`${target.name} is ${target.status} and is not taking orders right now.`);
+        setNotice(
+          `${target.name} is ${target.status} and is not taking orders right now.`,
+        );
         return;
       }
 
       const result = await request<MenuItem[]>(
-        target ? `/menu?restaurantId=${encodeURIComponent(target.id)}` : '/menu',
+        target
+          ? `/menu?restaurantId=${encodeURIComponent(target.id)}`
+          : "/menu",
       );
       setMenu(result);
       setNotice(`Loaded ${result.length} menu items.`);
@@ -597,8 +671,8 @@ export default function App() {
 
   // clicking a restaurant on the map: customers go to that restaurant's menu, other roles get its details panel
   function selectMapRestaurant(restaurantId: string) {
-    if (user?.role === 'customer') {
-      setActiveView('menu');
+    if (user?.role === "customer") {
+      setActiveView("menu");
       browseMenu(restaurantId);
       return;
     }
@@ -608,7 +682,7 @@ export default function App() {
   // Member 6: Load orders
   function loadOrders() {
     void run(async () => {
-      const result = await request<Order[]>('/orders');
+      const result = await request<Order[]>("/orders");
 
       setOrders(result);
       setNotice(`Loaded ${result.length} orders.`);
@@ -618,57 +692,87 @@ export default function App() {
   // Member 6: Preparation queue integration
   function loadQueue() {
     void run(async () => {
-      const result =
-        await request<QueueSummary[]>('/queue');
+      const result = await request<QueueSummary[]>("/queue");
 
       setQueues(result);
-      setNotice('Preparation queue updated.');
+      setNotice("Preparation queue updated.");
     });
   }
 
   // R-DASH-02/03: one call; the backend scopes the data to the logged-in role
   function loadMap() {
     void run(async () => {
-      setMapView(await request<MapView>('/dash/map'));
+      setMapView(await request<MapView>("/dash/map"));
     });
   }
+
+  // refresh the map every 5 s while the Map tab is open
+  useEffect(() => {
+    if (!token || activeView !== "map") return;
+
+    const timer = setInterval(async () => {
+      try {
+        const next = await request<MapView>("/dash/map");
+        // only replace the data if something actually moved
+        setMapView((old) =>
+          JSON.stringify(old) === JSON.stringify(next) ? old : next,
+        );
+      } catch {
+        /* ignore a failed tick; the next one retries */
+      }
+    }, 15000);
+
+    return () => clearInterval(timer);
+  }, [token, activeView]);
 
   // Delivery tab: a courier sees their own state and offer, an operator sees the dispatch queue
   function loadDelivery() {
     void run(async () => {
-      if (user?.role === 'courier') {
-        setCourierView(await request<CourierView>('/dlv/courier'));
-        setOrders(await request<Order[]>('/orders')); // the order's status decides which Confirm button is enabled
-        setMapView(await request<MapView>('/dash/map')); // carries the delivery address once the order is picked up
+      if (user?.role === "courier") {
+        setCourierView(await request<CourierView>("/dlv/courier"));
+        setOrders(await request<Order[]>("/orders")); // the order's status decides which Confirm button is enabled
+        setMapView(await request<MapView>("/dash/map")); // carries the delivery address once the order is picked up
       }
-      if (user?.role === 'operator') {
-        setDispatchQueue(await request<DispatchEntry[]>('/dlv/dispatch-queue'));
-        setMapView(await request<MapView>('/dash/map')); // which courier holds which order
+      if (user?.role === "operator") {
+        setDispatchQueue(await request<DispatchEntry[]>("/dlv/dispatch-queue"));
+        setMapView(await request<MapView>("/dash/map")); // which courier holds which order
       }
     });
   }
 
   function setDuty(onDuty: boolean) {
     void run(async () => {
-      setCourierView(await request<CourierView>('/dlv/courier/duty', 'PUT', { onDuty }));
-      setNotice(onDuty ? 'You are on duty.' : 'You are off duty.');
+      setCourierView(
+        await request<CourierView>("/dlv/courier/duty", "PUT", { onDuty }),
+      );
+      setNotice(onDuty ? "You are on duty." : "You are off duty.");
     });
   }
 
   function answerOffer(orderId: number, accept: boolean) {
     void run(async () => {
       setCourierView(
-        await request<CourierView>(`/dlv/offers/${orderId}/${accept ? 'accept' : 'decline'}`, 'POST'),
+        await request<CourierView>(
+          `/dlv/offers/${orderId}/${accept ? "accept" : "decline"}`,
+          "POST",
+        ),
       );
-      setNotice(accept ? `Offer for order #${orderId} accepted.` : `Offer for order #${orderId} declined.`);
+      setNotice(
+        accept
+          ? `Offer for order #${orderId} accepted.`
+          : `Offer for order #${orderId} declined.`,
+      );
     });
   }
 
   // pause or reopen from the map's details panel; the map reloads straight away
-  function setStatusFromMap(restaurantId: string, status: Restaurant['status']) {
+  function setStatusFromMap(
+    restaurantId: string,
+    status: Restaurant["status"],
+  ) {
     void run(async () => {
-      await request(`/restaurants/${restaurantId}/status`, 'PUT', { status });
-      setMapView(await request<MapView>('/dash/map'));
+      await request(`/restaurants/${restaurantId}/status`, "PUT", { status });
+      setMapView(await request<MapView>("/dash/map"));
       setNotice(`Restaurant status set to ${status}.`);
     });
   }
@@ -676,83 +780,116 @@ export default function App() {
   // operator: take an order off its stalled courier and dispatch it again (R-DLV-02, Member 3's route)
   function reassignOrder(orderId: number) {
     void run(async () => {
-      const result = await request<{ reason: string }>(`/dlv/orders/${orderId}/reassign`, 'POST');
-      setDispatchQueue(await request<DispatchEntry[]>('/dlv/dispatch-queue'));
-      setMapView(await request<MapView>('/dash/map'));
+      const result = await request<{ reason: string }>(
+        `/dlv/orders/${orderId}/reassign`,
+        "POST",
+      );
+      setDispatchQueue(await request<DispatchEntry[]>("/dlv/dispatch-queue"));
+      setMapView(await request<MapView>("/dash/map"));
       setNotice(result.reason);
     });
   }
 
   // courier: Confirm Pickup (order ready -> picked_up) and Confirm Delivery (picked_up -> delivered), R-DASH-05
-  function confirmHandoff(orderId: number, step: 'pickup' | 'deliver') {
+  function confirmHandoff(orderId: number, step: "pickup" | "deliver") {
     void run(async () => {
-      const result = await request<{ courier: CourierView }>(`/dlv/orders/${orderId}/${step}`, 'POST');
+      const result = await request<{ courier: CourierView }>(
+        `/dlv/orders/${orderId}/${step}`,
+        "POST",
+      );
       setCourierView(result.courier);
-      setOrders(await request<Order[]>('/orders'));
-      setMapView(await request<MapView>('/dash/map')); // the drop-off address appears after pickup
-      setNotice(step === 'pickup' ? `Order #${orderId} picked up.` : `Order #${orderId} delivered.`);
+      setOrders(await request<Order[]>("/orders"));
+      setMapView(await request<MapView>("/dash/map")); // the drop-off address appears after pickup
+      setNotice(
+        step === "pickup"
+          ? `Order #${orderId} picked up.`
+          : `Order #${orderId} delivered.`,
+      );
     });
   }
 
   // customers choose where they live by clicking the map, then name the spot (no geocoding in this demo)
   function saveAddressAt(lat: number, lng: number) {
-    const text = window.prompt('Street address for this spot:', user?.address?.text ?? '')?.trim();
+    const text = window
+      .prompt("Street address for this spot:", user?.address?.text ?? "")
+      ?.trim();
     setPickingAddress(false);
     if (!text) return;
     void run(async () => {
-      setUser(await request<User>('/profile/address', 'PUT', { text, lat, lng }));
-      setMapView(await request<MapView>('/dash/map'));
-      setNotice('Delivery address saved.');
+      setUser(
+        await request<User>("/profile/address", "PUT", { text, lat, lng }),
+      );
+      setMapView(await request<MapView>("/dash/map"));
+      setNotice("Delivery address saved.");
     });
   }
 
   // R-DASH-06: Reset (operator). Everything shown is cleared and the visible tab is reloaded
   function resetSystem() {
-    if (!window.confirm('Restore the seeded scenario? Orders, queues, couriers, restaurants, menus and pricing will be reset.')) return;
+    if (
+      !window.confirm(
+        "Restore the seeded scenario? Orders, queues, couriers, restaurants, menus and pricing will be reset.",
+      )
+    )
+      return;
     void run(async () => {
-      await request('/dash/reset', 'POST');
+      await request("/dash/reset", "POST");
       setOrders([]);
       setQueues([]);
       setMenu([]);
       setRestaurants([]);
-      setSelectedRestaurantId('');
-      setSelectedItemId('');
-      setSelectedMapId('');
+      setSelectedRestaurantId("");
+      setSelectedItemId("");
+      setSelectedMapId("");
       setCourierView(null);
       setDispatchQueue([]);
       setPriceSummaries({});
       setLedger(undefined);
-      setMapView(await request<MapView>('/dash/map'));
-      setNotice('Restored the seeded scenario.');
-      navigate(activeView === 'profile' ? 'map' : activeView);
+      setMapView(await request<MapView>("/dash/map"));
+      setNotice("Restored the seeded scenario.");
+      navigate(activeView === "profile" ? "map" : activeView);
     });
   }
 
   // Member 3: Restaurant management
   function loadRestaurants() {
     void run(async () => {
-      const result = await request<Restaurant[]>('/restaurants');
-      const manageable = user?.role === 'operator'
-        ? result
-        : result.filter(restaurant => restaurant.staffEmails.includes(user?.email.toLowerCase() ?? '')).slice(0, 1);
+      const result = await request<Restaurant[]>("/restaurants");
+      const manageable =
+        user?.role === "operator"
+          ? result
+          : result
+              .filter((restaurant) =>
+                restaurant.staffEmails.includes(
+                  user?.email.toLowerCase() ?? "",
+                ),
+              )
+              .slice(0, 1);
       setRestaurants(manageable);
-      setSelectedRestaurantId(current =>
-        manageable.some(restaurant => restaurant.id === current) ? current : manageable[0]?.id ?? '',
+      setSelectedRestaurantId((current) =>
+        manageable.some((restaurant) => restaurant.id === current)
+          ? current
+          : (manageable[0]?.id ?? ""),
       );
-      setSelectedItemId('');
+      setSelectedItemId("");
       setNotice(
         manageable.length
           ? `Loaded ${manageable.length} restaurant(s) to manage.`
-          : 'No restaurant assigned to this account.',
+          : "No restaurant assigned to this account.",
       );
     });
   }
 
   async function refreshRestaurants() {
-    const result = await request<Restaurant[]>('/restaurants');
-    const manageable = user?.role === 'operator'
-      ? result
-      : result.filter(restaurant => restaurant.staffEmails.includes(user?.email.toLowerCase() ?? '')).slice(0, 1);
+    const result = await request<Restaurant[]>("/restaurants");
+    const manageable =
+      user?.role === "operator"
+        ? result
+        : result
+            .filter((restaurant) =>
+              restaurant.staffEmails.includes(user?.email.toLowerCase() ?? ""),
+            )
+            .slice(0, 1);
     setRestaurants(manageable);
   }
 
@@ -760,12 +897,16 @@ export default function App() {
     event.preventDefault();
     if (!selectedRestaurant || !selectedItem) return;
     void run(async () => {
-      await request(`/restaurants/${selectedRestaurant.id}/menu/${selectedItem.id}`, 'PUT', {
-        name: itemName,
-        price: Number(itemPrice),
-      });
+      await request(
+        `/restaurants/${selectedRestaurant.id}/menu/${selectedItem.id}`,
+        "PUT",
+        {
+          name: itemName,
+          price: Number(itemPrice),
+        },
+      );
       await refreshRestaurants();
-      setNotice('Menu item saved.');
+      setNotice("Menu item saved.");
     });
   }
 
@@ -773,32 +914,40 @@ export default function App() {
     event.preventDefault();
     if (!selectedRestaurant) return;
     void run(async () => {
-      await request(`/restaurants/${selectedRestaurant.id}/menu`, 'POST', {
+      await request(`/restaurants/${selectedRestaurant.id}/menu`, "POST", {
         name: newItemName,
         price: Number(newItemPrice),
       });
-      setNewItemName('');
-      setNewItemPrice('');
+      setNewItemName("");
+      setNewItemPrice("");
       await refreshRestaurants();
-      setNotice('Menu item added.');
+      setNotice("Menu item added.");
     });
   }
 
   function toggleSoldOut(item: ManagedMenuItem) {
     if (!selectedRestaurant) return;
     void run(async () => {
-      await request(`/restaurants/${selectedRestaurant.id}/menu/${item.id}/status`, 'PUT', {
-        status: item.status === 'available' ? 'sold_out' : 'available',
-      });
+      await request(
+        `/restaurants/${selectedRestaurant.id}/menu/${item.id}/status`,
+        "PUT",
+        {
+          status: item.status === "available" ? "sold_out" : "available",
+        },
+      );
       await refreshRestaurants();
-      setNotice(`Marked ${item.name} ${item.status === 'available' ? 'sold out' : 'available'}.`);
+      setNotice(
+        `Marked ${item.name} ${item.status === "available" ? "sold out" : "available"}.`,
+      );
     });
   }
 
-  function changeRestaurantStatus(status: Restaurant['status']) {
+  function changeRestaurantStatus(status: Restaurant["status"]) {
     if (!selectedRestaurant) return;
     void run(async () => {
-      await request(`/restaurants/${selectedRestaurant.id}/status`, 'PUT', { status });
+      await request(`/restaurants/${selectedRestaurant.id}/status`, "PUT", {
+        status,
+      });
       await refreshRestaurants();
       setNotice(`Restaurant status set to ${status}.`);
     });
@@ -807,76 +956,67 @@ export default function App() {
   // Member 6: Customer places an order
   function placeOrder(item: MenuItem) {
     void run(async () => {
-      const created = await request<Order>(
-        '/orders',
-        'POST',
-        {
-          restaurantId: item.restaurantId,
-          items: [
-            {
-              itemId: item.id,
-              quantity: 1,
-            },
-          ],
-        }
-      );
+      const created = await request<Order>("/orders", "POST", {
+        restaurantId: item.restaurantId,
+        items: [
+          {
+            itemId: item.id,
+            quantity: 1,
+          },
+        ],
+      });
 
-      setOrders(old => [
+      setOrders((old) => [
         created,
-        ...old.filter(order => order.id !== created.id),
+        ...old.filter((order) => order.id !== created.id),
       ]);
 
       setNotice(
-        `Order #${created.id} placed. Restaurant staff can now accept or reject it.`
+        `Order #${created.id} placed. Restaurant staff can now accept or reject it.`,
       );
     });
   }
 
   // Member 6: Order status integration
-  function changeStatus(
-    order: Order,
-    status: OrderStatus
-  ) {
+  function changeStatus(order: Order, status: OrderStatus) {
     void run(async () => {
       const updated = await request<Order>(
         `/orders/${order.id}/status`,
-        'PUT',
-        { status }
+        "PUT",
+        { status },
       );
 
-      setOrders(old =>
-        old.map(value =>
-          value.id === order.id ? updated : value
-        )
+      setOrders((old) =>
+        old.map((value) => (value.id === order.id ? updated : value)),
       );
 
-      setNotice(
-        `Order #${order.id} changed to ${status}.`
-      );
+      setNotice(`Order #${order.id} changed to ${status}.`);
     });
   }
 
   function loadPricing() {
     void run(async () => {
-      const result = await request<Order[]>('/orders');
+      const result = await request<Order[]>("/orders");
       setOrders(result);
 
-      const history = await request<PrcOrderSummary[]>('/prc/history');
+      const history = await request<PrcOrderSummary[]>("/prc/history");
       const mapped: Record<number, PriceSummary> = {};
       for (const summary of history) {
         mapped[summary.orderId] = toPriceSummary(summary);
       }
       setPriceSummaries(mapped);
 
-      if (user?.role === 'operator') {
-        const entries = await request<PrcLedgerEntry[]>('/prc/ledger');
-        setLedger(entries.map(entry => ({
-          id: String(entry.id),
-          orderId: entry.orderId,
-          type: entry.type,
-          amount: entry.amount,
-          createdAt: entry.recordedAt,
-        })));
+      if (user?.role === "operator") {
+        const entries = await request<PrcLedgerEntry[]>("/prc/ledger");
+        setLedger(
+          entries.map((entry) => ({
+            id: String(entry.id),
+            orderId: entry.orderId,
+            type: entry.type,
+            amount: entry.amount,
+            createdAt: entry.recordedAt,
+          })),
+        );
       } else {
         setLedger(undefined);
       }
@@ -889,24 +1029,26 @@ export default function App() {
     void run(async () => {
       const result = await request<{ summary: PrcOrderSummary; order: Order }>(
         `/prc/orders/${orderId}/refund`,
-        'POST',
+        "POST",
       );
-      setOrders(old =>
-        old.map(order => (order.id === orderId ? result.order : order)),
+      setOrders((old) =>
+        old.map((order) => (order.id === orderId ? result.order : order)),
       );
-      setPriceSummaries(old => ({
+      setPriceSummaries((old) => ({
         ...old,
         [orderId]: toPriceSummary(result.summary),
       }));
-      if (user?.role === 'operator') {
-        const entries = await request<PrcLedgerEntry[]>('/prc/ledger');
-        setLedger(entries.map(entry => ({
-          id: String(entry.id),
-          orderId: entry.orderId,
-          type: entry.type,
-          amount: entry.amount,
-          createdAt: entry.recordedAt,
-        })));
+      if (user?.role === "operator") {
+        const entries = await request<PrcLedgerEntry[]>("/prc/ledger");
+        setLedger(
+          entries.map((entry) => ({
+            id: String(entry.id),
+            orderId: entry.orderId,
+            type: entry.type,
+            amount: entry.amount,
+            createdAt: entry.recordedAt,
+          })),
+        );
       }
       setNotice(`Order #${orderId} refunded.`);
     });
@@ -916,18 +1058,18 @@ export default function App() {
   function logout() {
     void run(async () => {
       try {
-        await request('/logout', 'POST');
+        await request("/logout", "POST");
       } finally {
-        setToken('');
+        setToken("");
         setUser(null);
-        setName('');
-        setPassword('');
+        setName("");
+        setPassword("");
         setMenu([]);
         setOrders([]);
         setQueues([]);
         setRestaurants([]);
         setMapView(null);
-        setSelectedMapId('');
+        setSelectedMapId("");
         setPickingAddress(false);
         setMenuRestaurant(null);
         setCourierView(null);
@@ -935,9 +1077,9 @@ export default function App() {
         setPriceSummaries({});
         setLedger(undefined);
         setRestaurantStatus({});
-        setSelectedRestaurantId('');
-        setSelectedItemId('');
-        setActiveView('profile');
+        setSelectedRestaurantId("");
+        setSelectedItemId("");
+        setActiveView("profile");
       }
     });
   }
@@ -945,58 +1087,80 @@ export default function App() {
   // R-DASH-01: each role only gets the tabs for the actions it may use
   const role = user?.role;
   const tabs: Array<{ view: View; label: string }> = [
-    { view: 'map', label: 'Map' },
-    ...(role !== 'courier' ? [{ view: 'orders' as View, label: 'Orders' }] : []),
-    ...(role === 'courier' || role === 'operator' ? [{ view: 'delivery' as View, label: 'Delivery' }] : []),
-    ...(role === 'customer' || role === 'operator' ? [{ view: 'pricing' as View, label: 'Pricing & History' }] : []),
-    ...(role === 'customer' ? [{ view: 'menu' as View, label: 'Browse Menu' }] : []),
-    ...(role === 'restaurant' || role === 'operator'
+    { view: "map", label: "Map" },
+    ...(role !== "courier"
+      ? [{ view: "orders" as View, label: "Orders" }]
+      : []),
+    ...(role === "courier" || role === "operator"
+      ? [{ view: "delivery" as View, label: "Delivery" }]
+      : []),
+    ...(role === "customer" || role === "operator"
+      ? [{ view: "pricing" as View, label: "Pricing & History" }]
+      : []),
+    ...(role === "customer"
+      ? [{ view: "menu" as View, label: "Browse Menu" }]
+      : []),
+    ...(role === "restaurant" || role === "operator"
       ? [
-          { view: 'queue' as View, label: 'Preparation Queue' },
-          { view: 'manage' as View, label: 'Manage Restaurant' },
+          { view: "queue" as View, label: "Preparation Queue" },
+          { view: "manage" as View, label: "Manage Restaurant" },
         ]
       : []),
-    { view: 'profile', label: 'Profile' },
+    { view: "profile", label: "Profile" },
   ];
-  const mapSelected = mapView?.restaurants.find(entry => entry.id === selectedMapId);
+  const mapSelected = mapView?.restaurants.find(
+    (entry) => entry.id === selectedMapId,
+  );
   // orders a courier has accepted or picked up: what an operator may reassign (not after pickup)
-  const heldOrders = (mapView?.couriers ?? []).flatMap(courier =>
+  const heldOrders = (mapView?.couriers ?? []).flatMap((courier) =>
     courier.orderId !== null
-      ? [{ orderId: courier.orderId, courierId: courier.id, label: courier.state === 'carrying' ? 'picked up' : 'accepted', locked: courier.state === 'carrying' }]
+      ? [
+          {
+            orderId: courier.orderId,
+            courierId: courier.id,
+            label: courier.state === "carrying" ? "picked up" : "accepted",
+            locked: courier.state === "carrying",
+          },
+        ]
       : [],
   );
   // a restaurant account only ever has its own restaurant on the map, so it is selected by default
-  const infoRestaurant = role === 'restaurant' ? mapView?.restaurants[0] : role === 'operator' ? mapSelected : undefined;
+  const infoRestaurant =
+    role === "restaurant"
+      ? mapView?.restaurants[0]
+      : role === "operator"
+        ? mapSelected
+        : undefined;
 
   // Member 6: Dashboard navigation
   function navigate(view: View) {
     setActiveView(view);
 
-    if (view === 'menu') {
+    if (view === "menu") {
       browseMenu();
     }
 
-    if (view === 'orders') {
+    if (view === "orders") {
       loadOrders();
     }
 
-    if (view === 'queue') {
+    if (view === "queue") {
       loadQueue();
     }
 
-    if (view === 'manage') {
+    if (view === "manage") {
       loadRestaurants();
     }
 
-    if (view === 'map') {
+    if (view === "map") {
       loadMap();
     }
 
-    if (view === 'delivery') {
+    if (view === "delivery") {
       loadDelivery();
     }
 
-    if (view === 'pricing') {
+    if (view === "pricing") {
       loadPricing();
     }
   }
@@ -1010,9 +1174,9 @@ export default function App() {
     <main
       style={{
         maxWidth: 850,
-        margin: '30px auto',
+        margin: "30px auto",
         padding: 20,
-        fontFamily: 'Arial, sans-serif',
+        fontFamily: "Arial, sans-serif",
         lineHeight: 1.6,
       }}
     >
@@ -1020,66 +1184,48 @@ export default function App() {
 
       {!user ? (
         <section style={box}>
-          <button onClick={() => setRegistering(false)}>
-            Log in
-          </button>{' '}
-
-          <button onClick={() => setRegistering(true)}>
-            Register
-          </button>
-
-          <h2>
-            {registering
-              ? 'Create customer account'
-              : 'Log in'}
-          </h2>
-
+          <button onClick={() => setRegistering(false)}>Log in</button>{" "}
+          <button onClick={() => setRegistering(true)}>Register</button>
+          <h2>{registering ? "Create customer account" : "Log in"}</h2>
           <form onSubmit={submit}>
             {registering && (
               <p>
-                Name:{' '}
+                Name:{" "}
                 <input
                   value={name}
-                  onChange={e => setName(e.target.value)}
+                  onChange={(e) => setName(e.target.value)}
                   required
                 />
               </p>
             )}
 
             <p>
-              Email:{' '}
+              Email:{" "}
               <input
                 type="email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </p>
 
             <p>
-              Password:{' '}
+              Password:{" "}
               <input
                 type="password"
                 value={password}
-                onChange={e => setPassword(e.target.value)}
+                onChange={(e) => setPassword(e.target.value)}
                 required
               />
             </p>
 
             <button type="submit" disabled={busy}>
-              {registering ? 'Register' : 'Log in'}
+              {registering ? "Register" : "Log in"}
             </button>
           </form>
-
-          <p>
-            Demo customer: customer@lechef.com / pass12345
-          </p>
-          <p>
-            Demo restaurant manager: restaurant@lechef.com / pass12345
-          </p>
-          <p>
-            Demo courier: courier@lechef.com / pass12345
-          </p>
+          <p>Demo customer: customer@lechef.com / pass12345</p>
+          <p>Demo restaurant manager: restaurant@lechef.com / pass12345</p>
+          <p>Demo courier: courier@lechef.com / pass12345</p>
         </section>
       ) : (
         <>
@@ -1088,20 +1234,21 @@ export default function App() {
             <h2>Welcome, {user.name}!</h2>
 
             <p>
-              Logged in as <strong>{user.email}</strong> · Role:{' '}
+              Logged in as <strong>{user.email}</strong> · Role:{" "}
               <strong>{user.role}</strong>
             </p>
 
             {infoRestaurant && (
               <p>
-                Restaurant: <strong>{infoRestaurant.name}</strong> ({infoRestaurant.status}) ·
-                queued <strong>{infoRestaurant.queueLength}</strong> · in preparation{' '}
-                <strong>{infoRestaurant.preparing}</strong> · ready{' '}
+                Restaurant: <strong>{infoRestaurant.name}</strong> (
+                {infoRestaurant.status}) · queued{" "}
+                <strong>{infoRestaurant.queueLength}</strong> · in preparation{" "}
+                <strong>{infoRestaurant.preparing}</strong> · ready{" "}
                 <strong>{infoRestaurant.ready}</strong>
               </p>
             )}
 
-            {user.role === 'operator' && (
+            {user.role === "operator" && (
               <p>
                 <button disabled={busy} onClick={resetSystem}>
                   Reset to seeded state
@@ -1111,17 +1258,21 @@ export default function App() {
 
             <nav
               style={{
-                display: 'flex',
+                display: "flex",
                 gap: 8,
-                flexWrap: 'wrap',
+                flexWrap: "wrap",
               }}
             >
-              {tabs.map(tab => (
+              {tabs.map((tab) => (
                 <button
                   key={tab.view}
                   disabled={busy}
                   onClick={() => navigate(tab.view)}
-                  style={activeView === tab.view ? { fontWeight: 'bold', textDecoration: 'underline' } : undefined}
+                  style={
+                    activeView === tab.view
+                      ? { fontWeight: "bold", textDecoration: "underline" }
+                      : undefined
+                  }
                 >
                   {tab.label}
                 </button>
@@ -1134,27 +1285,25 @@ export default function App() {
           </section>
 
           {/* Profile View */}
-          {activeView === 'profile' && (
+          {activeView === "profile" && (
             <section style={box}>
               <h3>My Profile</h3>
 
               <p>Email: {user.email}</p>
               <p>Role: {user.role}</p>
-              {user.role === 'customer' && (
-                <p>Delivery address: {user.address ? user.address.text : 'not set (choose it on the Map tab)'}</p>
+              {user.role === "customer" && (
+                <p>
+                  Delivery address:{" "}
+                  {user.address
+                    ? user.address.text
+                    : "not set (choose it on the Map tab)"}
+                </p>
               )}
 
               <p>
-                Name:{' '}
-                <input
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                />{' '}
-
-                <button
-                  onClick={saveName}
-                  disabled={busy}
-                >
+                Name:{" "}
+                <input value={name} onChange={(e) => setName(e.target.value)} />{" "}
+                <button onClick={saveName} disabled={busy}>
                   Save
                 </button>
               </p>
@@ -1162,57 +1311,51 @@ export default function App() {
           )}
 
           {/* Member 6: Restaurant Menu */}
-          {activeView === 'menu' && (
+          {activeView === "menu" && (
             <section style={box}>
-              <h3>{menuRestaurant ? `Menu — ${menuRestaurant.name}` : 'Restaurant Menu'}</h3>
-
+              <h3>
+                {menuRestaurant
+                  ? `Menu — ${menuRestaurant.name}`
+                  : "Restaurant Menu"}
+              </h3>
               <button
                 onClick={() => browseMenu(menuRestaurant?.id)}
                 disabled={busy}
               >
                 Refresh Menu
-              </button>{' '}
-
+              </button>{" "}
               {menuRestaurant && (
                 <button onClick={() => browseMenu()} disabled={busy}>
                   Show all restaurants
                 </button>
               )}
-
-              {user.role === 'customer' && !user.address && (
-                <p style={{ color: '#b00020' }}>
-                  Set your delivery address on the Map tab before placing an order.
+              {user.role === "customer" && !user.address && (
+                <p style={{ color: "#b00020" }}>
+                  Set your delivery address on the Map tab before placing an
+                  order.
                 </p>
               )}
-
-              {menu.length === 0 && (
-                <p>No menu items loaded.</p>
-              )}
-
+              {menu.length === 0 && <p>No menu items loaded.</p>}
               <ul>
-                {menu.map(item => (
+                {menu.map((item) => (
                   <li
                     key={`${item.restaurantId}-${item.id}`}
                     style={{ marginBottom: 10 }}
                   >
                     {item.restaurantName} — {item.name}
-                    {' — $'}
+                    {" — $"}
                     {item.price.toFixed(2)}
-
-                    {item.status === 'sold_out'
-                      ? ' (Sold out)'
-                      : ''}
+                    {item.status === "sold_out" ? " (Sold out)" : ""}
                     {restaurantStatus[item.restaurantId] &&
-                    restaurantStatus[item.restaurantId] !== 'open'
+                    restaurantStatus[item.restaurantId] !== "open"
                       ? ` (Restaurant ${restaurantStatus[item.restaurantId]})`
-                      : ''}{' '}
-
-                    {user.role === 'customer' && (
+                      : ""}{" "}
+                    {user.role === "customer" && (
                       <button
                         disabled={
                           busy ||
-                          item.status !== 'available' ||
-                          restaurantStatus[item.restaurantId] !== 'open' ||
+                          item.status !== "available" ||
+                          restaurantStatus[item.restaurantId] !== "open" ||
                           !user.address
                         }
                         onClick={() => placeOrder(item)}
@@ -1227,14 +1370,11 @@ export default function App() {
           )}
 
           {/* Member 6: Order Management */}
-          {activeView === 'orders' && (
+          {activeView === "orders" && (
             <section style={box}>
               <h3>Orders</h3>
 
-              <button
-                onClick={loadOrders}
-                disabled={busy}
-              >
+              <button onClick={loadOrders} disabled={busy}>
                 Refresh Orders
               </button>
 
@@ -1242,126 +1382,123 @@ export default function App() {
                 <p>No orders to display for this account.</p>
               )}
 
-              {orders.map(order => (
+              {orders.map((order) => (
                 <div
                   key={order.id}
                   style={{
-                    borderTop: '1px solid #ddd',
+                    borderTop: "1px solid #ddd",
                     marginTop: 12,
                     paddingTop: 12,
                   }}
                 >
                   <strong>Order #{order.id}</strong>
-                  {' — '}
+                  {" — "}
                   {order.restaurantName}
 
                   <p>
                     {order.itemName}
-                    {' | $'}
+                    {" | $"}
                     {order.total.toFixed(2)}
-                    {' | Status: '}
+                    {" | Status: "}
                     <strong>{order.status}</strong>
                   </p>
 
                   {order.queuePosition !== null && (
-                    <p>
-                      Queue position: {order.queuePosition}
-                    </p>
+                    <p>Queue position: {order.queuePosition}</p>
                   )}
 
-                  {user.role === 'customer' &&
-                    order.status === 'placed' && (
+                  {user.role === "customer" && order.status === "placed" && (
                     <button
                       disabled={busy}
-                      onClick={() => changeStatus(order, 'cancelled')}
+                      onClick={() => changeStatus(order, "cancelled")}
                     >
                       Cancel order
                     </button>
                   )}
 
-                  {user.role === 'restaurant' &&
-                    order.status === 'placed' && (
+                  {user.role === "restaurant" && order.status === "placed" && (
                     <>
                       <button
                         disabled={busy}
-                        onClick={() =>
-                          changeStatus(order, 'accepted')
-                        }
+                        onClick={() => changeStatus(order, "accepted")}
                       >
                         Accept
-                      </button>{' '}
-
+                      </button>{" "}
                       <button
                         disabled={busy}
-                        onClick={() =>
-                          changeStatus(order, 'rejected')
-                        }
+                        onClick={() => changeStatus(order, "rejected")}
                       >
                         Reject
                       </button>
                     </>
                   )}
 
-                  {user.role === 'restaurant' &&
-                    order.status === 'accepted' && (
-                    <button
-                      disabled={busy}
-                      onClick={() =>
-                        changeStatus(order, 'preparing')
-                      }
-                    >
-                      Preparing
-                    </button>
-                  )}
+                  {user.role === "restaurant" &&
+                    order.status === "accepted" && (
+                      <button
+                        disabled={busy}
+                        onClick={() => changeStatus(order, "preparing")}
+                      >
+                        Preparing
+                      </button>
+                    )}
 
-                  {user.role === 'restaurant' &&
-                    order.status === 'preparing' && (
-                    <button
-                      disabled={busy}
-                      onClick={() =>
-                        changeStatus(order, 'ready')
-                      }
-                    >
-                      Ready
-                    </button>
-                  )}
+                  {user.role === "restaurant" &&
+                    order.status === "preparing" && (
+                      <button
+                        disabled={busy}
+                        onClick={() => changeStatus(order, "ready")}
+                      >
+                        Ready
+                      </button>
+                    )}
                 </div>
               ))}
             </section>
           )}
 
           {/* R-DASH-02/03: Map */}
-          {activeView === 'map' && (
+          {activeView === "map" && (
             <section style={box}>
               <h3>Map</h3>
-
               <button onClick={loadMap} disabled={busy}>
                 Refresh Map
-              </button>{' '}
-
+              </button>{" "}
               <label>
                 <input
                   type="checkbox"
                   checked={showLabels}
-                  onChange={event => setShowLabels(event.target.checked)}
-                />{' '}
+                  onChange={(event) => setShowLabels(event.target.checked)}
+                />{" "}
                 Show labels
               </label>
-
-              {user.role === 'customer' && (
+              {user.role === "customer" && (
                 <p>
-                  Delivery address: <strong>{user.address ? user.address.text : 'not set'}</strong>{' '}
+                  Delivery address:{" "}
+                  <strong>
+                    {user.address ? user.address.text : "not set"}
+                  </strong>{" "}
                   <button
                     disabled={busy || !!mapView?.addressLocked}
-                    onClick={() => setPickingAddress(picking => !picking)}
+                    onClick={() => setPickingAddress((picking) => !picking)}
                   >
-                    {pickingAddress ? 'Cancel' : user.address ? 'Change address on map' : 'Set address on map'}
+                    {pickingAddress
+                      ? "Cancel"
+                      : user.address
+                        ? "Change address on map"
+                        : "Set address on map"}
                   </button>
-                  {mapView?.addressLocked && <> You cannot change your address while an order is active.</>}
-                  {pickingAddress && <> Click the map where you want your order delivered.</>}
+                  {mapView?.addressLocked && (
+                    <>
+                      {" "}
+                      You cannot change your address while an order is active.
+                    </>
+                  )}
+                  {pickingAddress && (
+                    <> Click the map where you want your order delivered.</>
+                  )}
                 </p>
               )}
-
               <DeliveryMap
                 view={mapView}
                 role={user.role}
@@ -1369,25 +1506,33 @@ export default function App() {
                 onSelect={selectMapRestaurant}
                 onPick={pickingAddress ? saveAddressAt : null}
               />
-
               {mapSelected && (
-                <div style={{ borderTop: '1px solid #ddd', marginTop: 8, paddingTop: 8 }}>
+                <div
+                  style={{
+                    borderTop: "1px solid #ddd",
+                    marginTop: 8,
+                    paddingTop: 8,
+                  }}
+                >
                   <h4 style={{ margin: 0 }}>{mapSelected.name}</h4>
                   <p>
-                    Status: <strong>{mapSelected.status}</strong> · queued {mapSelected.queueLength} ·
-                    in preparation {mapSelected.preparing} · ready {mapSelected.ready}
+                    Status: <strong>{mapSelected.status}</strong> · queued{" "}
+                    {mapSelected.queueLength} · in preparation{" "}
+                    {mapSelected.preparing} · ready {mapSelected.ready}
                   </p>
-                  {(user.role === 'restaurant' || user.role === 'operator') && (
+                  {(user.role === "restaurant" || user.role === "operator") && (
                     <>
                       <button
-                        disabled={busy || mapSelected.status === 'paused'}
-                        onClick={() => setStatusFromMap(mapSelected.id, 'paused')}
+                        disabled={busy || mapSelected.status === "paused"}
+                        onClick={() =>
+                          setStatusFromMap(mapSelected.id, "paused")
+                        }
                       >
                         Pause restaurant
-                      </button>{' '}
+                      </button>{" "}
                       <button
-                        disabled={busy || mapSelected.status === 'open'}
-                        onClick={() => setStatusFromMap(mapSelected.id, 'open')}
+                        disabled={busy || mapSelected.status === "open"}
+                        onClick={() => setStatusFromMap(mapSelected.id, "open")}
                       >
                         Reopen restaurant
                       </button>
@@ -1399,273 +1544,387 @@ export default function App() {
           )}
 
           {/* DASH: Pricing & History (PRC) */}
-          {activeView === 'pricing' && (user.role === 'customer' || user.role === 'operator') && (
-            <PricingHistory
-              role={user.role}
-              orders={orders}
-              summaries={priceSummaries}
-              ledger={user.role === 'operator' ? ledger : undefined}
-              onRefund={user.role === 'operator' ? refundOrder : undefined}
-              busy={busy}
-            />
-          )}
+          {activeView === "pricing" &&
+            (user.role === "customer" || user.role === "operator") && (
+              <PricingHistory
+                role={user.role}
+                orders={orders}
+                summaries={priceSummaries}
+                ledger={user.role === "operator" ? ledger : undefined}
+                onRefund={user.role === "operator" ? refundOrder : undefined}
+                busy={busy}
+              />
+            )}
 
           {/* DASH: Delivery (courier duty and offers, operator dispatch queue) */}
-          {activeView === 'delivery' && (user.role === 'courier' || user.role === 'operator') && (
-            <section style={box}>
-              <h3>Delivery</h3>
+          {activeView === "delivery" &&
+            (user.role === "courier" || user.role === "operator") && (
+              <section style={box}>
+                <h3>Delivery</h3>
 
-              <button onClick={loadDelivery} disabled={busy}>
-                Refresh Delivery
-              </button>
+                <button onClick={loadDelivery} disabled={busy}>
+                  Refresh Delivery
+                </button>
 
-              {user.role === 'courier' && courierView && (
-                <>
-                  <p>
-                    Status: <strong>{courierView.state}</strong>
-                    {courierView.activeOrderId !== null && <> · order #{courierView.activeOrderId}</>}
-                  </p>
-
-                  <button
-                    disabled={busy || courierView.state !== 'offline'}
-                    onClick={() => setDuty(true)}
-                  >
-                    Go on duty
-                  </button>{' '}
-                  <button
-                    disabled={busy || courierView.state === 'offline' || courierView.state === 'carrying'}
-                    onClick={() => setDuty(false)}
-                  >
-                    Go off duty
-                  </button>
-
-                  {courierView.state === 'carrying' && (
+                {user.role === "courier" && courierView && (
+                  <>
                     <p>
-                      <strong>Deliver to:</strong>{' '}
-                      {mapView?.delivery?.address ? mapView.delivery.address.text : 'no address on file for this customer'}
+                      Status: <strong>{courierView.state}</strong>
+                      {courierView.activeOrderId !== null && (
+                        <> · order #{courierView.activeOrderId}</>
+                      )}
                     </p>
-                  )}
+                    <button
+                      disabled={busy || courierView.state !== "offline"}
+                      onClick={() => setDuty(true)}
+                    >
+                      Go on duty
+                    </button>{" "}
+                    <button
+                      disabled={
+                        busy ||
+                        courierView.state === "offline" ||
+                        courierView.state === "carrying"
+                      }
+                      onClick={() => setDuty(false)}
+                    >
+                      Go off duty
+                    </button>
+                    {courierView.state === "carrying" && (
+                      <p>
+                        <strong>Deliver to:</strong>{" "}
+                        {mapView?.delivery?.address
+                          ? mapView.delivery.address.text
+                          : "no address on file for this customer"}
+                      </p>
+                    )}
+                    {courierView.activeOrderId !== null && (
+                      <p>
+                        Order #{courierView.activeOrderId} is{" "}
+                        <strong>
+                          {orders.find(
+                            (order) => order.id === courierView.activeOrderId,
+                          )?.status ?? "unknown"}
+                        </strong>
+                        .{" "}
+                        <button
+                          disabled={
+                            busy ||
+                            orders.find(
+                              (order) => order.id === courierView.activeOrderId,
+                            )?.status !== "ready"
+                          }
+                          onClick={() =>
+                            confirmHandoff(courierView.activeOrderId!, "pickup")
+                          }
+                        >
+                          Confirm Pickup
+                        </button>{" "}
+                        <button
+                          disabled={
+                            busy ||
+                            orders.find(
+                              (order) => order.id === courierView.activeOrderId,
+                            )?.status !== "picked_up"
+                          }
+                          onClick={() =>
+                            confirmHandoff(
+                              courierView.activeOrderId!,
+                              "deliver",
+                            )
+                          }
+                        >
+                          Confirm Delivery
+                        </button>
+                      </p>
+                    )}
+                    {courierView.offer ? (
+                      <p>
+                        Offer: order #{courierView.offer.orderId} from{" "}
+                        {courierView.offer.restaurantId}{" "}
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            answerOffer(courierView.offer!.orderId, true)
+                          }
+                        >
+                          Accept
+                        </button>{" "}
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            answerOffer(courierView.offer!.orderId, false)
+                          }
+                        >
+                          Decline
+                        </button>
+                      </p>
+                    ) : (
+                      <p>No offer right now.</p>
+                    )}
+                  </>
+                )}
 
-                  {courierView.activeOrderId !== null && (
+                {user.role === "operator" && (
+                  <>
+                    <h4>Orders held by couriers</h4>
+                    {heldOrders.length === 0 ? (
+                      <p>No courier is holding an order.</p>
+                    ) : (
+                      <ul>
+                        {heldOrders.map((held) => (
+                          <li key={held.orderId}>
+                            Order #{held.orderId} — Courier {held.courierId} (
+                            {held.label}){" "}
+                            <button
+                              disabled={busy || held.locked}
+                              onClick={() => reassignOrder(held.orderId)}
+                            >
+                              Reassign
+                            </button>
+                            {held.locked && <> (already picked up)</>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
                     <p>
-                      Order #{courierView.activeOrderId} is{' '}
-                      <strong>{orders.find(order => order.id === courierView.activeOrderId)?.status ?? 'unknown'}</strong>.{' '}
-                      <button
-                        disabled={busy || orders.find(order => order.id === courierView.activeOrderId)?.status !== 'ready'}
-                        onClick={() => confirmHandoff(courierView.activeOrderId!, 'pickup')}
-                      >
-                        Confirm Pickup
-                      </button>{' '}
-                      <button
-                        disabled={busy || orders.find(order => order.id === courierView.activeOrderId)?.status !== 'picked_up'}
-                        onClick={() => confirmHandoff(courierView.activeOrderId!, 'deliver')}
-                      >
-                        Confirm Delivery
-                      </button>
+                      Orders ready but waiting for a courier:{" "}
+                      {dispatchQueue.length}
                     </p>
-                  )}
-
-                  {courierView.offer ? (
-                    <p>
-                      Offer: order #{courierView.offer.orderId} from {courierView.offer.restaurantId}{' '}
-                      <button disabled={busy} onClick={() => answerOffer(courierView.offer!.orderId, true)}>
-                        Accept
-                      </button>{' '}
-                      <button disabled={busy} onClick={() => answerOffer(courierView.offer!.orderId, false)}>
-                        Decline
-                      </button>
-                    </p>
-                  ) : (
-                    <p>No offer right now.</p>
-                  )}
-                </>
-              )}
-
-              {user.role === 'operator' && (
-                <>
-                  <h4>Orders held by couriers</h4>
-                  {heldOrders.length === 0 ? (
-                    <p>No courier is holding an order.</p>
-                  ) : (
                     <ul>
-                      {heldOrders.map(held => (
-                        <li key={held.orderId}>
-                          Order #{held.orderId} — Courier {held.courierId} ({held.label}){' '}
-                          <button disabled={busy || held.locked} onClick={() => reassignOrder(held.orderId)}>
-                            Reassign
-                          </button>
-                          {held.locked && <> (already picked up)</>}
+                      {dispatchQueue.map((entry) => (
+                        <li key={entry.orderId}>
+                          Order #{entry.orderId} from {entry.restaurantId}{" "}
+                          (ready {new Date(entry.readyAt).toLocaleTimeString()})
                         </li>
                       ))}
                     </ul>
-                  )}
-
-                  <p>Orders ready but waiting for a courier: {dispatchQueue.length}</p>
-                  <ul>
-                    {dispatchQueue.map(entry => (
-                      <li key={entry.orderId}>
-                        Order #{entry.orderId} from {entry.restaurantId} (ready {new Date(entry.readyAt).toLocaleTimeString()})
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </section>
-          )}
+                  </>
+                )}
+              </section>
+            )}
 
           {/* Member 6: Preparation Queue */}
-          {activeView === 'queue' &&
-            (user.role === 'restaurant' ||
-              user.role === 'operator') && (
-            <section style={box}>
-              <h3>Preparation Queue</h3>
+          {activeView === "queue" &&
+            (user.role === "restaurant" || user.role === "operator") && (
+              <section style={box}>
+                <h3>Preparation Queue</h3>
 
-              <button
-                onClick={loadQueue}
-                disabled={busy}
-              >
-                Refresh Queue
-              </button>
+                <button onClick={loadQueue} disabled={busy}>
+                  Refresh Queue
+                </button>
 
-              {queues.map(queue => (
-                <div key={queue.restaurantId}>
-                  <h4>
-                    {queue.restaurantName}
-                    {' — '}
-                    {queue.queueLength} waiting
-                  </h4>
+                {queues.map((queue) => (
+                  <div key={queue.restaurantId}>
+                    <h4>
+                      {queue.restaurantName}
+                      {" — "}
+                      {queue.queueLength} waiting
+                    </h4>
 
-                  <p>
-                    Waiting orders:{' '}
-                    {queue.queue
-                      .map(
-                        entry =>
-                          `#${entry.orderId} (position ${entry.position})`
-                      )
-                      .join(', ') || 'None'}
-                  </p>
+                    <p>
+                      Waiting orders:{" "}
+                      {queue.queue
+                        .map(
+                          (entry) =>
+                            `#${entry.orderId} (position ${entry.position})`,
+                        )
+                        .join(", ") || "None"}
+                    </p>
 
-                  <p>
-                    Preparing:{' '}
-                    {queue.preparing
-                      .map(id => `#${id}`)
-                      .join(', ') || 'None'}
-                  </p>
+                    <p>
+                      Preparing:{" "}
+                      {queue.preparing.map((id) => `#${id}`).join(", ") ||
+                        "None"}
+                    </p>
 
-                  <p>
-                    Ready:{' '}
-                    {queue.ready
-                      .map(id => `#${id}`)
-                      .join(', ') || 'None'}
-                  </p>
-                </div>
-              ))}
-            </section>
-          )}
+                    <p>
+                      Ready:{" "}
+                      {queue.ready.map((id) => `#${id}`).join(", ") || "None"}
+                    </p>
+                  </div>
+                ))}
+              </section>
+            )}
 
           {/* Member 3: Restaurant management (Valeria) */}
-          {activeView === 'manage' &&
-            (user.role === 'restaurant' ||
-              user.role === 'operator') && (
-            <section style={box}>
-              <h3>Restaurant management</h3>
-              <button
-                onClick={loadRestaurants}
-                disabled={busy}
-              >
-                Refresh
-              </button>
-              {restaurants.length === 0 ? <p>Load your restaurant to manage its menu and availability.</p> : <>
-                <p>
-                  Restaurant:{' '}
-                  {user.role === 'operator' ? <select
-                      value={selectedRestaurantId}
-                      onChange={event => {
-                        setSelectedRestaurantId(event.target.value);
-                        setSelectedItemId('');
-                      }}
-                    >
-                      {restaurants.map(restaurant =>
-                        <option key={restaurant.id} value={restaurant.id}>{restaurant.name}</option>,
-                      )}
-                    </select> : selectedRestaurant?.name}
-                </p>
-                {selectedRestaurant && <>
+          {activeView === "manage" &&
+            (user.role === "restaurant" || user.role === "operator") && (
+              <section style={box}>
+                <h3>Restaurant management</h3>
+                <button onClick={loadRestaurants} disabled={busy}>
+                  Refresh
+                </button>
+                {restaurants.length === 0 ? (
                   <p>
-                    Restaurant status: <strong>{selectedRestaurant.status}</strong>{' '}
-                    <select
-                      aria-label="Change restaurant status"
-                      value={selectedRestaurant.status}
-                      onChange={event => changeRestaurantStatus(event.target.value as Restaurant['status'])}
-                      disabled={busy}
-                    >
-                      <option value="open">Open</option>
-                      <option value="paused">Paused</option>
-                      <option value="closed">Closed</option>
-                    </select>
+                    Load your restaurant to manage its menu and availability.
                   </p>
-                  <h4>Menu items</h4>
-                  <ul>
-                    {selectedRestaurant.menu.map(item => <li key={item.id}>
-                      {item.name} - ${item.price} ({item.status}){' '}
-                      <button disabled={busy} onClick={() => {
-                        setSelectedItemId(item.id);
-                        setItemName(item.name);
-                        setItemPrice(String(item.price));
-                      }}>Edit</button>{' '}
-                      <button disabled={busy} onClick={() => toggleSoldOut(item)}>
-                        Mark {item.status === 'available' ? 'sold out' : 'available'}
-                      </button>
-                    </li>)}
-                  </ul>
-                  {selectedItem && <form onSubmit={saveMenuItem}>
-                    <h4>Edit {selectedItem.name}</h4>
-                    <p>Name: <input value={itemName} onChange={event => setItemName(event.target.value)} required /></p>
-                    <p>Price: <input type="number" min="0" step="0.01" value={itemPrice}
-                      onChange={event => setItemPrice(event.target.value)} required /></p>
-                    <button type="submit" disabled={busy}>Save menu item</button>{' '}
-                    <button type="button" disabled={busy} onClick={() => setSelectedItemId('')}>Cancel</button>
-                  </form>}
-                  <form onSubmit={addMenuItem}>
-                    <h4>Add menu item</h4>
-                    <p>Name: <input value={newItemName} onChange={event => setNewItemName(event.target.value)} required /></p>
-                    <p>Price: <input type="number" min="0" step="0.01" value={newItemPrice}
-                      onChange={event => setNewItemPrice(event.target.value)} required /></p>
-                    <button type="submit" disabled={busy}>Add menu item</button>
-                  </form>
-                </>}
-              </>}
-            </section>
-          )}
+                ) : (
+                  <>
+                    <p>
+                      Restaurant:{" "}
+                      {user.role === "operator" ? (
+                        <select
+                          value={selectedRestaurantId}
+                          onChange={(event) => {
+                            setSelectedRestaurantId(event.target.value);
+                            setSelectedItemId("");
+                          }}
+                        >
+                          {restaurants.map((restaurant) => (
+                            <option key={restaurant.id} value={restaurant.id}>
+                              {restaurant.name}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        selectedRestaurant?.name
+                      )}
+                    </p>
+                    {selectedRestaurant && (
+                      <>
+                        <p>
+                          Restaurant status:{" "}
+                          <strong>{selectedRestaurant.status}</strong>{" "}
+                          <select
+                            aria-label="Change restaurant status"
+                            value={selectedRestaurant.status}
+                            onChange={(event) =>
+                              changeRestaurantStatus(
+                                event.target.value as Restaurant["status"],
+                              )
+                            }
+                            disabled={busy}
+                          >
+                            <option value="open">Open</option>
+                            <option value="paused">Paused</option>
+                            <option value="closed">Closed</option>
+                          </select>
+                        </p>
+                        <h4>Menu items</h4>
+                        <ul>
+                          {selectedRestaurant.menu.map((item) => (
+                            <li key={item.id}>
+                              {item.name} - ${item.price} ({item.status}){" "}
+                              <button
+                                disabled={busy}
+                                onClick={() => {
+                                  setSelectedItemId(item.id);
+                                  setItemName(item.name);
+                                  setItemPrice(String(item.price));
+                                }}
+                              >
+                                Edit
+                              </button>{" "}
+                              <button
+                                disabled={busy}
+                                onClick={() => toggleSoldOut(item)}
+                              >
+                                Mark{" "}
+                                {item.status === "available"
+                                  ? "sold out"
+                                  : "available"}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                        {selectedItem && (
+                          <form onSubmit={saveMenuItem}>
+                            <h4>Edit {selectedItem.name}</h4>
+                            <p>
+                              Name:{" "}
+                              <input
+                                value={itemName}
+                                onChange={(event) =>
+                                  setItemName(event.target.value)
+                                }
+                                required
+                              />
+                            </p>
+                            <p>
+                              Price:{" "}
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={itemPrice}
+                                onChange={(event) =>
+                                  setItemPrice(event.target.value)
+                                }
+                                required
+                              />
+                            </p>
+                            <button type="submit" disabled={busy}>
+                              Save menu item
+                            </button>{" "}
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => setSelectedItemId("")}
+                            >
+                              Cancel
+                            </button>
+                          </form>
+                        )}
+                        <form onSubmit={addMenuItem}>
+                          <h4>Add menu item</h4>
+                          <p>
+                            Name:{" "}
+                            <input
+                              value={newItemName}
+                              onChange={(event) =>
+                                setNewItemName(event.target.value)
+                              }
+                              required
+                            />
+                          </p>
+                          <p>
+                            Price:{" "}
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={newItemPrice}
+                              onChange={(event) =>
+                                setNewItemPrice(event.target.value)
+                              }
+                              required
+                            />
+                          </p>
+                          <button type="submit" disabled={busy}>
+                            Add menu item
+                          </button>
+                        </form>
+                      </>
+                    )}
+                  </>
+                )}
+              </section>
+            )}
         </>
       )}
 
       {/* Member 6: Notifications */}
-      {notice && (
-        <p role="status">{notice}</p>
-      )}
+      {notice && <p role="status">{notice}</p>}
 
       {/* Member 6: Command and Error Console */}
       <section style={{ marginTop: 20 }}>
         <h3>Command / Error Console</h3>
 
-        <button onClick={() => setMessages([])}>
-          Clear Console
-        </button>
+        <button onClick={() => setMessages([])}>Clear Console</button>
 
         <pre
           style={{
-            background: '#111',
-            color: '#fff',
+            background: "#111",
+            color: "#fff",
             padding: 14,
             borderRadius: 8,
             minHeight: 100,
-            whiteSpace: 'pre-wrap',
+            whiteSpace: "pre-wrap",
           }}
         >
-          {messages.length
-            ? messages.join('\n')
-            : 'No commands yet.'}
+          {messages.length ? messages.join("\n") : "No commands yet."}
         </pre>
       </section>
     </main>
