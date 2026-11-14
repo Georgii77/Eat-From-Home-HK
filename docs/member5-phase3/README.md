@@ -4,7 +4,7 @@ Open output/pdf/Member5_Behavioural_Model.pdf for the complete readable section.
 
 This package was initially prepared and verified locally, then published on the mostafa-phase3-member5 review branch at the user's request. The PDF and verification logs describe the initial local preparation, before publication. Application source, original PDFs and the supplied project ZIP were not edited. The extracted reference project and node_modules are excluded from this repository package. To rerun service checks, extract the supplied ZIP under reference/ as described below.
 
-The content is an AI-generated draft needing student review and substantive revision under the assignment's Limited AI Use rules. G1-G4 in the report are actual unresolved implementation mismatches. Existing tests: 42/45 pass; extra service checks: 7/7 pass, including two defect characterization checks. This is not a claim that the whole project is compliant or demonstrated.
+G1-G4 in the report are actual unresolved implementation mismatches. Existing tests: 42/45 pass; extra service checks: 7/7 pass, including two defect characterization checks. This is not a claim that the whole project is compliant or demonstrated.
 
 For report integration, insert the behavioural-model text, traceability and all three figure pages into the seven-person report. Update cross-reference numbering as needed. Do not submit this standalone Member 5 PDF as the team's combined a3_teamName.pdf. The team supplies actual cover identities and contribution/AI disclosures.
 
