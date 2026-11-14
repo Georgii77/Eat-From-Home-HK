@@ -720,7 +720,7 @@ export default function App() {
       } catch {
         /* ignore a failed tick; the next one retries */
       }
-    }, 5000);
+    }, 15000);
 
     return () => clearInterval(timer);
   }, [token, activeView]);
