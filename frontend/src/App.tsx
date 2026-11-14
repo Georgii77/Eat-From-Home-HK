@@ -1077,6 +1077,9 @@ export default function App() {
           <p>
             Demo restaurant manager: restaurant@lechef.com / pass12345
           </p>
+          <p>
+            Demo courier: courier@lechef.com / pass12345
+          </p>
         </section>
       ) : (
         <>
