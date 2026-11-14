@@ -1,0 +1,64 @@
+@startuml
+!theme plain
+!pragma useVerticalIf on
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam activityBackgroundColor #EDF6F8
+skinparam activityBorderColor #216477
+skinparam ArrowColor #34495E
+title B2 - Courier activity | Four domain states and command guards
+start
+:Seed courier -> offline; activeOrderId = null;
+repeat
+  if (Current courier state?) then (offline)
+    if (Own authenticated duty-on command?\n[R-REG-02 / R-DLV-02]) then (yes)
+      :offline -> idle; notify availability observers\nRetry waiting orders [R-DLV-04];
+    else (no)
+      :Remain offline; no dispatch eligibility;
+    endif
+  elseif (Current courier state?) then (idle)
+    if (Has own pending offer? [R-DLV-02/03]) then (yes)
+      if (Courier accepts offered order? [R-DLV-02]) then (yes)
+        :idle -> assigned; set sole activeOrderId\nClear offer; remove queue entry [R-DLV-03];
+      elseif (Courier declines or duty-off? [R-DLV-02]) then (yes)
+        :idle -> offline; clear offer\nRetry order for another courier [R-DLV-04];
+      else (await decision)
+        :Remain idle with reserved offer\nExclude from further offers [R-DLV-03];
+      endif
+    else (no)
+      if (Own duty-off command? [R-DLV-02/03]) then (yes)
+        :idle -> offline;
+      elseif (Ready order and selected as nearest eligible?\n[R-DLV-01 / R-DLV-02]) then (yes)
+        :Remain idle; reserve one offeredOrderId\nTie by lowest courier ID [R-DLV-02/03];
+        note right: G1: current distance is Haversine; required is grid straight-line.
+      else (wait)
+        :Remain idle and eligible;
+      endif
+    endif
+  elseif (Current courier state?) then (assigned)
+    if (Pickup by this courier, matching order ready?\n[R-ORD-04 / R-DLV-03]) then (yes)
+      :ORD ready -> picked_up; record event ID\nCourier assigned -> carrying;
+    elseif (Explicit operator reassigns before pickup?\n[R-DLV-02]) then (yes)
+      :Release activeOrderId; assigned -> offline\nRequeue order first; retry; record ORD event;
+    else (wait / illegal command)
+      :Remain assigned\nRefuse duty-off, second order or early delivery\n[R-DLV-02 / R-DLV-03];
+    endif
+  else (carrying)
+    if (Delivery by this courier, matching order picked_up?\n[R-ORD-04 / R-DLV-03]) then (yes)
+      :ORD picked_up -> delivered; record event ID\nClear activeOrderId; carrying -> idle;
+      :Notify idle observers; retry queue [R-DLV-04]\nThen publish delivered event to PRC;
+    else (wait / illegal command)
+      :Remain carrying\nRefuse duty-off, reassignment, second order, duplicate pickup\n[R-DLV-02 / R-DLV-03];
+    endif
+  endif
+repeat while (Simulator continues?) is (yes) not (end run)
+stop
+legend bottom
+Offline, idle, assigned and carrying are the only domain states.
+An unaccepted offer does not create an "offered" state.
+All courier commands require the courier's own authenticated profile.
+Operator reassignment is separate and explicitly authorized by role.
+Operator Reset restores all couriers offline and clears offers/assignments.
+endlegend
+@enduml

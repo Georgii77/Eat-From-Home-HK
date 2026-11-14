@@ -1,0 +1,82 @@
+@startuml
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam activityBackgroundColor #EDF6F8
+skinparam activityBorderColor #216477
+skinparam ArrowColor #34495E
+title B1 - Full Order activity | LeChef Phase III
+start
+:Authenticated customer submits one-restaurant order;
+if (Open restaurant, available lines, valid quantities?\n[R-REG-02 / R-ORD-02]) then (yes)
+  :Create order -> placed\nRecord event ID [R-ORD-05];
+else (no)
+  :Refuse placement; create no order;
+  stop
+endif
+if (Placed-order command\n[R-ORD-04 / role permissions]) then (cancel: owner customer or operator)
+  :Cancel -> cancelled\nRecord event ID [R-ORD-05];
+  stop
+elseif (Own restaurant staff rejects\n[R-ORD-04]) then (reject)
+  :Reject -> rejected; retain reason\nRecord event ID [R-ORD-05];
+  note right: Implementation supplies a default reason if omitted.
+  stop
+else (own restaurant staff accepts)
+  :Accept -> accepted; enqueue preparation\nRecord event ID [R-ORD-05];
+endif
+if (Operator cancellation before preparation?\n[R-ORD-04 / role permissions]) then (yes)
+  :Cancel -> cancelled; remove from queue\nRecord event ID [R-ORD-05];
+  stop
+else (no)
+  :Wait until preparation-queue head [R-ORD-03];
+  :Own staff starts preparation -> preparing\n[R-ORD-03 / R-ORD-04];
+endif
+if (Operator cancels while preparing?\n[R-ORD-04 / role permissions]) then (yes)
+  :Cancel -> cancelled\nRecord event ID [R-ORD-05];
+  stop
+else (no)
+  :Own staff marks ready -> ready\n[R-ORD-04];
+endif
+:Record ready event ID; notify DLV\n[R-ORD-05 / R-DLV-01];
+note right
+All successful ORD transitions record an event ID.
+Other commands wait or are refused without state change.
+Ready cannot be cancelled/rejected in this implementation.
+end note
+repeat
+  :Attempt deterministic courier offer [R-DLV-02];
+  note right
+  Required: straight-line grid distance, then lowest ID.
+  Current code: Haversine distance, then lowest ID (G1).
+  end note
+  if (Idle on-duty courier with no pending offer?\n[R-DLV-02 / R-DLV-03]) then (yes)
+    :Reserve offer; courier remains idle;
+    if (Offered courier accepts? [R-DLV-02]) then (yes)
+      :Bind activeOrderId; courier -> assigned\nRemove dispatch queue entry;
+    else (declines / duty-off)
+      :Courier -> offline; clear offer\nKeep order ready; retry [R-DLV-04];
+    endif
+  else (no)
+    :Keep order ready in dispatch queue\nWait for courier-idle notification [R-DLV-04];
+  endif
+repeat while (No accepted assignment yet? [R-DLV-02/04]) is (yes) not (no)
+note right
+Before pickup, only explicit operator reassignment
+may release an accepted binding [R-DLV-02].
+Old courier -> offline; order returns to dispatch.
+No automatic timeout; order remains ready.
+end note
+:Assigned courier confirms pickup\n[ready AND matching assignment AND assigned]\n-> order picked_up; courier carrying\n[R-ORD-04 / R-DLV-03];
+:Same courier confirms delivery\n[picked_up AND matching assignment AND carrying]\n-> order delivered; courier idle\n[R-ORD-04 / R-DLV-03];
+:Clear active assignment; retry dispatch queue\nNotify PRC via delivered callback [R-DLV-04];
+:Compute configured fare; store summary + charge\n[R-PRC-01 / R-PRC-02 / R-PRC-03];
+if (Operator requests refund of delivered,\nnot-yet-refunded order? [R-PRC-05]) then (yes)
+  :ORD -> refunded; record event ID\nAppend separate refund entry; update summary;
+  stop
+else (no refund request)
+  :Remain delivered; summary available\nthrough authorized read [R-PRC-02/04];
+  note right: End of this run; a later operator refund remains legal.
+  stop
+endif
+@enduml

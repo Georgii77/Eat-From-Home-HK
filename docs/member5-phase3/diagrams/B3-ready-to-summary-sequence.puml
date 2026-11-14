@@ -1,0 +1,100 @@
+@startuml
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #EDF6F8
+skinparam ParticipantBorderColor #216477
+skinparam maxMessageSize 250
+title B3 - Continuation from ready to customer summary | LeChef Phase III
+autonumber
+actor "Restaurant staff" as Staff
+actor Courier
+boundary "DASH / authenticated\nHTTP routes" as API
+control OrderService as ORD
+control DispatchService as DLV
+control HandoffService as Handoff
+control PricingService as PRC
+actor Customer
+note over API
+All HTTP requests pass the session middleware [R-REG-02].
+Messages abbreviate request + route delegation, not separate remote services.
+end note
+Staff -> API : PUT /api/orders/:id/status {status: ready}
+API -> ORD : changeStatus(staff, id, ready)
+ORD -> ORD : own staff + preparing guard; markReady()\nrecord event ID [R-ORD-04/05]
+ORD --> API : ready order
+API -> DLV : orderReady({orderId, restaurantId, status: ready})
+DLV -> DLV : require ready; enqueue once [R-DLV-01]
+alt eligible idle on-duty courier exists [R-DLV-02/03]
+  DLV -> DLV : select nearest eligible; reserve offer
+else no idle eligible courier [R-DLV-04]
+  DLV -> DLV : retain order in dispatch queue; order stays ready
+  note over DLV
+  Wait for a real availability event, not a fabricated assignment.
+  end note
+  Courier -> API : PUT /api/dlv/courier/duty {onDuty: true}
+  API -> DLV : setDuty(courier, true)
+  DLV -> DLV : offline -> idle; CourierRegistry notifies\nonCourierIdle() -> dispatchQueuedOrders()
+  note over DLV
+  Another order's completed delivery can also emit this notification.
+  end note
+  DLV -> DLV : select nearest eligible; reserve offer [R-DLV-02]
+end
+note right of DLV
+Required: straight-line grid distance, lowest ID on ties.
+Current: Haversine distance, then lowest ID (gap G1).
+Offer leaves state idle; offeredOrderId blocks a second offer.
+end note
+Courier -> API : GET /api/dlv/courier
+API -> DLV : getCourier(courier)
+DLV --> API : own offer
+API --> Courier : display offered order
+Courier -> API : POST /api/dlv/offers/:id/accept
+API -> DLV : acceptOffer(courier, id)
+DLV -> DLV : validate own offer; idle -> assigned\nset activeOrderId; remove offer + queue entry
+DLV --> API : assigned courier view
+API --> Courier : acceptance result
+Courier -> API : POST /api/dlv/orders/:id/pickup
+API -> Handoff : confirmPickup(courier, id)
+Handoff -> DLV : getCourier(courier)
+DLV --> Handoff : assigned + matching activeOrderId
+Handoff -> ORD : confirmPickup(courier, id)
+ORD -> ORD : ready -> picked_up; event ID [R-ORD-04/05]
+ORD --> Handoff : picked_up order
+Handoff -> DLV : startCarrying(courier, id)
+DLV --> Handoff : carrying courier
+Handoff --> API : {order, courier}
+API --> Courier : pickup result
+Courier -> API : POST /api/dlv/orders/:id/deliver
+API -> Handoff : confirmDelivery(courier, id)
+Handoff -> DLV : getCourier(courier)
+DLV --> Handoff : carrying + matching activeOrderId
+Handoff -> ORD : confirmDelivery(courier, id)
+ORD -> ORD : picked_up -> delivered; event ID [R-ORD-04/05]
+ORD --> Handoff : delivered order with updatedAt + lastEventId
+Handoff -> DLV : completeDelivery(courier, id)
+DLV -> DLV : carrying -> idle; clear activeOrderId\nnotify observers; retry queue [R-DLV-04]
+DLV --> Handoff : updated courier view
+Handoff -> PRC : delivered handler -> recordDelivery(event)
+note over Handoff, PRC
+server.ts registers handoffs.onDelivered(event => pricing.recordDelivery(event)).
+Event carries order/restaurant/customer/courier IDs, captured items, timestamp and ORD event ID.
+end note
+PRC -> PRC : computeFare(items, configured fees) [R-PRC-01]
+PRC -> PRC : store summary; append typed charge entry\n[R-PRC-02 / R-PRC-03]
+PRC --> Handoff : summary (callback result unused)
+Handoff --> API : {order, courier}
+API --> Courier : delivery result
+Customer -> API : open / refresh Pricing & History\nGET /api/prc/history
+API -> PRC : listHistory(customer)
+PRC -> PRC : canSee() filters own orders [R-PRC-04]
+PRC --> API : copied summaries including fare + deliveredAt
+API --> Customer : render order summary + total [R-PRC-02]
+note over API, PRC
+Dedicated GET /api/prc/orders/:id/summary also calls getSummary(actor,id).
+Current UI reads history; no push summary is implemented.
+Separate raw ledger endpoint has authorization gap G2 (see report).
+end note
+@enduml
