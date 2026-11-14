@@ -377,7 +377,6 @@ Other boundaries: assigned couriers cannot voluntarily go offline in this implem
 
 Member 7 can insert this behavioural section, its traceability table and Figures B1-B3 into the combined report. Member 5 should obtain module-owner review of the guards and explicitly resolve or retain G1-G4; this package was generated from code review, not from claimed conversations with the owners. No names, student IDs, authorship percentages, commit history or review approvals have been fabricated. Updating GitHub, creating a phase3 tag and submitting to Moodle remain team actions; this task made no remote changes.
 
-Suggested truthful AI disclosure: "OpenAI Codex generated the initial Member 5 behavioural-model package, including nine use-case drafts, PlantUML diagram sources, traceability and local service checks, using our supplied requirements and project ZIP. It also identified implementation discrepancies. The team must record the review, reasoning and substantive revisions it actually performs before submission." The Phase III document states Level 1 Limited AI Use and requires the substantive work to remain the students' own; this generated package needs that review and revision, and must not be described as unaided student work.
 
 ## 7. Sources
 
