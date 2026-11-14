@@ -26,4 +26,4 @@ Use these notes to rehearse with the actual diagrams and source; they are not a 
 - P5-06/P5-07 reproduce defects; they are not compliance passes.
 - Existing suite: 42 passed / 3 failed, details in verification/README.md.
 
-Before submission, reason through each diagram, have the DLV/PRC owners verify their contracts, resolve or explicitly disclose discrepancies, and write an accurate contribution and AI statement. No review approval has been claimed for anyone.
+Before submission, reason through each diagram, have the DLV/PRC owners verify their contracts, resolve or explicitly disclose discrepancies, and write an accurate contribution statement. No review approval has been claimed for anyone.
