@@ -458,7 +458,7 @@ export default function App() {
 
     try {
       const response = await fetch(
-        'http://localhost:3001/api' + path,
+        '/api' + path,
         {
           method,
           headers: {

@@ -9,7 +9,7 @@ first open a temrinal (git bash is what i recommend) and enter this:
 
 This basically 'activates' the backend code i made (without this par, you wont be able to properly use the aapi calls and thus wont be able to login). 
 You should see  something like this:
-    `LeChef REG: http://localhost:3001`
+    `LeChef REG: http://localhost:8080`
 
 Make sure to keep this terminal open, and now the next step is to open another git bash terminal adn run this:
     `cd frontend`
