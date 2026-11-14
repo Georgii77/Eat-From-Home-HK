@@ -708,7 +708,7 @@ export default function App() {
 
   // R-DASH-06: Reset (operator). Everything shown is cleared and the visible tab is reloaded
   function resetSystem() {
-    if (!window.confirm('Restore the seeded scenario? Orders, queues, couriers, restaurants and menus will be reset.')) return;
+    if (!window.confirm('Restore the seeded scenario? Orders, queues, couriers, restaurants, menus and pricing will be reset.')) return;
     void run(async () => {
       await request('/dash/reset', 'POST');
       setOrders([]);
@@ -720,6 +720,8 @@ export default function App() {
       setSelectedMapId('');
       setCourierView(null);
       setDispatchQueue([]);
+      setPriceSummaries({});
+      setLedger(undefined);
       setMapView(await request<MapView>('/dash/map'));
       setNotice('Restored the seeded scenario.');
       navigate(activeView === 'profile' ? 'map' : activeView);

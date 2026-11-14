@@ -169,8 +169,14 @@ handoffs.onDelivered(event => pricing.recordDelivery(event));
 registerHandoffRoutes(app, handoffs);
 registerPricingRoutes(app, pricing);
 
-// dashboard: map data and Reset
-const dash = new DashService(catalog, orders, dispatch, email => reg.addressOf(email));
+// dashboard: map data and Reset (also clears PRC so demo Reset is a full wipe)
+const dash = new DashService(
+  catalog,
+  orders,
+  dispatch,
+  email => reg.addressOf(email),
+  actor => pricing.reset(actor),
+);
 registerDashRoutes(app, dash);
 
 // customers set their delivery address, but not while one of their orders is active
