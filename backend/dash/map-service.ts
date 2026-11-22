@@ -78,8 +78,9 @@ export class DashService {
     private orders: OrderService,
     private dispatch: DispatchService,
     private addressOf: (email: string) => Address | undefined,
-    // optional so demos that reset the map also clear PRC charges / history
-    private clearPricing?: (actor: Actor) => void,
+    // basically this lets reset clean up extra phase stuff
+    // without this the core dash reset works but pricing or rvw old records can stick around
+    private clearPhaseData?: (actor: Actor) => void,
   ) {}
 
   //  - restaurants: staff see only their own restaurant, everyone else sees them all
@@ -221,10 +222,12 @@ export class DashService {
     this.orders.reset(actor);
     this.dispatch.reset(actor);
     this.catalog.reset();
-    this.clearPricing?.(actor);
+    // this runs whatever extra cleanup phase stuff needs, like rvw ratings
+    // basically the demo reset is not fully fresh without this call
+    this.clearPhaseData?.(actor);
     return {
       message:
-        "Restored the seeded scenario: orders, queues, couriers, restaurants, menus and pricing.",
+        "Restored the seeded scenario: orders, queues, couriers, restaurants, menus, pricing and ratings.",
     };
   }
 }

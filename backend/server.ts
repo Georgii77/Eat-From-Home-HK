@@ -15,6 +15,9 @@ import { registerPricingRoutes } from './prc/pricing-routes.ts';
 import { registerDashRoutes } from './dash/map-routes.ts';
 import { DashService } from './dash/map-service.ts';
 import { getDb } from './db.ts';
+// these imports for the rvw module so the server can create it and expose its routes to then use the review code
+import { ReviewService } from './rvw/review-service.ts';
+import { registerReviewRoutes } from './rvw/review-routes.ts';
 import {
   CatalogStore,
   createGuardedRestaurantService,
@@ -151,6 +154,9 @@ const orders = new OrderService(catalog);
 const dispatch = createDispatchService(catalog);
 const courierIdByEmail = new Map(courierSeeds.map(courier => [courier.email.toLowerCase(), courier.id]));
 const pricing = new PricingService(catalog, orders, courierIdByEmail);
+// this creates the review service once and gives it the order and pricing data it needs
+// we basically need this shared service becuase otherwise there is nowhere in the running server to store and check reviews
+const reviews = new ReviewService(catalog, orders, pricing);
 
 registerOrderRoutes(
   app,
@@ -159,6 +165,9 @@ registerOrderRoutes(
   actor => {
     dispatch.reset(actor);
     pricing.reset(actor);
+    // this clears submitted ratings too when a demo reset happens
+    // without this, old reviews can stay visible after reset because they are stored separately
+    reviews.reset(actor);
   },
 );
 registerDispatchRoutes(app, dispatch);
@@ -168,14 +177,21 @@ const handoffs = new HandoffService(orders, dispatch);
 handoffs.onDelivered(event => pricing.recordDelivery(event));
 registerHandoffRoutes(app, handoffs);
 registerPricingRoutes(app, pricing);
+// here it attaches the rvw api paths to the running express app
+// we need this so that the frontend would have a working endpoint for ratings or averages
+registerReviewRoutes(app, reviews);
 
-// dashboard: map data and Reset (also clears PRC so demo Reset is a full wipe)
+// dashboard: map data and Reset (also clears PRC and RVW data)
 const dash = new DashService(
   catalog,
   orders,
   dispatch,
   email => reg.addressOf(email),
-  actor => pricing.reset(actor),
+  actor => {
+    pricing.reset(actor);
+    // basically make the dashboard reset clear ratings along with pricing
+    reviews.reset(actor);
+  },
 );
 registerDashRoutes(app, dash);
 
