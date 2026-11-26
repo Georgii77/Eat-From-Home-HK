@@ -10,6 +10,7 @@ import { EventLog, type OrderEvent } from './event-log.ts';
 import { Order, type OrderLine } from './order.ts';
 import { OrderError, type OrderStatus } from './order-states.ts';
 import { PreparationQueue } from './preparation-queue.ts';
+import { OrderVisibility } from './order-visibility.ts';
 
 // the logged in user, same as what REG puts in res.locals.user
 export type Actor = { name?: string; email: string; role: Role };
@@ -31,12 +32,15 @@ const commandStatuses: OrderStatus[] = ['accepted', 'rejected', 'preparing', 're
 export class OrderService {
   private orders = new Map<number, Order>();
   private nextId = 1;
+  private visibility: OrderVisibility;
 
   constructor(
     private catalog: RestaurantCatalog,
     private queue = new PreparationQueue(),
     private events = new EventLog(),
-  ) {}
+  ) {
+    this.visibility = new OrderVisibility(catalog);
+  }
 
   // ----- commands -----
 
@@ -172,7 +176,7 @@ export class OrderService {
   // ----- reading stuff (for the dashboard) -----
 
   listOrders(actor: Actor) {
-    return [...this.orders.values()].filter(order => this.canSee(actor, order)).map(order => this.view(order));
+    return [...this.orders.values()].filter(order => this.visibility.canSee(actor, order)).map(order => this.view(order));
   }
 
   getOrder(actor: Actor, orderId: number) {
@@ -187,7 +191,7 @@ export class OrderService {
   listEvents(actor: Actor): OrderEvent[] {
     return this.events.all().filter(event => {
       const order = this.orders.get(event.orderId);
-      return order !== undefined && this.canSee(actor, order);
+      return order !== undefined && this.visibility.canSee(actor, order);
     });
   }
 
@@ -248,17 +252,6 @@ export class OrderService {
     return order;
   }
 
-  // who can see an order: operator = all, customer = their own, restaurant = their restaurant's,
-  // courier = orders waiting for pickup or on the way
-  private canSee(actor: Actor, order: Order): boolean {
-    switch (actor.role) {
-      case 'operator': return true;
-      case 'customer': return order.customerEmail === actor.email;
-      case 'restaurant': return this.isStaffOf(actor, order.restaurantId);
-      case 'courier': return order.status === 'ready' || order.status === 'picked_up';
-    }
-  }
-
   private isStaffOf(actor: Actor, restaurantId: string): boolean {
     return this.catalog.getRestaurant(restaurantId)?.staffEmails.includes(actor.email.toLowerCase()) ?? false;
   }
@@ -267,7 +260,7 @@ export class OrderService {
   private findVisible(actor: Actor, orderId: number): Order {
     if (!Number.isInteger(orderId)) throw new OrderError('Order id must be a number.');
     const order = this.orders.get(orderId);
-    if (!order || !this.canSee(actor, order)) throw new OrderError(`Order #${orderId} was not found.`);
+    if (!order || !this.visibility.canSee(actor, order)) throw new OrderError(`Order #${orderId} was not found.`);
     return order;
   }
 
