@@ -1,6 +1,9 @@
 [
   {"name":"Customer","email":"customer@lechef.com","password":"pass12345","role":"customer","address":{"text":"250 Avenue Laurier O, Montréal, QC","lat":45.5226,"lng":-73.5951}},
+  {"name":"Customer 2","email":"customer2@lechef.com","password":"pass12345","role":"customer","address":{"text":"1455 Boulevard De Maisonneuve O, Montréal, QC","lat":45.4953,"lng":-73.5788}},
   {"name":"Restaurant","email":"restaurant@lechef.com","password":"pass12345","role":"restaurant"},
+  {"name":"Restaurant 2","email":"restaurant2@lechef.com","password":"pass12345","role":"restaurant"},
   {"name":"Courier","email":"courier@lechef.com","password":"pass12345","role":"courier"},
+  {"name":"Courier 2","email":"courier2@lechef.com","password":"pass12345","role":"courier"},
   {"name":"Operator","email":"operator@lechef.com","password":"pass12345","role":"operator"}
 ]

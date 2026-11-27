@@ -16,9 +16,9 @@
     "id": "r2",
     "name": "Le Petit Bistro",
     "type": "fine_dining",
-    "status": "paused",
+    "status": "open",
     "position": { "lat": 45.5240, "lng": -73.5810 },
-    "staffEmails": [],
+    "staffEmails": ["restaurant2@lechef.com"],
     "menu": [
       { "id": "m4", "name": "Duck Confit", "price": 42, "status": "available" }
     ]

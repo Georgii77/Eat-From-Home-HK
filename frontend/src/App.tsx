@@ -1238,8 +1238,11 @@ export default function App() {
             </button>
           </form>
           <p>Demo customer: customer@lechef.com / pass12345</p>
+          <p>Demo customer 2: customer2@lechef.com / pass12345</p>
           <p>Demo restaurant manager: restaurant@lechef.com / pass12345</p>
+          <p>Demo restaurant manager 2: restaurant2@lechef.com / pass12345</p>
           <p>Demo courier: courier@lechef.com / pass12345</p>
+          <p>Demo courier 2: courier2@lechef.com / pass12345</p>
         </section>
       ) : (
         <>

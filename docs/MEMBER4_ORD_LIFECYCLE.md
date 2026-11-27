@@ -13,7 +13,7 @@ All the code is in `backend/ord/`:
 - `event-log.ts` - every state change is saved with an event id like EVT-0001 (R-ORD-05)
 - `order-service.ts` - permission checks for every command + the logic for each command
 - `order-routes.ts` - the order endpoints
-- `catalog.json` - seed restaurants and menus (LeChef Downtown is open, Truffle Risotto is sold out, Le Petit Bistro is paused)
+- `catalog.json` - seed restaurants and menus (LeChef Downtown is open, Truffle Risotto is sold out, Le Petit Bistro is open)
 
 In `server.ts` only 2 lines were added, to register the order routes after the login middleware.
 

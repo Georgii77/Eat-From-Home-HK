@@ -3,5 +3,10 @@
     "id": 1,
     "email": "courier@lechef.com",
     "position": { "lat": 45.5088, "lng": -73.5540 }
+  },
+  {
+    "id": 2,
+    "email": "courier2@lechef.com",
+    "position": { "lat": 45.5200, "lng": -73.5800 }
   }
 ]
