@@ -233,7 +233,7 @@ export class OrderService {
     // accepted / rejected / preparing / ready can only be done by that restaurant's staff
     if (actor.role === 'operator') throw new OrderError('Operators cannot accept, reject or prepare orders. Only restaurant staff can.');
     if (actor.role !== 'restaurant') throw new OrderError(`Only restaurant staff can mark an order '${target}'.`);
-    if (!this.visibility.isStaffOf(actor, order.restaurantId)) throw new OrderError('You can only manage orders of your own restaurant.');
+    if (!this.isStaffOf(actor, order.restaurantId)) throw new OrderError('You can only manage orders of your own restaurant.');
   }
 
   private courierTransition(actor: Actor, orderId: number, move: (order: Order) => void) {
@@ -250,6 +250,10 @@ export class OrderService {
     const order = this.orders.get(orderId);
     if (!order) throw new OrderError(`Order #${orderId} was not found.`);
     return order;
+  }
+
+  private isStaffOf(actor: Actor, restaurantId: string): boolean {
+    return this.catalog.getRestaurant(restaurantId)?.staffEmails.includes(actor.email.toLowerCase()) ?? false;
   }
 
   // if you're not allowed to see an order we just say it doesn't exist

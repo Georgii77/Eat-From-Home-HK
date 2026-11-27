@@ -9,12 +9,9 @@ export class OrderVisibility {
     switch (actor.role) {
       case 'operator': return true;
       case 'customer': return order.customerEmail === actor.email;
-      case 'restaurant': return this.isStaffOf(actor, order.restaurantId);
+      case 'restaurant':
+        return this.catalog.getRestaurant(order.restaurantId)?.staffEmails.includes(actor.email.toLowerCase()) ?? false;
       case 'courier': return order.status === 'ready' || order.status === 'picked_up';
     }
-  }
-
-  isStaffOf(actor: Actor, restaurantId: string): boolean {
-    return this.catalog.getRestaurant(restaurantId)?.staffEmails.includes(actor.email.toLowerCase()) ?? false;
   }
 }
