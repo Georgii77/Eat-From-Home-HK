@@ -147,6 +147,24 @@ class CourierRegistry {
     return this.couriers.find(courier => courier.id === id);
   }
 
+  add(email: string): CourierRecord {
+    const normalized = email.trim().toLowerCase();
+    const found = this.findByEmail(normalized);
+    if (found) return found;
+    const id = this.couriers.reduce((max, courier) => Math.max(max, courier.id), 0) + 1;
+    const position = this.couriers[0]?.position ?? { lat: 45.5088, lng: -73.554 };
+    const courier: CourierRecord = {
+      id,
+      email: normalized,
+      position: { ...position },
+      state: 'offline',
+      activeOrderId: null,
+      offeredOrderId: null,
+    };
+    this.couriers.push(courier);
+    return courier;
+  }
+
   // elligible means only idle couriers without an outstanding offer may receive another offer
   eligible(): CourierRecord[] {
     return this.couriers.filter(courier =>
@@ -193,7 +211,6 @@ class CourierRegistry {
       throw new DlvError('This order is not offered to this courier.');
     }
     courier.offeredOrderId = null;
-    courier.state = 'offline';
   }
 
 
@@ -261,6 +278,7 @@ export class DispatchService implements CourierAvailabilityObserver {
   private readyOrders = new Map<number, PendingOrder>();
   private offers = new Map<number, CourierOffer & { courierId: number }>();
   private assignments = new Map<number, number>();
+  private declined = new Map<number, Set<number>>();
 
   constructor(
     courierSeeds: CourierSeed[],
@@ -305,10 +323,14 @@ export class DispatchService implements CourierAvailabilityObserver {
     const courier = this.requireCourier(actor);
     if (onDuty) {
       this.couriers.goOnDuty(courier);
-    } else if (courier.offeredOrderId !== null) {
-      this.declineOffer(actor, courier.offeredOrderId);
     } else {
+      const orderId = courier.offeredOrderId;
+      if (orderId !== null) {
+        this.couriers.decline(courier, orderId);
+        this.offers.delete(orderId);
+      }
       this.couriers.goOffDuty(courier);
+      if (orderId !== null) this.dispatchQueuedOrders();
     }
     return this.getCourier(actor);
   }
@@ -333,6 +355,7 @@ export class DispatchService implements CourierAvailabilityObserver {
     }
     this.couriers.accept(courier, orderId);
     this.offers.delete(orderId);
+    this.declined.delete(orderId);
     this.queue.remove(orderId);
     this.assignments.set(orderId, courier.id);
     this.dispatchQueuedOrders();
@@ -348,6 +371,9 @@ export class DispatchService implements CourierAvailabilityObserver {
     }
     this.couriers.decline(courier, orderId);
     this.offers.delete(orderId);
+    const skipped = this.declined.get(orderId) ?? new Set<number>();
+    skipped.add(courier.id);
+    this.declined.set(orderId, skipped);
     this.dispatchQueuedOrders();
     return this.getCourier(actor);
   }
@@ -374,6 +400,11 @@ export class DispatchService implements CourierAvailabilityObserver {
     this.readyOrders.clear();
     this.offers.clear();
     this.assignments.clear();
+    this.declined.clear();
+  }
+
+  addCourier(email: string): number {
+    return this.couriers.add(email).id;
   }
 
 
@@ -431,9 +462,9 @@ export class DispatchService implements CourierAvailabilityObserver {
   private dispatchQueuedOrders(): void {
     for (const order of this.queue.list()) {
       if (this.offers.has(order.orderId)) continue;
-      const courier = this.nearestEligibleCourier(order.restaurantId);
+      const courier = this.nearestEligibleCourier(order.restaurantId, order.orderId);
       // we leave this and later orders queued when no courier is available
-      if (!courier) break;
+      if (!courier) continue;
 
       const offer: CourierOffer & { courierId: number } = {
         orderId: order.orderId,
@@ -447,14 +478,17 @@ export class DispatchService implements CourierAvailabilityObserver {
   }
 
   // here we use great-circle (haversine) distance, then courier ID as the tie-breaker
-  private nearestEligibleCourier(restaurantId: string): CourierRecord | undefined {
+  private nearestEligibleCourier(restaurantId: string, orderId: number): CourierRecord | undefined {
     const destination = this.restaurantPosition(restaurantId);
     if (!destination) throw new DlvError(`Restaurant '${restaurantId}' has no lat/lng position.`);
-    return this.couriers.eligible().sort((a, b) => {
-      const distanceA = distanceKm(a.position, destination);
-      const distanceB = distanceKm(b.position, destination);
-      return distanceA - distanceB || a.id - b.id;
-    })[0];
+    const skipped = this.declined.get(orderId);
+    return this.couriers.eligible()
+      .filter(courier => skipped === undefined || !skipped.has(courier.id))
+      .sort((a, b) => {
+        const distanceA = distanceKm(a.position, destination);
+        const distanceB = distanceKm(b.position, destination);
+        return distanceA - distanceB || a.id - b.id;
+      })[0];
   }
 }
 

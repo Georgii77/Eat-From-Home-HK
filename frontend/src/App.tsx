@@ -498,6 +498,7 @@ export default function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [accountRole, setAccountRole] = useState("customer");
   const [token, setToken] = useState("");
   const [user, setUser] = useState<User | null>(null);
 
@@ -603,6 +604,7 @@ export default function App() {
           name,
           email,
           password,
+          role: accountRole,
         });
 
         setRegistering(false);
@@ -1186,7 +1188,7 @@ export default function App() {
         <section style={box}>
           <button onClick={() => setRegistering(false)}>Log in</button>{" "}
           <button onClick={() => setRegistering(true)}>Register</button>
-          <h2>{registering ? "Create customer account" : "Log in"}</h2>
+          <h2>{registering ? "Create account" : "Log in"}</h2>
           <form onSubmit={submit}>
             {registering && (
               <p>
@@ -1196,6 +1198,18 @@ export default function App() {
                   onChange={(e) => setName(e.target.value)}
                   required
                 />
+              </p>
+            )}
+            {registering && (
+              <p>
+                Role:{" "}
+                <select
+                  value={accountRole}
+                  onChange={(e) => setAccountRole(e.target.value)}
+                >
+                  <option value="customer">Customer</option>
+                  <option value="courier">Courier</option>
+                </select>
               </p>
             )}
 

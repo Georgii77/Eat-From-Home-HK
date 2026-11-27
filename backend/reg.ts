@@ -153,8 +153,9 @@ export class RegService {
     return address ? { ...address } : undefined;
   }
 
-  register(name: string, email: string, password: string) {
-    return this.addUser(name, email, password, "customer");
+  register(name: string, email: string, password: string, role?: string) {
+    if (role && role !== "customer" && role !== "courier") throw new Error("Invalid role.");
+    return this.addUser(name, email, password, role === "courier" ? "courier" : "customer");
   }
 
   login(email: string, password: string) {
