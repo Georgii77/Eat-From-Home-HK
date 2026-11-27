@@ -130,7 +130,13 @@ type CourierView = {
   state: "offline" | "idle" | "assigned" | "carrying";
   position: Position;
   activeOrderId: number | null;
-  offer: { orderId: number; restaurantId: string; offeredAt: string } | null;
+  activeDistance: string | null;
+  offer: {
+    orderId: number;
+    restaurantId: string;
+    offeredAt: string;
+    distance: string | null;
+  } | null;
 };
 type DispatchEntry = { orderId: number; restaurantId: string; readyAt: string };
 
@@ -559,6 +565,10 @@ export default function App() {
   const [courierName, setCourierName] = useState("");
   const [courierEmail, setCourierEmail] = useState("");
   const [courierPassword, setCourierPassword] = useState("");
+  const [courierLat, setCourierLat] = useState("");
+  const [courierLng, setCourierLng] = useState("");
+  const [regLat, setRegLat] = useState("");
+  const [regLng, setRegLng] = useState("");
   const [itemPrice, setItemPrice] = useState("");
   const [newItemName, setNewItemName] = useState("");
   const [newItemPrice, setNewItemPrice] = useState("");
@@ -633,6 +643,9 @@ export default function App() {
           email,
           password,
           role: accountRole,
+          ...(accountRole === "courier"
+            ? { position: { lat: Number(regLat), lng: Number(regLng) } }
+            : {}),
         });
 
         setRegistering(false);
@@ -952,10 +965,13 @@ export default function App() {
         name: courierName,
         email: courierEmail,
         password: courierPassword,
+        position: { lat: Number(courierLat), lng: Number(courierLng) },
       });
       setCourierName("");
       setCourierEmail("");
       setCourierPassword("");
+      setCourierLat("");
+      setCourierLng("");
       setNotice(`Courier ${created.email} registered.`);
     });
   }
@@ -1238,6 +1254,12 @@ export default function App() {
       loadDelivery();
     }
 
+    if (view === "profile" && role === "courier") {
+      void run(async () => {
+        setCourierView(await request<CourierView>("/dlv/courier"));
+      });
+    }
+
     if (view === "pricing") {
       loadPricing();
     }
@@ -1336,6 +1358,26 @@ export default function App() {
                     <option value="restaurant">Restaurant</option>
                     <option value="operator">Operator</option>
                   </select>
+                </p>
+              )}
+              {registering && accountRole === "courier" && (
+                <p>
+                  Latitude:{" "}
+                  <input
+                    type="number"
+                    step="any"
+                    value={regLat}
+                    onChange={(e) => setRegLat(e.target.value)}
+                    required
+                  />{" "}
+                  Longitude:{" "}
+                  <input
+                    type="number"
+                    step="any"
+                    value={regLng}
+                    onChange={(e) => setRegLng(e.target.value)}
+                    required
+                  />
                 </p>
               )}
 
@@ -1440,6 +1482,12 @@ export default function App() {
 
               <p>Email: {user.email}</p>
               <p>Role: {user.role}</p>
+              {user.role === "courier" && courierView && (
+                <p>
+                  Position: {courierView.position.lat},{" "}
+                  {courierView.position.lng}
+                </p>
+              )}
               {user.role === "customer" && (
                 <p>
                   Delivery address:{" "}
@@ -1754,8 +1802,10 @@ export default function App() {
                     )}
                     {courierView.activeOrderId !== null && (
                       <p>
-                        Order #{courierView.activeOrderId} is{" "}
-                        <strong>
+                        Order #{courierView.activeOrderId}
+                        {courierView.activeDistance &&
+                          ` (${courierView.activeDistance} away)`}{" "}
+                        is <strong>
                           {orders.find(
                             (order) => order.id === courierView.activeOrderId,
                           )?.status ?? "unknown"}
@@ -1795,7 +1845,9 @@ export default function App() {
                     {courierView.offer ? (
                       <p>
                         Offer: order #{courierView.offer.orderId} from{" "}
-                        {courierView.offer.restaurantId}{" "}
+                        {courierView.offer.restaurantId}
+                        {courierView.offer.distance &&
+                          ` (${courierView.offer.distance} away)`}{" "}
                         <button
                           disabled={busy}
                           onClick={() =>
@@ -1981,6 +2033,24 @@ export default function App() {
                         onChange={(event) =>
                           setCourierPassword(event.target.value)
                         }
+                        required
+                      />
+                    </p>
+                    <p>
+                      Latitude:{" "}
+                      <input
+                        type="number"
+                        step="any"
+                        value={courierLat}
+                        onChange={(event) => setCourierLat(event.target.value)}
+                        required
+                      />{" "}
+                      Longitude:{" "}
+                      <input
+                        type="number"
+                        step="any"
+                        value={courierLng}
+                        onChange={(event) => setCourierLng(event.target.value)}
                         required
                       />
                     </p>

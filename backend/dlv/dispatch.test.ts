@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Actor } from '../ord/order-service.ts';
-import { DispatchService, type CourierSeed } from './dispatch-service.ts';
+import { DispatchService, isValidPosition, type CourierSeed } from './dispatch-service.ts';
 import { RegService } from '../reg.ts';
 
 
@@ -183,7 +183,38 @@ test('a courier registered by an operator gets a dispatch record and can go on d
   const dlv = newService([courier(1, 3, 5)]);
   const user = reg.register('New Courier', 'courier2@lechef.com', 'pass12345', 'courier');
   assert.equal(user.role, 'courier');
-  assert.equal(dlv.addCourier(user.email), 2);
+  assert.equal(dlv.addCourier(user.email, { lat: 1, lng: 1 }), 2);
   assert.equal(dlv.setDuty(actor(2), true).state, 'idle');
   assert.throws(() => reg.register('Again', 'courier2@lechef.com', 'pass12345', 'courier'), /Email already exists/);
+});
+
+test('a registered courier keeps the position they gave and is dispatched by it', () => {
+  const dlv = newService([courier(1, 3, 5)]);
+  dlv.addCourier('courier2@lechef.com', { lat: 1, lng: 0 });
+  assert.deepEqual(dlv.getCourier(actor(2)).position, { lat: 1, lng: 0 });
+  dlv.setDuty(actor(1), true);
+  dlv.setDuty(actor(2), true);
+  ready(dlv, 1);
+  assert.equal(dlv.getCourier(actor(2)).offer?.orderId, 1);
+  assert.equal(dlv.getCourier(actor(1)).offer, null);
+});
+
+test('only finite lat/lng inside the valid range count as a position', () => {
+  assert.equal(isValidPosition({ lat: 45.5, lng: -73.5 }), true);
+  assert.equal(isValidPosition(undefined), false);
+  assert.equal(isValidPosition({ lat: 91, lng: 0 }), false);
+  assert.equal(isValidPosition({ lat: 0, lng: 181 }), false);
+  assert.equal(isValidPosition({ lat: '45' as unknown as number, lng: 0 }), false);
+});
+
+test('an offer and the accepted order show the courier distance to the restaurant', () => {
+  const dlv = newService([courier(1, 0, 0.5), courier(2, 10, 0)]);
+  dlv.setDuty(actor(1), true);
+  ready(dlv, 1);
+  assert.equal(dlv.getCourier(actor(1)).offer?.distance, '55.6 km');
+  assert.equal(dlv.getCourier(actor(1)).activeDistance, null);
+  const accepted = dlv.acceptOffer(actor(1), 1);
+  assert.equal(accepted.offer, null);
+  assert.equal(accepted.activeDistance, '55.6 km');
+  assert.equal(dlv.getCourier(actor(2)).activeDistance, null);
 });

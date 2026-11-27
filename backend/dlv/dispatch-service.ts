@@ -47,12 +47,13 @@ export type CourierView = {
   state: CourierState;
   position: Position;
   activeOrderId: number | null;
-  offer: CourierOffer | null;
+  activeDistance: string | null;
+  offer: (CourierOffer & { distance: string | null }) | null;
 };
 
 export class DlvError extends Error {}
 
-function isValidPosition(position: Position | undefined): position is Position {
+export function isValidPosition(position: Position | undefined): position is Position {
   return !!position
     && Number.isFinite(position.lat) && Math.abs(position.lat) <= 90
     && Number.isFinite(position.lng) && Math.abs(position.lng) <= 180;
@@ -147,12 +148,11 @@ class CourierRegistry {
     return this.couriers.find(courier => courier.id === id);
   }
 
-  add(email: string): CourierRecord {
+  add(email: string, position: Position): CourierRecord {
     const normalized = email.trim().toLowerCase();
     const found = this.findByEmail(normalized);
     if (found) return found;
     const id = this.couriers.reduce((max, courier) => Math.max(max, courier.id), 0) + 1;
-    const position = this.couriers[0]?.position ?? { lat: 45.5088, lng: -73.554 };
     const courier: CourierRecord = {
       id,
       email: normalized,
@@ -259,13 +259,14 @@ class CourierRegistry {
     }
   }
 
-  view(courier: CourierRecord, offer: CourierOffer | null): CourierView {
+  view(courier: CourierRecord, offer: CourierView['offer'], activeDistance: string | null = null): CourierView {
     return {
       id: courier.id,
       email: courier.email,
       state: courier.state,
       position: { ...courier.position },
       activeOrderId: courier.activeOrderId,
+      activeDistance,
       offer,
     };
   }
@@ -339,11 +340,13 @@ export class DispatchService implements CourierAvailabilityObserver {
   getCourier(actor: Actor): CourierView {
     const courier = this.requireCourier(actor);
     const offer = courier.offeredOrderId === null ? null : this.offers.get(courier.offeredOrderId) ?? null;
+    const active = courier.activeOrderId === null ? undefined : this.readyOrders.get(courier.activeOrderId);
     return this.couriers.view(courier, offer ? {
       orderId: offer.orderId,
       restaurantId: offer.restaurantId,
       offeredAt: offer.offeredAt,
-    } : null);
+      distance: this.distanceTo(courier, offer.restaurantId),
+    } : null, active ? this.distanceTo(courier, active.restaurantId) : null);
   }
 
   // this binds an accepted offer to its courier and remove it from the waiting queue.
@@ -403,8 +406,8 @@ export class DispatchService implements CourierAvailabilityObserver {
     this.declined.clear();
   }
 
-  addCourier(email: string): number {
-    return this.couriers.add(email).id;
+  addCourier(email: string, position: Position): number {
+    return this.couriers.add(email, position).id;
   }
 
 
@@ -457,6 +460,11 @@ export class DispatchService implements CourierAvailabilityObserver {
     const courier = this.couriers.findByEmail(actor.email);
     if (!courier) throw new DlvError('Courier account is not configured for delivery.');
     return courier;
+  }
+
+  private distanceTo(courier: CourierRecord, restaurantId: string): string | null {
+    const destination = this.restaurantPosition(restaurantId);
+    return isValidPosition(destination) ? `${distanceKm(courier.position, destination).toFixed(1)} km` : null;
   }
 
   private dispatchQueuedOrders(): void {

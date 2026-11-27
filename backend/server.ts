@@ -6,7 +6,7 @@ import { RegService, type NewUser } from './reg.ts';
 import { registerOrderRoutes } from './ord/order-routes.ts';
 import { OrderService } from './ord/order-service.ts';
 import { registerDispatchRoutes } from './dlv/dispatch-routes.ts';
-import { createDispatchService } from './dlv/dispatch-service.ts';
+import { createDispatchService, isValidPosition } from './dlv/dispatch-service.ts';
 import { HandoffService } from './dlv/handoff-service.ts';
 import { registerHandoffRoutes } from './dlv/handoff-routes.ts';
 import type { CourierSeed } from './dlv/dispatch-service.ts';
@@ -18,6 +18,7 @@ import { getDb } from './db.ts';
 import {
   CatalogStore,
   createGuardedRestaurantService,
+  type Position,
   type Restaurant,
 } from './restaurant.ts';
 const users = JSON.parse(readFileSync(new URL('./users.json', import.meta.url), 'utf8')) as NewUser[];
@@ -41,10 +42,12 @@ app.get('/api/db', async (_req, res) => {
   }
 });
 
-function registerAccount(body: { name: string; email: string; password: string; role?: string }) {
+function registerAccount(body: { name: string; email: string; password: string; role?: string; position?: Position }) {
+  const { position } = body;
+  if (body.role === 'courier' && !isValidPosition(position)) throw new Error('Courier needs a valid lat/lng position.');
   const user = reg.register(body.name, body.email, body.password, body.role);
   if (user.role === 'courier') {
-    courierIdByEmail.set(user.email, dispatch.addCourier(user.email));
+    courierIdByEmail.set(user.email, dispatch.addCourier(user.email, position as Position));
   }
   return user;
 }
