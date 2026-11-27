@@ -327,13 +327,14 @@ function DeliveryMap({
 
 // DASH Pricing & History tab (R-DASH-01), fed by PRC:
 //   GET  /api/prc/history
-//   GET  /api/prc/ledger                  operator
+//   GET  /api/prc/ledger                  the entries each role may see
 //   POST /api/prc/orders/:orderId/refund  operator
 
 type LedgerEntry = {
   id: string;
   orderId: number;
   type: string;
+  status: string;
   amount: number;
   createdAt: string;
 };
@@ -371,6 +372,7 @@ type PrcLedgerEntry = {
   id: number;
   orderId: number;
   type: "charge" | "refund";
+  status: "delivered" | "refunded";
   amount: number;
   recordedAt: string;
 };
@@ -477,40 +479,38 @@ function PricingHistory({
         </table>
       )}
 
-      {role === "operator" && (
-        <>
-          <h4>Ledger</h4>
-          {ledger === undefined ? (
-            <p>Loading ledger…</p>
-          ) : ledger.length === 0 ? (
-            <p>No ledger entries yet.</p>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th style={cell}>Entry</th>
-                  <th style={cell}>Order</th>
-                  <th style={cell}>Type</th>
-                  <th style={cell}>Amount</th>
-                  <th style={cell}>When</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ledger.map((entry) => (
-                  <tr key={entry.id}>
-                    <td style={cell}>{entry.id}</td>
-                    <td style={cell}>#{entry.orderId}</td>
-                    <td style={cell}>{entry.type}</td>
-                    <td style={cell}>{entry.amount.toFixed(2)}</td>
-                    <td style={cell}>
-                      {new Date(entry.createdAt).toLocaleString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </>
+      <h4>Ledger</h4>
+      {ledger === undefined ? (
+        <p>Loading ledger…</p>
+      ) : ledger.length === 0 ? (
+        <p>No ledger entries yet.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th style={cell}>Entry</th>
+              <th style={cell}>Order</th>
+              <th style={cell}>Type</th>
+              <th style={cell}>Status</th>
+              <th style={cell}>Amount</th>
+              <th style={cell}>Recorded at</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ledger.map((entry) => (
+              <tr key={entry.id}>
+                <td style={cell}>{entry.id}</td>
+                <td style={cell}>#{entry.orderId}</td>
+                <td style={cell}>{entry.type}</td>
+                <td style={cell}>{entry.status}</td>
+                <td style={cell}>{entry.amount.toFixed(2)}</td>
+                <td style={cell}>
+                  {new Date(entry.createdAt).toLocaleString()}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );
@@ -1100,20 +1100,17 @@ export default function App() {
       }
       setPriceSummaries(mapped);
 
-      if (user?.role === "operator") {
-        const entries = await request<PrcLedgerEntry[]>("/prc/ledger");
-        setLedger(
-          entries.map((entry) => ({
-            id: String(entry.id),
-            orderId: entry.orderId,
-            type: entry.type,
-            amount: entry.amount,
-            createdAt: entry.recordedAt,
-          })),
-        );
-      } else {
-        setLedger(undefined);
-      }
+      const entries = await request<PrcLedgerEntry[]>("/prc/ledger");
+      setLedger(
+        entries.map((entry) => ({
+          id: String(entry.id),
+          orderId: entry.orderId,
+          type: entry.type,
+          status: entry.status,
+          amount: entry.amount,
+          createdAt: entry.recordedAt,
+        })),
+      );
 
       setNotice(`Loaded ${history.length} priced order(s).`);
     });
@@ -1139,6 +1136,7 @@ export default function App() {
             id: String(entry.id),
             orderId: entry.orderId,
             type: entry.type,
+            status: entry.status,
             amount: entry.amount,
             createdAt: entry.recordedAt,
           })),
@@ -1752,7 +1750,7 @@ export default function App() {
                 role={user.role}
                 orders={orders}
                 summaries={priceSummaries}
-                ledger={user.role === "operator" ? ledger : undefined}
+                ledger={ledger}
                 onRefund={user.role === "operator" ? refundOrder : undefined}
                 busy={busy}
               />

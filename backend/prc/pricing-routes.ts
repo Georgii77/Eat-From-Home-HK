@@ -1,7 +1,7 @@
 // GET  /api/prc/fees                    fee from pricing.json 
 // GET  /api/prc/history                order summaries
 // GET  /api/prc/orders/:orderId/summary summary
-// GET  /api/prc/ledger                  full ledger
+// GET  /api/prc/ledger                  ledger entries the user may see
 // POST /api/prc/orders/:orderId/refund  operator refund of delivered order
 
 import type { Express, Request, Response } from 'express';

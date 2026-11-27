@@ -50,7 +50,7 @@ export type LedgerEntry = {
   amount: number;
   recordedAt: string;
   fare?: FareBreakdown;
-  actorEmail: string;
+  actorEmail?: string;
 };
 
 export class PrcError extends Error {}
@@ -280,17 +280,18 @@ export class PricingService {
       .map(summary => this.copySummary(summary));
   }
 
-  // Only operators may view the full financial ledger.
   listLedger(actor: Actor): LedgerEntry[] {
-    if (actor.role !== 'operator') {
-      throw new PrcError(
-        'Only operators can view the full pricing ledger.'
-      );
-    }
+    return this.ledger
+      .filter(entry => {
+        const summary = this.summaries.get(entry.orderId);
 
-    return this.ledger.map(entry =>
-      this.copyLedger(entry)
-    );
+        return summary !== undefined && this.canSee(actor, summary);
+      })
+      .map(({ actorEmail, ...entry }) =>
+        this.copyLedger(
+          actor.role === 'operator' ? { ...entry, actorEmail } : entry
+        )
+      );
   }
 
   refund(actor: Actor, orderId: number) {
