@@ -548,6 +548,9 @@ export default function App() {
   const [restLat, setRestLat] = useState("");
   const [restLng, setRestLng] = useState("");
   const [restStaff, setRestStaff] = useState("");
+  const [courierName, setCourierName] = useState("");
+  const [courierEmail, setCourierEmail] = useState("");
+  const [courierPassword, setCourierPassword] = useState("");
   const [itemPrice, setItemPrice] = useState("");
   const [newItemName, setNewItemName] = useState("");
   const [newItemPrice, setNewItemPrice] = useState("");
@@ -931,6 +934,21 @@ export default function App() {
       setRestLng("");
       setRestStaff("");
       setNotice(`Restaurant ${created.name} created.`);
+    });
+  }
+
+  function registerCourier(event: FormEvent) {
+    event.preventDefault();
+    void run(async () => {
+      const created = await request<User>("/couriers", "POST", {
+        name: courierName,
+        email: courierEmail,
+        password: courierPassword,
+      });
+      setCourierName("");
+      setCourierEmail("");
+      setCourierPassword("");
+      setNotice(`Courier ${created.email} registered.`);
     });
   }
 
@@ -1905,6 +1923,44 @@ export default function App() {
                     </p>
                     <button type="submit" disabled={busy}>
                       Create restaurant
+                    </button>
+                  </form>
+                )}
+                {user.role === "operator" && (
+                  <form onSubmit={registerCourier}>
+                    <h4>Register courier</h4>
+                    <p>
+                      Name:{" "}
+                      <input
+                        value={courierName}
+                        onChange={(event) => setCourierName(event.target.value)}
+                        required
+                      />
+                    </p>
+                    <p>
+                      Email:{" "}
+                      <input
+                        type="email"
+                        value={courierEmail}
+                        onChange={(event) =>
+                          setCourierEmail(event.target.value)
+                        }
+                        required
+                      />
+                    </p>
+                    <p>
+                      Password:{" "}
+                      <input
+                        type="password"
+                        value={courierPassword}
+                        onChange={(event) =>
+                          setCourierPassword(event.target.value)
+                        }
+                        required
+                      />
+                    </p>
+                    <button type="submit" disabled={busy}>
+                      Register courier
                     </button>
                   </form>
                 )}

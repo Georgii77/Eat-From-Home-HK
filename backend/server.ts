@@ -41,13 +41,17 @@ app.get('/api/db', async (_req, res) => {
   }
 });
 
+function registerAccount(body: { name: string; email: string; password: string; role?: string }) {
+  const user = reg.register(body.name, body.email, body.password, body.role);
+  if (user.role === 'courier') {
+    courierIdByEmail.set(user.email, dispatch.addCourier(user.email));
+  }
+  return user;
+}
+
 app.post('/api/register', (req, res) => {
   try {
-    const user = reg.register(req.body.name, req.body.email, req.body.password, req.body.role);
-    if (user.role === 'courier') {
-      courierIdByEmail.set(user.email, dispatch.addCourier(user.email));
-    }
-    res.status(201).json(user);
+    res.status(201).json(registerAccount(req.body));
   } catch (error) {
     res.status(400).json({ error: (error as Error).message });
   }
@@ -87,6 +91,15 @@ app.put('/api/profile', (req, res) => {
 app.post('/api/logout', (_req, res) => {
   reg.logout(res.locals.token);
   res.json({ message: 'Logged out.' });
+});
+
+app.post('/api/couriers', (req, res) => {
+  try {
+    if (res.locals.user.role !== 'operator') throw new Error('Only operators can register couriers.');
+    res.status(201).json(registerAccount({ ...req.body, role: 'courier' }));
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message });
+  }
 });
 
 app.post('/api/users', (req, res) => {

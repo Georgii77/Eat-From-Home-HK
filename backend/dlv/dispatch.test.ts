@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Actor } from '../ord/order-service.ts';
 import { DispatchService, type CourierSeed } from './dispatch-service.ts';
+import { RegService } from '../reg.ts';
 
 
 // HOW TO RUN: 
@@ -175,4 +176,14 @@ test('operator reset clears queued orders and restores couriers to offline', () 
 
   assert.equal(dlv.getCourier(actor(1)).state, 'offline');
   assert.deepEqual(dlv.listQueuedOrders(operator), []);
+});
+
+test('a courier registered by an operator gets a dispatch record and can go on duty', () => {
+  const reg = new RegService([{ name: 'Courier', email: 'courier1@lechef.com', password: 'pass12345', role: 'courier' }]);
+  const dlv = newService([courier(1, 3, 5)]);
+  const user = reg.register('New Courier', 'courier2@lechef.com', 'pass12345', 'courier');
+  assert.equal(user.role, 'courier');
+  assert.equal(dlv.addCourier(user.email), 2);
+  assert.equal(dlv.setDuty(actor(2), true).state, 'idle');
+  assert.throws(() => reg.register('Again', 'courier2@lechef.com', 'pass12345', 'courier'), /Email already exists/);
 });
