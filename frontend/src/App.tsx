@@ -1345,7 +1345,9 @@ export default function App() {
             )}
           </section>
           <section style={{ ...box, flex: 1 }}>
-            <button onClick={() => setRegistering(false)}>Log in</button>{" "}
+            {registering && (
+              <button onClick={() => setRegistering(false)}>Log in</button>
+            )}{" "}
             <button onClick={() => setRegistering(true)}>Register</button>
             <h2>{registering ? "Create account" : "Log in"}</h2>
             <form onSubmit={submit}>
