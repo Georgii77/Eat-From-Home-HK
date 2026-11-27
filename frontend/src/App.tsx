@@ -877,6 +877,20 @@ export default function App() {
     });
   }
 
+  function clearModuleState() {
+    setOrders([]);
+    setQueues([]);
+    setMenu([]);
+    setRestaurants([]);
+    setSelectedRestaurantId("");
+    setSelectedItemId("");
+    setSelectedMapId("");
+    setCourierView(null);
+    setDispatchQueue([]);
+    setPriceSummaries({});
+    setLedger(undefined);
+  }
+
   // R-DASH-06: Reset (operator). Everything shown is cleared and the visible tab is reloaded
   function resetSystem() {
     if (
@@ -887,17 +901,7 @@ export default function App() {
       return;
     void run(async () => {
       await request("/dash/reset", "POST");
-      setOrders([]);
-      setQueues([]);
-      setMenu([]);
-      setRestaurants([]);
-      setSelectedRestaurantId("");
-      setSelectedItemId("");
-      setSelectedMapId("");
-      setCourierView(null);
-      setDispatchQueue([]);
-      setPriceSummaries({});
-      setLedger(undefined);
+      clearModuleState();
       setMapView(await request<MapView>("/dash/map"));
       setNotice("Restored the seeded scenario.");
       navigate(activeView === "profile" ? "map" : activeView);
@@ -1181,21 +1185,11 @@ export default function App() {
         setUser(null);
         setName("");
         setPassword("");
-        setMenu([]);
-        setOrders([]);
-        setQueues([]);
-        setRestaurants([]);
+        clearModuleState();
         setMapView(null);
-        setSelectedMapId("");
         setPickingAddress(false);
         setMenuRestaurant(null);
-        setCourierView(null);
-        setDispatchQueue([]);
-        setPriceSummaries({});
-        setLedger(undefined);
         setRestaurantStatus({});
-        setSelectedRestaurantId("");
-        setSelectedItemId("");
         setActiveView("profile");
       }
     });
