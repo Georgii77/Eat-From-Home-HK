@@ -473,3 +473,24 @@ test('R-PRC-03: only operator can reset pricing', () => {
   assert.deepEqual(pricing.listLedger(operator), []);
   assert.deepEqual(pricing.listHistory(operator), []);
 });
+
+test('a quote prices a cart with the PRC fees and records nothing', () => {
+  const { pricing } = setup();
+
+  const quote = pricing.quote('r1', [{ itemId: 'm1', quantity: 2 }]);
+
+  assert.equal(quote.items[0].quantity, 2);
+  assert.deepEqual(quote.fare, computeFare(quote.items, fees));
+  assert.equal(quote.fare.total, 31.49);
+  assert.deepEqual(pricing.listLedger(operator), []);
+  assert.deepEqual(pricing.listHistory(operator), []);
+});
+
+test('a quote needs a known restaurant, known items and at least one line', () => {
+  const { pricing } = setup();
+
+  assert.throws(() => pricing.quote('r9', [{ itemId: 'm1' }]), /Restaurant not found/);
+  assert.throws(() => pricing.quote('r1', [{ itemId: 'nope' }]), /was not found/);
+  assert.throws(() => pricing.quote('r1', []), /at least one order line/);
+  assert.throws(() => pricing.quote('r1', [{ itemId: 'm1', quantity: 0 }]), /positive whole number/);
+});

@@ -6,7 +6,12 @@ import type { DeliveredOrderEvent } from '../dlv/handoff-service.ts';
 import { OrderError } from '../ord/order-states.ts';
 
 type CatalogLookup = {
-  getRestaurant(id: string): { staffEmails: string[] } | undefined;
+  getRestaurant(id: string):
+    | {
+        staffEmails: string[];
+        menu: { id: string; name: string; price: number }[];
+      }
+    | undefined;
 };
 
 export type PricingFees = {
@@ -192,6 +197,29 @@ export class PricingService {
 
   getFees(): PricingFees {
     return { ...this.fees };
+  }
+
+  quote(
+    restaurantId: string,
+    items: { itemId?: string; quantity?: number }[]
+  ): { items: OrderLine[]; fare: FareBreakdown } {
+    const restaurant = this.catalog.getRestaurant(restaurantId);
+
+    if (!restaurant) {
+      throw new PrcError('Restaurant not found.');
+    }
+
+    const lines = items.map(({ itemId, quantity = 1 }) => {
+      const item = restaurant.menu.find(entry => entry.id === itemId);
+
+      if (!item) {
+        throw new PrcError(`Menu item '${itemId}' was not found.`);
+      }
+
+      return { itemId: item.id, name: item.name, price: item.price, quantity };
+    });
+
+    return { items: lines, fare: computeFare(lines, this.fees) };
   }
 
   // R-PRC-02: Create an order summary after delivery.

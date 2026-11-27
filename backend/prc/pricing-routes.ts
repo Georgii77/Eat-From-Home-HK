@@ -27,6 +27,9 @@ function handle(command: (req: Request, actor: Actor) => unknown, successStatus 
 export function registerPricingRoutes(app: Express, pricing: PricingService): void {
   app.get('/api/prc/fees', handle((_req, _actor) => pricing.getFees()));
 
+  app.post('/api/prc/quote', handle(req =>
+    pricing.quote(req.body?.restaurantId, req.body?.items ?? [])));
+
   app.get('/api/prc/history', handle((_req, actor) => pricing.listHistory(actor)));
 
   app.get('/api/prc/orders/:orderId/summary', handle((req, actor) =>

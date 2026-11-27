@@ -344,6 +344,16 @@ type PrcOrderSummary = {
   };
 };
 
+type PrcQuote = {
+  items: Array<{
+    itemId: string;
+    name: string;
+    price: number;
+    quantity: number;
+  }>;
+  fare: PrcOrderSummary["fare"];
+};
+
 type PrcLedgerEntry = {
   id: number;
   orderId: number;
@@ -533,6 +543,7 @@ export default function App() {
   const [selectedRestaurantId, setSelectedRestaurantId] = useState("");
   const [selectedItemId, setSelectedItemId] = useState("");
   const [itemName, setItemName] = useState("");
+  const [quote, setQuote] = useState<PrcQuote | null>(null);
   const [restName, setRestName] = useState("");
   const [restLat, setRestLat] = useState("");
   const [restLng, setRestLng] = useState("");
@@ -980,6 +991,17 @@ export default function App() {
       });
       await refreshRestaurants();
       setNotice(`Restaurant status set to ${status}.`);
+    });
+  }
+
+  function showPrice(item: MenuItem) {
+    void run(async () => {
+      setQuote(
+        await request<PrcQuote>("/prc/quote", "POST", {
+          restaurantId: item.restaurantId,
+          items: [{ itemId: item.id, quantity: 1 }],
+        }),
+      );
     });
   }
 
@@ -1435,17 +1457,22 @@ export default function App() {
                       ? ` (Restaurant ${restaurantStatus[item.restaurantId]})`
                       : ""}{" "}
                     {user.role === "customer" && (
-                      <button
-                        disabled={
-                          busy ||
-                          item.status !== "available" ||
-                          restaurantStatus[item.restaurantId] !== "open" ||
-                          !user.address
-                        }
-                        onClick={() => placeOrder(item)}
-                      >
-                        Place Order
-                      </button>
+                      <>
+                        <button
+                          disabled={
+                            busy ||
+                            item.status !== "available" ||
+                            restaurantStatus[item.restaurantId] !== "open" ||
+                            !user.address
+                          }
+                          onClick={() => placeOrder(item)}
+                        >
+                          Place Order
+                        </button>{" "}
+                        <button disabled={busy} onClick={() => showPrice(item)}>
+                          Show price
+                        </button>
+                      </>
                     )}
                   </li>
                 ))}
@@ -2028,6 +2055,51 @@ export default function App() {
               </section>
             )}
         </>
+      )}
+
+      {quote && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,.4)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 8,
+              padding: 20,
+              minWidth: 280,
+            }}
+          >
+            <h3>Price breakdown</h3>
+            <ul>
+              {quote.items.map((line) => (
+                <li key={line.itemId}>
+                  {line.quantity} x {line.name} — $
+                  {(line.price * line.quantity).toFixed(2)}
+                </li>
+              ))}
+            </ul>
+            <p>Subtotal: ${quote.fare.subtotal.toFixed(2)}</p>
+            <p>Delivery fee: ${quote.fare.deliveryFee.toFixed(2)}</p>
+            <p>Service fee: ${quote.fare.serviceFee.toFixed(2)}</p>
+            {quote.fare.smallOrderSurcharge > 0 && (
+              <p>
+                Small-order surcharge: $
+                {quote.fare.smallOrderSurcharge.toFixed(2)}
+              </p>
+            )}
+            <p>
+              <strong>Total: ${quote.fare.total.toFixed(2)}</strong>
+            </p>
+            <button onClick={() => setQuote(null)}>Close</button>
+          </div>
+        </div>
       )}
 
       {/* Member 6: Notifications */}
