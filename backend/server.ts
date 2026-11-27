@@ -118,6 +118,21 @@ app.get('/api/menu', (req, res) => {
   }
 });
 
+app.post('/api/restaurants', (req, res) => {
+  try {
+    if (res.locals.user.role !== 'operator') throw new Error('Only operators can create restaurants.');
+    const staffEmails: string[] = Array.isArray(req.body.staffEmails) ? req.body.staffEmails : [];
+    for (const email of staffEmails) {
+      if (typeof email !== 'string' || reg.roleOf(email) !== 'restaurant') {
+        throw new Error(`${email} is not a restaurant account.`);
+      }
+    }
+    res.status(201).json(catalog.addRestaurant(req.body.name, req.body.position, staffEmails));
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message });
+  }
+});
+
 app.post('/api/restaurants/:id/menu', (req, res) => {
   try {
     const item = res.locals.restaurants.addItem(req.params.id, req.body.name, Number(req.body.price));

@@ -533,6 +533,10 @@ export default function App() {
   const [selectedRestaurantId, setSelectedRestaurantId] = useState("");
   const [selectedItemId, setSelectedItemId] = useState("");
   const [itemName, setItemName] = useState("");
+  const [restName, setRestName] = useState("");
+  const [restLat, setRestLat] = useState("");
+  const [restLng, setRestLng] = useState("");
+  const [restStaff, setRestStaff] = useState("");
   const [itemPrice, setItemPrice] = useState("");
   const [newItemName, setNewItemName] = useState("");
   const [newItemPrice, setNewItemPrice] = useState("");
@@ -895,6 +899,28 @@ export default function App() {
             )
             .slice(0, 1);
     setRestaurants(manageable);
+  }
+
+  function createRestaurant(event: FormEvent) {
+    event.preventDefault();
+    void run(async () => {
+      const created = await request<Restaurant>("/restaurants", "POST", {
+        name: restName,
+        position: { lat: Number(restLat), lng: Number(restLng) },
+        staffEmails: restStaff
+          .split(",")
+          .map((email) => email.trim())
+          .filter(Boolean),
+      });
+      await refreshRestaurants();
+      setSelectedRestaurantId(created.id);
+      setSelectedItemId("");
+      setRestName("");
+      setRestLat("");
+      setRestLng("");
+      setRestStaff("");
+      setNotice(`Restaurant ${created.name} created.`);
+    });
   }
 
   function saveMenuItem(event: FormEvent) {
@@ -1814,6 +1840,47 @@ export default function App() {
                 <button onClick={loadRestaurants} disabled={busy}>
                   Refresh
                 </button>
+                {user.role === "operator" && (
+                  <form onSubmit={createRestaurant}>
+                    <h4>Create restaurant</h4>
+                    <p>
+                      Name:{" "}
+                      <input
+                        value={restName}
+                        onChange={(event) => setRestName(event.target.value)}
+                        required
+                      />
+                    </p>
+                    <p>
+                      Latitude:{" "}
+                      <input
+                        type="number"
+                        step="any"
+                        value={restLat}
+                        onChange={(event) => setRestLat(event.target.value)}
+                        required
+                      />{" "}
+                      Longitude:{" "}
+                      <input
+                        type="number"
+                        step="any"
+                        value={restLng}
+                        onChange={(event) => setRestLng(event.target.value)}
+                        required
+                      />
+                    </p>
+                    <p>
+                      Staff emails (comma separated):{" "}
+                      <input
+                        value={restStaff}
+                        onChange={(event) => setRestStaff(event.target.value)}
+                      />
+                    </p>
+                    <button type="submit" disabled={busy}>
+                      Create restaurant
+                    </button>
+                  </form>
+                )}
                 {restaurants.length === 0 ? (
                   <p>
                     Load your restaurant to manage its menu and availability.

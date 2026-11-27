@@ -146,6 +146,12 @@ export class RegService {
     return this.publicUser(user);
   }
 
+  roleOf(email: string): Role | undefined {
+    return this.users.find(
+      (user) => user.email === email.trim().toLowerCase(),
+    )?.role;
+  }
+
   addressOf(email: string): Address | undefined {
     const address = this.users.find(
       (user) => user.email === email.trim().toLowerCase(),
