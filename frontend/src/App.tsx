@@ -57,6 +57,21 @@ type Order = {
   queuePosition: number | null;
 };
 
+type Review = {
+  orderId: number;
+  restaurantId: string;
+  courierId: number;
+  restaurantRating: number;
+  courierRating: number;
+  createdAt: string;
+};
+
+type RestaurantRating = {
+  restaurantId: string;
+  averageRating: number | null;
+  ratingCount: number;
+};
+
 type QueueSummary = {
   restaurantId: string;
   restaurantName: string;
@@ -539,6 +554,8 @@ export default function App() {
   const [activeView, setActiveView] = useState<View>("profile");
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [reviewsByOrder, setReviewsByOrder] = useState<Record<number, Review>>({});
+  const [restaurantRatings, setRestaurantRatings] = useState<Record<string, RestaurantRating>>({});
   const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
@@ -698,6 +715,7 @@ export default function App() {
       const list = await request<Restaurant[]>("/restaurants");
       const target = list.find((entry) => entry.id === restaurantId);
 
+      if (target) await loadRestaurantRating(target.id);
       setRestaurantStatus(
         Object.fromEntries(list.map((entry) => [entry.id, entry.status])),
       );
@@ -730,6 +748,21 @@ export default function App() {
       return;
     }
     setSelectedMapId(restaurantId);
+    void run(async () => loadRestaurantRating(restaurantId));
+  }
+
+  async function loadRestaurantRating(restaurantId: string) {
+    const result = await request<RestaurantRating>(
+      `/rvw/restaurants/${encodeURIComponent(restaurantId)}/average-rating`,
+    );
+    setRestaurantRatings((old) => ({ ...old, [restaurantId]: result }));
+  }
+
+  function restaurantRatingLabel(restaurantId: string) {
+    const rating = restaurantRatings[restaurantId];
+    if (!rating) return "Rating not loaded.";
+    if (rating.averageRating === null) return "No ratings yet.";
+    return `${rating.averageRating.toFixed(2)} / 5 (${rating.ratingCount} ratings)`;
   }
 
   // Member 6: Load orders
@@ -738,7 +771,31 @@ export default function App() {
       const result = await request<Order[]>("/orders");
 
       setOrders(result);
+      if (user?.role === "customer") {
+        const ratings = await request<Review[]>("/rvw/ratings");
+        setReviewsByOrder(
+          Object.fromEntries(ratings.map((rating) => [rating.orderId, rating])),
+        );
+      }
       setNotice(`Loaded ${result.length} orders.`);
+    });
+  }
+
+  function submitRating(event: FormEvent<HTMLFormElement>, orderId: number) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    void run(async () => {
+      const rating = await request<Review>(
+        `/rvw/orders/${orderId}/rating`,
+        "POST",
+        {
+          restaurantRating: Number(values.get("restaurantRating")),
+          courierRating: Number(values.get("courierRating")),
+        },
+      );
+      setReviewsByOrder((old) => ({ ...old, [orderId]: rating }));
+      await loadRestaurantRating(rating.restaurantId);
+      setNotice(`Rating submitted for order #${orderId}.`);
     });
   }
 
@@ -889,13 +946,15 @@ export default function App() {
     setDispatchQueue([]);
     setPriceSummaries({});
     setLedger(undefined);
+    setReviewsByOrder({});
+    setRestaurantRatings({});
   }
 
   // R-DASH-06: Reset (operator). Everything shown is cleared and the visible tab is reloaded
   function resetSystem() {
     if (
       !window.confirm(
-        "Restore the seeded scenario? Orders, queues, couriers, restaurants, menus and pricing will be reset.",
+        "Restore the seeded scenario? Orders, queues, couriers, restaurants, menus, pricing and ratings will be reset.",
       )
     )
       return;
@@ -1558,6 +1617,12 @@ export default function App() {
                   ? `Menu — ${menuRestaurant.name}`
                   : "Restaurant Menu"}
               </h3>
+              {menuRestaurant && (
+                <p>
+                  Average restaurant rating:{" "}
+                  {restaurantRatingLabel(menuRestaurant.id)}
+                </p>
+              )}
               <button
                 onClick={() => browseMenu(menuRestaurant?.id)}
                 disabled={busy}
@@ -1647,6 +1712,43 @@ export default function App() {
                     {" | Status: "}
                     <strong>{order.status}</strong>
                   </p>
+
+                  {user.role === "customer" && order.status === "delivered" && (
+                    <>
+                      {reviewsByOrder[order.id] && (
+                        <p>
+                          Your ratings — restaurant:{" "}
+                          {reviewsByOrder[order.id].restaurantRating}/5, courier:{" "}
+                          {reviewsByOrder[order.id].courierRating}/5.
+                        </p>
+                      )}
+                      {!reviewsByOrder[order.id] && (
+                        <form onSubmit={(event) => submitRating(event, order.id)}>
+                          <label>
+                            Restaurant rating{" "}
+                            <select name="restaurantRating" defaultValue="" required>
+                              <option value="" disabled>Select 1–5</option>
+                              {[1, 2, 3, 4, 5].map((score) => (
+                                <option key={score} value={score}>{score}</option>
+                              ))}
+                            </select>
+                          </label>{" "}
+                          <label>
+                            Courier rating{" "}
+                            <select name="courierRating" defaultValue="" required>
+                              <option value="" disabled>Select 1–5</option>
+                              {[1, 2, 3, 4, 5].map((score) => (
+                                <option key={score} value={score}>{score}</option>
+                              ))}
+                            </select>
+                          </label>{" "}
+                          <button type="submit" disabled={busy}>
+                            Submit rating
+                          </button>
+                        </form>
+                      )}
+                    </>
+                  )}
 
                   {order.queuePosition !== null && (
                     <p>Queue position: {order.queuePosition}</p>
@@ -1764,6 +1866,10 @@ export default function App() {
                     Status: <strong>{mapSelected.status}</strong> · queued{" "}
                     {mapSelected.queueLength} · in preparation{" "}
                     {mapSelected.preparing} · ready {mapSelected.ready}
+                  </p>
+                  <p>
+                    Average restaurant rating:{" "}
+                    {restaurantRatingLabel(mapSelected.id)}
                   </p>
                   {(user.role === "restaurant" || user.role === "operator") && (
                     <>
