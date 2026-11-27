@@ -57,23 +57,6 @@ type Order = {
   queuePosition: number | null;
 };
 
-type Review = {
-  // basically this is the shape the frontend uses after the backend sends back a saved rating
-  orderId: number;
-  restaurantId: string;
-  courierId: number;
-  restaurantRating: number;
-  courierRating: number;
-  createdAt: string;
-};
-
-type RestaurantRating = {
-  // basically this is the average summary shown beside a restaurant
-  restaurantId: string;
-  averageRating: number | null;
-  ratingCount: number;
-};
-
 type QueueSummary = {
   restaurantId: string;
   restaurantName: string;
@@ -523,10 +506,6 @@ export default function App() {
   const [activeView, setActiveView] = useState<View>("profile");
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
-  // this keeps each delivered orders review in the browser so the form can show submitted scores
-  const [reviewsByOrder, setReviewsByOrder] = useState<Record<number, Review>>({});
-  // this caches restaurant averages as the customer or staff visits menus and map locations
-  const [restaurantRatings, setRestaurantRatings] = useState<Record<string, RestaurantRating>>({});
   const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
@@ -668,9 +647,6 @@ export default function App() {
       const list = await request<Restaurant[]>("/restaurants");
       const target = list.find((entry) => entry.id === restaurantId);
 
-      // basically loads the selected restaurants rating while opening its menu
-      // without this call the menu would show an empty or not loaded rating label
-      if (target) await loadRestaurantRating(target.id);
       setRestaurantStatus(
         Object.fromEntries(list.map((entry) => [entry.id, entry.status])),
       );
@@ -703,65 +679,15 @@ export default function App() {
       return;
     }
     setSelectedMapId(restaurantId);
-    // this here loads the average whenever someone selects a restaurant from the map
-    // without this the map details panel would not have fresh rating data
-    void run(async () => loadRestaurantRating(restaurantId));
-  }
-
-  // basically asks the backend for the average and stores it in the page cache
-  // without this function the restaurant ratings endpoint would never be used
-  async function loadRestaurantRating(restaurantId: string) {
-    const result = await request<RestaurantRating>(
-      `/rvw/restaurants/${encodeURIComponent(restaurantId)}/average-rating`,
-    );
-    setRestaurantRatings((old) => ({ ...old, [restaurantId]: result }));
-  }
-
-  function restaurantRatingLabel(restaurantId: string) {
-    // here it turns the cached rating object into friendly text for the ui
-    const rating = restaurantRatings[restaurantId];
-    if (!rating) return "Rating not loaded.";
-    if (rating.averageRating === null) return "No ratings yet.";
-    return `${rating.averageRating.toFixed(2)} / 5 (${rating.ratingCount} ratings)`;
   }
 
   // Member 6: Load orders
   function loadOrders() {
     void run(async () => {
       const result = await request<Order[]>("/orders");
-      setOrders(result);
-      if (user?.role === "customer") {
-        // this here fetches only this customers submitted ratings after loading orders
-        // without this call the delivered order form would look empty after a refresh
-        const ratings = await request<Review[]>("/rvw/ratings");
-        setReviewsByOrder(
-          Object.fromEntries(ratings.map((rating) => [rating.orderId, rating])),
-        );
-      }
-      setNotice(`Loaded ${result.length} orders.`);
-    });
-  }
 
-  function submitRating(event: FormEvent<HTMLFormElement>, orderId: number) {
-    // this here stops the browser form from doing a normal page reload
-    // without this the single page app would refresh and lose the current ui state
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    void run(async () => {
-      // this simply sends both selected scores to the api for this exact order
-      const rating = await request<Review>(
-        `/rvw/orders/${orderId}/rating`,
-        "POST",
-        {
-          restaurantRating: Number(values.get("restaurantRating")),
-          courierRating: Number(values.get("courierRating")),
-        },
-      );
-      // this saves the submitted review in browser state and refreshes the restaurants average
-      // without these updates the page would keep showing the old not submitted state
-      setReviewsByOrder((old) => ({ ...old, [orderId]: rating }));
-      await loadRestaurantRating(rating.restaurantId);
-      setNotice(`Rating submitted for order #${orderId}.`);
+      setOrders(result);
+      setNotice(`Loaded ${result.length} orders.`);
     });
   }
 
@@ -904,16 +830,13 @@ export default function App() {
   function resetSystem() {
     if (
       !window.confirm(
-        "Restore the seeded scenario? Orders, queues, couriers, restaurants, menus, pricing and ratings will be reset.",
+        "Restore the seeded scenario? Orders, queues, couriers, restaurants, menus and pricing will be reset.",
       )
     )
       return;
     void run(async () => {
       await request("/dash/reset", "POST");
       setOrders([]);
-      // basically clears rating info in the browser so reset does not show stale reviews
-      setReviewsByOrder({});
-      setRestaurantRatings({});
       setQueues([]);
       setMenu([]);
       setRestaurants([]);
@@ -1145,8 +1068,6 @@ export default function App() {
         setPassword("");
         setMenu([]);
         setOrders([]);
-        setReviewsByOrder({});
-        setRestaurantRatings({});
         setQueues([]);
         setRestaurants([]);
         setMapView(null);
@@ -1411,12 +1332,6 @@ export default function App() {
                   ? `Menu — ${menuRestaurant.name}`
                   : "Restaurant Menu"}
               </h3>
-              {menuRestaurant && (
-                <p>
-                  Average restaurant rating:{" "}
-                  {restaurantRatingLabel(menuRestaurant.id)}
-                </p>
-              )}
               <button
                 onClick={() => browseMenu(menuRestaurant?.id)}
                 disabled={busy}
@@ -1501,50 +1416,6 @@ export default function App() {
                     {" | Status: "}
                     <strong>{order.status}</strong>
                   </p>
-
-                  {user.role === "customer" && order.status === "delivered" && (
-                    <>
-                      {reviewsByOrder[order.id] && (
-                        <p>
-                          Your ratings — restaurant:{" "}
-                          {reviewsByOrder[order.id].restaurantRating}/5, courier:{" "}
-                          {reviewsByOrder[order.id].courierRating}/5. A second
-                          submission will be refused.
-                        </p>
-                      )}
-                      <form onSubmit={(event) => submitRating(event, order.id)}>
-                        <label>
-                          Restaurant rating{" "}
-                          <select
-                            name="restaurantRating"
-                            defaultValue={reviewsByOrder[order.id]?.restaurantRating ?? ""}
-                            required
-                          >
-                            <option value="" disabled>Select 1–5</option>
-                            {[1, 2, 3, 4, 5].map((score) => (
-                              <option key={score} value={score}>{score}</option>
-                            ))}
-                          </select>
-                        </label>{" "}
-                        <label>
-                          Courier rating{" "}
-                          <select
-                            name="courierRating"
-                            defaultValue={reviewsByOrder[order.id]?.courierRating ?? ""}
-                            required
-                          >
-                            <option value="" disabled>Select 1–5</option>
-                            {[1, 2, 3, 4, 5].map((score) => (
-                              <option key={score} value={score}>{score}</option>
-                            ))}
-                          </select>
-                        </label>{" "}
-                        <button type="submit" disabled={busy}>
-                          {reviewsByOrder[order.id] ? "Try duplicate rating" : "Submit rating"}
-                        </button>
-                      </form>
-                    </>
-                  )}
 
                   {order.queuePosition !== null && (
                     <p>Queue position: {order.queuePosition}</p>
@@ -1662,10 +1533,6 @@ export default function App() {
                     Status: <strong>{mapSelected.status}</strong> · queued{" "}
                     {mapSelected.queueLength} · in preparation{" "}
                     {mapSelected.preparing} · ready {mapSelected.ready}
-                  </p>
-                  <p>
-                    Average restaurant rating:{" "}
-                    {restaurantRatingLabel(mapSelected.id)}
                   </p>
                   {(user.role === "restaurant" || user.role === "operator") && (
                     <>
