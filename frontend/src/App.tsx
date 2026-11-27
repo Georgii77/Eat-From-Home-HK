@@ -1237,6 +1237,8 @@ export default function App() {
               {registering ? "Register" : "Log in"}
             </button>
           </form>
+          <h3>Restaurant and operator applications</h3>
+          <p>Email contact@lechef.com to apply.</p>
           <p>Demo customer: customer@lechef.com / pass12345</p>
           <p>Demo customer 2: customer2@lechef.com / pass12345</p>
           <p>Demo restaurant manager: restaurant@lechef.com / pass12345</p>
