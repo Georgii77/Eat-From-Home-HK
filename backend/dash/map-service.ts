@@ -224,7 +224,7 @@ export class DashService {
     this.clearModuleData?.(actor);
     return {
       message:
-        "Restored the seeded scenario: orders, queues, couriers, restaurants, menus and pricing.",
+        "Restored the seeded scenario: orders, queues, couriers, restaurants, menus, pricing and ratings.",
     };
   }
 }

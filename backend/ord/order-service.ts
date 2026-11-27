@@ -184,6 +184,14 @@ export class OrderService {
     return { ...this.view(order), events: this.events.forOrder(order.id) };
   }
 
+  getRatableOrder(actor: Actor, orderId: number) {
+    const order = this.findVisible(actor, orderId);
+    if (!this.visibility.canRate(actor, order)) {
+      throw new OrderError('Only the customer of a delivered order can rate it.');
+    }
+    return this.view(order);
+  }
+
   getOrderEvents(actor: Actor, orderId: number): OrderEvent[] {
     return this.events.forOrder(this.findVisible(actor, orderId).id);
   }

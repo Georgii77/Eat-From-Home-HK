@@ -14,4 +14,8 @@ export class OrderVisibility {
       case 'courier': return order.status === 'ready' || order.status === 'picked_up';
     }
   }
+
+  canRate(actor: Actor, order: Order): boolean {
+    return actor.role === 'customer' && order.customerEmail === actor.email && order.status === 'delivered';
+  }
 }
