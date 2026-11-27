@@ -1333,6 +1333,8 @@ export default function App() {
                   >
                     <option value="customer">Customer</option>
                     <option value="courier">Courier</option>
+                    <option value="restaurant">Restaurant</option>
+                    <option value="operator">Operator</option>
                   </select>
                 </p>
               )}
