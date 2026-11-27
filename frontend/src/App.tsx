@@ -86,6 +86,14 @@ const demoLogins: Record<string, string[]> = {
   Operator: ["operator@lechef.com"],
 };
 
+const courierExamplePositions = [
+  { label: "Downtown", lat: "45.5017", lng: "-73.5673" },
+  { label: "Near LeChef Downtown", lat: "45.5088", lng: "-73.5540" },
+  { label: "Near Le Petit Bistro", lat: "45.5240", lng: "-73.5810" },
+  { label: "Plateau", lat: "45.5200", lng: "-73.5800" },
+  { label: "Concordia", lat: "45.4953", lng: "-73.5788" },
+];
+
 const box = {
   border: "1px solid #ddd",
   borderRadius: 8,
@@ -1377,6 +1385,32 @@ export default function App() {
               )}
               {registering && accountRole === "courier" && (
                 <p>
+                  Example:{" "}
+                  <select
+                    value={
+                      courierExamplePositions.find(
+                        (point) => point.lat === regLat && point.lng === regLng,
+                      )
+                        ? `${regLat},${regLng}`
+                        : ""
+                    }
+                    onChange={(e) => {
+                      const [lat, lng] = e.target.value.split(",");
+                      if (!lat || !lng) return;
+                      setRegLat(lat);
+                      setRegLng(lng);
+                    }}
+                  >
+                    <option value="">Choose a location</option>
+                    {courierExamplePositions.map((point) => (
+                      <option
+                        key={point.label}
+                        value={`${point.lat},${point.lng}`}
+                      >
+                        {point.label}
+                      </option>
+                    ))}
+                  </select>{" "}
                   Latitude:{" "}
                   <input
                     type="number"
