@@ -140,3 +140,22 @@ test('the address lock is per customer', () => {
   orders.placeOrder(customer, { restaurantId: 'r1', items: [{ itemId: 'm1', quantity: 1 }] });
   assert.equal(dash.mapView({ email: 'someone.else@lechef.com', role: 'customer' }).addressLocked, false);
 });
+
+test('dash reset is operator only and runs the extra cleanup once', () => {
+  const calls: string[] = [];
+  const { catalog, orders, dispatch } = setup();
+  const dash = new DashService(catalog, orders, dispatch, () => undefined, actor => { calls.push(actor.email); });
+  assert.throws(() => dash.reset(customer), /Only operators/);
+  assert.deepEqual(calls, []);
+  orders.placeOrder(customer, { restaurantId: 'r1', items: [{ itemId: 'm1', quantity: 1 }] });
+  assert.match(dash.reset(operator).message, /Restored the seeded scenario/);
+  assert.deepEqual(calls, ['operator@lechef.com']);
+  assert.deepEqual(orders.listOrders(operator), []);
+});
+
+test('dash reset without an extra cleanup still restores the seeded scenario', () => {
+  const { orders, dash } = setup();
+  orders.placeOrder(customer, { restaurantId: 'r1', items: [{ itemId: 'm1', quantity: 1 }] });
+  assert.match(dash.reset(operator).message, /Restored the seeded scenario/);
+  assert.deepEqual(orders.listOrders(operator), []);
+});
