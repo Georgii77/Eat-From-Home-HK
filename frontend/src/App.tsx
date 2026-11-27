@@ -526,7 +526,7 @@ export default function App() {
   const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
-  const [showConsole, setShowConsole] = useState(true);
+  const [showConsole, setShowConsole] = useState(false);
   const [showDemo, setShowDemo] = useState(false);
   const [demoRole, setDemoRole] = useState("Customer");
   const [busy, setBusy] = useState(false);
