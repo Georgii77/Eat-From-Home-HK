@@ -25,6 +25,8 @@ const restaurants = JSON.parse(readFileSync(new URL('./restaurants.json', import
 const courierSeeds = JSON.parse(readFileSync(new URL('./dlv/couriers.json', import.meta.url), 'utf8')) as CourierSeed[];
 const reg = new RegService(users);
 const catalog = new CatalogStore(restaurants);
+const dispatch = createDispatchService(catalog);
+const courierIdByEmail = new Map(courierSeeds.map(courier => [courier.email.toLowerCase(), courier.id]));
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -41,7 +43,11 @@ app.get('/api/db', async (_req, res) => {
 
 app.post('/api/register', (req, res) => {
   try {
-    res.status(201).json(reg.register(req.body.name, req.body.email, req.body.password));
+    const user = reg.register(req.body.name, req.body.email, req.body.password, req.body.role);
+    if (user.role === 'courier') {
+      courierIdByEmail.set(user.email, dispatch.addCourier(user.email));
+    }
+    res.status(201).json(user);
   } catch (error) {
     res.status(400).json({ error: (error as Error).message });
   }
@@ -148,8 +154,6 @@ app.put('/api/restaurants/:id/status', (req, res) => {
 
 // here im basically sharing the live restaurant catalog so dispatch uses the same seeded positions as the ui
 const orders = new OrderService(catalog);
-const dispatch = createDispatchService(catalog);
-const courierIdByEmail = new Map(courierSeeds.map(courier => [courier.email.toLowerCase(), courier.id]));
 const pricing = new PricingService(catalog, orders, courierIdByEmail);
 
 registerOrderRoutes(

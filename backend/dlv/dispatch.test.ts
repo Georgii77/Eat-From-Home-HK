@@ -83,16 +83,19 @@ test('Orders cannot be dispatched before they are ready', () => {
 });
 
 // the test checks that a decline leaves the order queued and the next available courier receives it
-test('declining takes the courier off duty and offers the order to the next courier', () => {
-  const dlv = newService([courier(1, 1, 0), courier(2, 2, 0)]);
+test('declining keeps the courier on duty and offers the order to the next courier', () => {
+  const dlv = newService([courier(1, 1, 0), courier(2, 2, 0), courier(3, 4, 0)]);
   dlv.setDuty(actor(1), true);
   dlv.setDuty(actor(2), true);
+  dlv.setDuty(actor(3), true);
   ready(dlv, 1);
 
   dlv.declineOffer(actor(1), 1);
 
-  assert.equal(dlv.getCourier(actor(1)).state, 'offline');
+  assert.equal(dlv.getCourier(actor(1)).state, 'idle');
+  assert.equal(dlv.getCourier(actor(1)).offer, null);
   assert.equal(dlv.getCourier(actor(2)).offer?.orderId, 1);
+  assert.equal(dlv.getCourier(actor(3)).offer, null);
 });
 
 // this test checks that orders wait without a courier and retry when one becomes idle
@@ -142,17 +145,20 @@ test('couriers can only accept their own offer; the dispatch queue is operator-o
 });
 
 // declining removes eligibility, and going on duty later triggers another dispatch attempt
-test('a declined order stays queued and is offered after a courier returns on duty', () => {
-  const dlv = newService([courier(1, 1, 0)]);
+test('a declined order stays queued until another courier is idle', () => {
+  const dlv = newService([courier(1, 1, 0), courier(2, 3, 0)]);
   const operator: Actor = { email: 'operator@lechef.com', role: 'operator' };
   dlv.setDuty(actor(1), true);
   ready(dlv, 1);
 
   dlv.declineOffer(actor(1), 1);
+  assert.equal(dlv.getCourier(actor(1)).state, 'idle');
+  assert.equal(dlv.getCourier(actor(1)).offer, null);
   assert.deepEqual(dlv.listQueuedOrders(operator).map(order => order.orderId), [1]);
 
-  dlv.setDuty(actor(1), true);
-  assert.equal(dlv.getCourier(actor(1)).offer?.orderId, 1);
+  dlv.setDuty(actor(2), true);
+  assert.equal(dlv.getCourier(actor(2)).offer?.orderId, 1);
+  assert.equal(dlv.getCourier(actor(1)).offer, null);
 });
 
 // this is to ensure only an operator may reset DLV, and reset restores offline couriers and an empty queue
