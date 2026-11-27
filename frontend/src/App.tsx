@@ -79,6 +79,13 @@ type View =
   | "delivery"
   | "pricing";
 
+const demoLogins: Record<string, string[]> = {
+  Customer: ["customer@lechef.com", "customer2@lechef.com"],
+  Courier: ["courier@lechef.com", "courier2@lechef.com"],
+  Restaurant: ["restaurant@lechef.com", "restaurant2@lechef.com"],
+  Operator: ["operator@lechef.com"],
+};
+
 const box = {
   border: "1px solid #ddd",
   borderRadius: 8,
@@ -521,6 +528,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [showConsole, setShowConsole] = useState(true);
   const [showDemo, setShowDemo] = useState(false);
+  const [demoRole, setDemoRole] = useState("Customer");
   const [busy, setBusy] = useState(false);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [mapView, setMapView] = useState<MapView | null>(null);
@@ -1273,16 +1281,31 @@ export default function App() {
             </button>
             {showDemo && (
               <>
-                <p>Demo customer: customer@lechef.com / pass12345</p>
-                <p>Demo customer 2: customer2@lechef.com / pass12345</p>
-                <p>
-                  Demo restaurant manager: restaurant@lechef.com / pass12345
-                </p>
-                <p>
-                  Demo restaurant manager 2: restaurant2@lechef.com / pass12345
-                </p>
-                <p>Demo courier: courier@lechef.com / pass12345</p>
-                <p>Demo courier 2: courier2@lechef.com / pass12345</p>
+                <nav
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    flexWrap: "wrap",
+                    marginTop: 8,
+                  }}
+                >
+                  {Object.keys(demoLogins).map((role) => (
+                    <button
+                      key={role}
+                      onClick={() => setDemoRole(role)}
+                      style={
+                        demoRole === role
+                          ? { fontWeight: "bold", textDecoration: "underline" }
+                          : undefined
+                      }
+                    >
+                      {role}
+                    </button>
+                  ))}
+                </nav>
+                {demoLogins[demoRole].map((email) => (
+                  <p key={email}>{email} / pass12345</p>
+                ))}
               </>
             )}
           </section>
