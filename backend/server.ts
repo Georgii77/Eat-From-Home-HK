@@ -4,7 +4,7 @@ import cors from 'cors';
 import { readFileSync } from 'node:fs';
 import { RegService, type NewUser } from './reg.ts';
 import { registerOrderRoutes } from './ord/order-routes.ts';
-import { OrderService } from './ord/order-service.ts';
+import { OrderService, type Actor } from './ord/order-service.ts';
 import { registerDispatchRoutes } from './dlv/dispatch-routes.ts';
 import { createDispatchService, isValidPosition } from './dlv/dispatch-service.ts';
 import { HandoffService } from './dlv/handoff-service.ts';
@@ -187,13 +187,17 @@ app.put('/api/restaurants/:id/status', (req, res) => {
 const orders = new OrderService(catalog);
 const pricing = new PricingService(catalog, orders, courierIdByEmail);
 
+function resetModuleData(actor: Actor) {
+  pricing.reset(actor);
+}
+
 registerOrderRoutes(
   app,
   orders,
   event => dispatch.orderReady(event),  // basically a ready order becomes eligible for dispatch immediately after the order update succeeds
   actor => {
     dispatch.reset(actor);
-    pricing.reset(actor);
+    resetModuleData(actor);
   },
 );
 registerDispatchRoutes(app, dispatch);
@@ -210,7 +214,7 @@ const dash = new DashService(
   orders,
   dispatch,
   email => reg.addressOf(email),
-  actor => pricing.reset(actor),
+  resetModuleData,
 );
 registerDashRoutes(app, dash);
 

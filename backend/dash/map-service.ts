@@ -79,7 +79,7 @@ export class DashService {
     private dispatch: DispatchService,
     private addressOf: (email: string) => Address | undefined,
     // optional so demos that reset the map also clear PRC charges / history
-    private clearPricing?: (actor: Actor) => void,
+    private clearModuleData?: (actor: Actor) => void,
   ) {}
 
   //  - restaurants: staff see only their own restaurant, everyone else sees them all
@@ -221,7 +221,7 @@ export class DashService {
     this.orders.reset(actor);
     this.dispatch.reset(actor);
     this.catalog.reset();
-    this.clearPricing?.(actor);
+    this.clearModuleData?.(actor);
     return {
       message:
         "Restored the seeded scenario: orders, queues, couriers, restaurants, menus and pricing.",
