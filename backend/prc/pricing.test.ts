@@ -102,10 +102,10 @@ function setup() {
   // Same delivery-to-pricing integration as server.ts
   handoffs.onDelivered(event => pricing.recordDelivery(event));
 
-  function deliver() {
-    dispatch.setDuty(courier, true);
+  function deliver(buyer: Actor = customer, rider: Actor = courier) {
+    dispatch.setDuty(rider, true);
 
-    const order = orders.placeOrder(customer, {
+    const order = orders.placeOrder(buyer, {
       restaurantId: 'r1',
       items: [{ itemId: 'm1', quantity: 2 }],
     });
@@ -124,9 +124,9 @@ function setup() {
       status: 'ready',
     });
 
-    dispatch.acceptOffer(courier, order.id);
-    handoffs.confirmPickup(courier, order.id);
-    handoffs.confirmDelivery(courier, order.id);
+    dispatch.acceptOffer(rider, order.id);
+    handoffs.confirmPickup(rider, order.id);
+    handoffs.confirmDelivery(rider, order.id);
 
     return order.id;
   }
@@ -334,23 +334,45 @@ test('R-PRC-02: summary and history enforce user permissions', () => {
   }
 });
 
-test('R-PRC-03: ledger is operator-only', () => {
-  const { pricing, deliver } = setup();
-  deliver();
+test('R-PRC-03: ledger entries are scoped by role', () => {
+  const { pricing, dispatch, deliver } = setup();
+  const first = deliver();
+  dispatch.setDuty(courier, false);
+  const second = deliver(anotherCustomer, anotherCourier);
+  pricing.refund(operator, first);
 
-  for (const actor of [
-    customer,
-    staff,
-    courier,
-    anotherCustomer,
-  ]) {
-    assert.throws(
-      () => pricing.listLedger(actor),
-      /Only operators/
+  const orderIds = (actor: Actor) =>
+    pricing.listLedger(actor).map(entry => entry.orderId);
+
+  assert.deepEqual(orderIds(operator), [first, second, first]);
+  assert.deepEqual(orderIds(customer), [first, first]);
+  assert.deepEqual(orderIds(anotherCustomer), [second]);
+  assert.deepEqual(orderIds(staff), [first, second, first]);
+  assert.deepEqual(orderIds(otherStaff), []);
+  assert.deepEqual(orderIds(courier), [first, first]);
+  assert.deepEqual(orderIds(anotherCourier), [second]);
+  assert.deepEqual(
+    orderIds({ email: 'third@lechef.com', role: 'customer' }),
+    []
+  );
+});
+
+test('R-PRC-03: only operators see who recorded a ledger entry', () => {
+  const { pricing, deliver } = setup();
+  const orderId = deliver();
+  pricing.refund(operator, orderId);
+
+  assert.deepEqual(
+    pricing.listLedger(operator).map(entry => entry.actorEmail),
+    [customer.email, operator.email]
+  );
+
+  for (const actor of [customer, staff, courier]) {
+    assert.deepEqual(
+      pricing.listLedger(actor).map(entry => 'actorEmail' in entry),
+      [false, false]
     );
   }
-
-  assert.equal(pricing.listLedger(operator).length, 1);
 });
 
 test('R-PRC-02/03: repeated delivery cannot double-charge', () => {
@@ -472,4 +494,25 @@ test('R-PRC-03: only operator can reset pricing', () => {
 
   assert.deepEqual(pricing.listLedger(operator), []);
   assert.deepEqual(pricing.listHistory(operator), []);
+});
+
+test('a quote prices a cart with the PRC fees and records nothing', () => {
+  const { pricing } = setup();
+
+  const quote = pricing.quote('r1', [{ itemId: 'm1', quantity: 2 }]);
+
+  assert.equal(quote.items[0].quantity, 2);
+  assert.deepEqual(quote.fare, computeFare(quote.items, fees));
+  assert.equal(quote.fare.total, 31.49);
+  assert.deepEqual(pricing.listLedger(operator), []);
+  assert.deepEqual(pricing.listHistory(operator), []);
+});
+
+test('a quote needs a known restaurant, known items and at least one line', () => {
+  const { pricing } = setup();
+
+  assert.throws(() => pricing.quote('r9', [{ itemId: 'm1' }]), /Restaurant not found/);
+  assert.throws(() => pricing.quote('r1', [{ itemId: 'nope' }]), /was not found/);
+  assert.throws(() => pricing.quote('r1', []), /at least one order line/);
+  assert.throws(() => pricing.quote('r1', [{ itemId: 'm1', quantity: 0 }]), /positive whole number/);
 });

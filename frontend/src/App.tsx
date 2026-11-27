@@ -79,6 +79,13 @@ type View =
   | "delivery"
   | "pricing";
 
+const demoLogins: Record<string, string[]> = {
+  Customer: ["customer@lechef.com", "customer2@lechef.com"],
+  Courier: ["courier@lechef.com", "courier2@lechef.com"],
+  Restaurant: ["restaurant@lechef.com", "restaurant2@lechef.com"],
+  Operator: ["operator@lechef.com"],
+};
+
 const box = {
   border: "1px solid #ddd",
   borderRadius: 8,
@@ -123,7 +130,13 @@ type CourierView = {
   state: "offline" | "idle" | "assigned" | "carrying";
   position: Position;
   activeOrderId: number | null;
-  offer: { orderId: number; restaurantId: string; offeredAt: string } | null;
+  activeDistance: string | null;
+  offer: {
+    orderId: number;
+    restaurantId: string;
+    offeredAt: string;
+    distance: string | null;
+  } | null;
 };
 type DispatchEntry = { orderId: number; restaurantId: string; readyAt: string };
 
@@ -314,13 +327,14 @@ function DeliveryMap({
 
 // DASH Pricing & History tab (R-DASH-01), fed by PRC:
 //   GET  /api/prc/history
-//   GET  /api/prc/ledger                  operator
+//   GET  /api/prc/ledger                  the entries each role may see
 //   POST /api/prc/orders/:orderId/refund  operator
 
 type LedgerEntry = {
   id: string;
   orderId: number;
   type: string;
+  status: string;
   amount: number;
   createdAt: string;
 };
@@ -334,6 +348,8 @@ type PriceSummary = {
 
 type PrcOrderSummary = {
   orderId: number;
+  restaurantId: string;
+  items: Array<{ name: string; quantity: number }>;
   status: "delivered" | "refunded";
   fare: {
     subtotal: number;
@@ -344,10 +360,21 @@ type PrcOrderSummary = {
   };
 };
 
+type PrcQuote = {
+  items: Array<{
+    itemId: string;
+    name: string;
+    price: number;
+    quantity: number;
+  }>;
+  fare: PrcOrderSummary["fare"];
+};
+
 type PrcLedgerEntry = {
   id: number;
   orderId: number;
   type: "charge" | "refund";
+  status: "delivered" | "refunded";
   amount: number;
   recordedAt: string;
 };
@@ -380,7 +407,7 @@ function PricingHistory({
   onRefund,
   busy,
 }: {
-  role: "customer" | "operator";
+  role: string;
   orders: Order[];
   ledger?: LedgerEntry[];
   summaries?: Record<number, PriceSummary>;
@@ -454,40 +481,38 @@ function PricingHistory({
         </table>
       )}
 
-      {role === "operator" && (
-        <>
-          <h4>Ledger</h4>
-          {ledger === undefined ? (
-            <p>Loading ledger…</p>
-          ) : ledger.length === 0 ? (
-            <p>No ledger entries yet.</p>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th style={cell}>Entry</th>
-                  <th style={cell}>Order</th>
-                  <th style={cell}>Type</th>
-                  <th style={cell}>Amount</th>
-                  <th style={cell}>When</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ledger.map((entry) => (
-                  <tr key={entry.id}>
-                    <td style={cell}>{entry.id}</td>
-                    <td style={cell}>#{entry.orderId}</td>
-                    <td style={cell}>{entry.type}</td>
-                    <td style={cell}>{entry.amount.toFixed(2)}</td>
-                    <td style={cell}>
-                      {new Date(entry.createdAt).toLocaleString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </>
+      <h4>Ledger</h4>
+      {ledger === undefined ? (
+        <p>Loading ledger…</p>
+      ) : ledger.length === 0 ? (
+        <p>No ledger entries yet.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th style={cell}>Entry</th>
+              <th style={cell}>Order</th>
+              <th style={cell}>Type</th>
+              <th style={cell}>Status</th>
+              <th style={cell}>Amount</th>
+              <th style={cell}>Recorded at</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ledger.map((entry) => (
+              <tr key={entry.id}>
+                <td style={cell}>{entry.id}</td>
+                <td style={cell}>#{entry.orderId}</td>
+                <td style={cell}>{entry.type}</td>
+                <td style={cell}>{entry.status}</td>
+                <td style={cell}>{entry.amount.toFixed(2)}</td>
+                <td style={cell}>
+                  {new Date(entry.createdAt).toLocaleString()}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );
@@ -509,8 +534,9 @@ export default function App() {
   const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
-  const [showConsole, setShowConsole] = useState(true);
+  const [showConsole, setShowConsole] = useState(false);
   const [showDemo, setShowDemo] = useState(false);
+  const [demoRole, setDemoRole] = useState("Customer");
   const [busy, setBusy] = useState(false);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [mapView, setMapView] = useState<MapView | null>(null);
@@ -533,6 +559,18 @@ export default function App() {
   const [selectedRestaurantId, setSelectedRestaurantId] = useState("");
   const [selectedItemId, setSelectedItemId] = useState("");
   const [itemName, setItemName] = useState("");
+  const [quote, setQuote] = useState<PrcQuote | null>(null);
+  const [restName, setRestName] = useState("");
+  const [restLat, setRestLat] = useState("");
+  const [restLng, setRestLng] = useState("");
+  const [restStaff, setRestStaff] = useState("");
+  const [courierName, setCourierName] = useState("");
+  const [courierEmail, setCourierEmail] = useState("");
+  const [courierPassword, setCourierPassword] = useState("");
+  const [courierLat, setCourierLat] = useState("");
+  const [courierLng, setCourierLng] = useState("");
+  const [regLat, setRegLat] = useState("");
+  const [regLng, setRegLng] = useState("");
   const [itemPrice, setItemPrice] = useState("");
   const [newItemName, setNewItemName] = useState("");
   const [newItemPrice, setNewItemPrice] = useState("");
@@ -607,6 +645,9 @@ export default function App() {
           email,
           password,
           role: accountRole,
+          ...(accountRole === "courier"
+            ? { position: { lat: Number(regLat), lng: Number(regLng) } }
+            : {}),
         });
 
         setRegistering(false);
@@ -897,6 +938,46 @@ export default function App() {
     setRestaurants(manageable);
   }
 
+  function createRestaurant(event: FormEvent) {
+    event.preventDefault();
+    void run(async () => {
+      const created = await request<Restaurant>("/restaurants", "POST", {
+        name: restName,
+        position: { lat: Number(restLat), lng: Number(restLng) },
+        staffEmails: restStaff
+          .split(",")
+          .map((email) => email.trim())
+          .filter(Boolean),
+      });
+      await refreshRestaurants();
+      setSelectedRestaurantId(created.id);
+      setSelectedItemId("");
+      setRestName("");
+      setRestLat("");
+      setRestLng("");
+      setRestStaff("");
+      setNotice(`Restaurant ${created.name} created.`);
+    });
+  }
+
+  function registerCourier(event: FormEvent) {
+    event.preventDefault();
+    void run(async () => {
+      const created = await request<User>("/couriers", "POST", {
+        name: courierName,
+        email: courierEmail,
+        password: courierPassword,
+        position: { lat: Number(courierLat), lng: Number(courierLng) },
+      });
+      setCourierName("");
+      setCourierEmail("");
+      setCourierPassword("");
+      setCourierLat("");
+      setCourierLng("");
+      setNotice(`Courier ${created.email} registered.`);
+    });
+  }
+
   function saveMenuItem(event: FormEvent) {
     event.preventDefault();
     if (!selectedRestaurant || !selectedItem) return;
@@ -957,6 +1038,17 @@ export default function App() {
     });
   }
 
+  function showPrice(item: MenuItem) {
+    void run(async () => {
+      setQuote(
+        await request<PrcQuote>("/prc/quote", "POST", {
+          restaurantId: item.restaurantId,
+          items: [{ itemId: item.id, quantity: 1 }],
+        }),
+      );
+    });
+  }
+
   // Member 6: Customer places an order
   function placeOrder(item: MenuItem) {
     void run(async () => {
@@ -1001,29 +1093,41 @@ export default function App() {
   function loadPricing() {
     void run(async () => {
       const result = await request<Order[]>("/orders");
-      setOrders(result);
-
       const history = await request<PrcOrderSummary[]>("/prc/history");
+      const listed = new Set(result.map((order) => order.id));
+      setOrders([
+        ...result,
+        ...history
+          .filter((summary) => !listed.has(summary.orderId))
+          .map((summary) => ({
+            id: summary.orderId,
+            status: summary.status,
+            restaurantName: summary.restaurantId,
+            itemName: summary.items
+              .map((item) => `${item.name} x${item.quantity}`)
+              .join(", "),
+            total: summary.fare.total,
+            queuePosition: null,
+          })),
+      ]);
+
       const mapped: Record<number, PriceSummary> = {};
       for (const summary of history) {
         mapped[summary.orderId] = toPriceSummary(summary);
       }
       setPriceSummaries(mapped);
 
-      if (user?.role === "operator") {
-        const entries = await request<PrcLedgerEntry[]>("/prc/ledger");
-        setLedger(
-          entries.map((entry) => ({
-            id: String(entry.id),
-            orderId: entry.orderId,
-            type: entry.type,
-            amount: entry.amount,
-            createdAt: entry.recordedAt,
-          })),
-        );
-      } else {
-        setLedger(undefined);
-      }
+      const entries = await request<PrcLedgerEntry[]>("/prc/ledger");
+      setLedger(
+        entries.map((entry) => ({
+          id: String(entry.id),
+          orderId: entry.orderId,
+          type: entry.type,
+          status: entry.status,
+          amount: entry.amount,
+          createdAt: entry.recordedAt,
+        })),
+      );
 
       setNotice(`Loaded ${history.length} priced order(s).`);
     });
@@ -1049,6 +1153,7 @@ export default function App() {
             id: String(entry.id),
             orderId: entry.orderId,
             type: entry.type,
+            status: entry.status,
             amount: entry.amount,
             createdAt: entry.recordedAt,
           })),
@@ -1098,9 +1203,7 @@ export default function App() {
     ...(role === "courier" || role === "operator"
       ? [{ view: "delivery" as View, label: "Delivery" }]
       : []),
-    ...(role === "customer" || role === "operator"
-      ? [{ view: "pricing" as View, label: "Pricing & History" }]
-      : []),
+    { view: "pricing", label: "Pricing & History" },
     ...(role === "customer"
       ? [{ view: "menu" as View, label: "Browse Menu" }]
       : []),
@@ -1164,6 +1267,12 @@ export default function App() {
       loadDelivery();
     }
 
+    if (view === "profile" && role === "courier") {
+      void run(async () => {
+        setCourierView(await request<CourierView>("/dlv/courier"));
+      });
+    }
+
     if (view === "pricing") {
       loadPricing();
     }
@@ -1207,21 +1316,38 @@ export default function App() {
             </button>
             {showDemo && (
               <>
-                <p>Demo customer: customer@lechef.com / pass12345</p>
-                <p>Demo customer 2: customer2@lechef.com / pass12345</p>
-                <p>
-                  Demo restaurant manager: restaurant@lechef.com / pass12345
-                </p>
-                <p>
-                  Demo restaurant manager 2: restaurant2@lechef.com / pass12345
-                </p>
-                <p>Demo courier: courier@lechef.com / pass12345</p>
-                <p>Demo courier 2: courier2@lechef.com / pass12345</p>
+                <nav
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    flexWrap: "wrap",
+                    marginTop: 8,
+                  }}
+                >
+                  {Object.keys(demoLogins).map((role) => (
+                    <button
+                      key={role}
+                      onClick={() => setDemoRole(role)}
+                      style={
+                        demoRole === role
+                          ? { fontWeight: "bold", textDecoration: "underline" }
+                          : undefined
+                      }
+                    >
+                      {role}
+                    </button>
+                  ))}
+                </nav>
+                {demoLogins[demoRole].map((email) => (
+                  <p key={email}>{email} / pass12345</p>
+                ))}
               </>
             )}
           </section>
           <section style={{ ...box, flex: 1 }}>
-            <button onClick={() => setRegistering(false)}>Log in</button>{" "}
+            {registering && (
+              <button onClick={() => setRegistering(false)}>Log in</button>
+            )}{" "}
             <button onClick={() => setRegistering(true)}>Register</button>
             <h2>{registering ? "Create account" : "Log in"}</h2>
             <form onSubmit={submit}>
@@ -1244,7 +1370,29 @@ export default function App() {
                   >
                     <option value="customer">Customer</option>
                     <option value="courier">Courier</option>
+                    <option value="restaurant">Restaurant</option>
+                    <option value="operator">Operator</option>
                   </select>
+                </p>
+              )}
+              {registering && accountRole === "courier" && (
+                <p>
+                  Latitude:{" "}
+                  <input
+                    type="number"
+                    step="any"
+                    value={regLat}
+                    onChange={(e) => setRegLat(e.target.value)}
+                    required
+                  />{" "}
+                  Longitude:{" "}
+                  <input
+                    type="number"
+                    step="any"
+                    value={regLng}
+                    onChange={(e) => setRegLng(e.target.value)}
+                    required
+                  />
                 </p>
               )}
 
@@ -1349,6 +1497,12 @@ export default function App() {
 
               <p>Email: {user.email}</p>
               <p>Role: {user.role}</p>
+              {user.role === "courier" && courierView && (
+                <p>
+                  Position: {courierView.position.lat},{" "}
+                  {courierView.position.lng}
+                </p>
+              )}
               {user.role === "customer" && (
                 <p>
                   Delivery address:{" "}
@@ -1409,17 +1563,22 @@ export default function App() {
                       ? ` (Restaurant ${restaurantStatus[item.restaurantId]})`
                       : ""}{" "}
                     {user.role === "customer" && (
-                      <button
-                        disabled={
-                          busy ||
-                          item.status !== "available" ||
-                          restaurantStatus[item.restaurantId] !== "open" ||
-                          !user.address
-                        }
-                        onClick={() => placeOrder(item)}
-                      >
-                        Place Order
-                      </button>
+                      <>
+                        <button
+                          disabled={
+                            busy ||
+                            item.status !== "available" ||
+                            restaurantStatus[item.restaurantId] !== "open" ||
+                            !user.address
+                          }
+                          onClick={() => placeOrder(item)}
+                        >
+                          Place Order
+                        </button>{" "}
+                        <button disabled={busy} onClick={() => showPrice(item)}>
+                          Show price
+                        </button>
+                      </>
                     )}
                   </li>
                 ))}
@@ -1602,17 +1761,16 @@ export default function App() {
           )}
 
           {/* DASH: Pricing & History (PRC) */}
-          {activeView === "pricing" &&
-            (user.role === "customer" || user.role === "operator") && (
-              <PricingHistory
-                role={user.role}
-                orders={orders}
-                summaries={priceSummaries}
-                ledger={user.role === "operator" ? ledger : undefined}
-                onRefund={user.role === "operator" ? refundOrder : undefined}
-                busy={busy}
-              />
-            )}
+          {activeView === "pricing" && (
+            <PricingHistory
+              role={user.role}
+              orders={orders}
+              summaries={priceSummaries}
+              ledger={ledger}
+              onRefund={user.role === "operator" ? refundOrder : undefined}
+              busy={busy}
+            />
+          )}
 
           {/* DASH: Delivery (courier duty and offers, operator dispatch queue) */}
           {activeView === "delivery" &&
@@ -1658,8 +1816,10 @@ export default function App() {
                     )}
                     {courierView.activeOrderId !== null && (
                       <p>
-                        Order #{courierView.activeOrderId} is{" "}
-                        <strong>
+                        Order #{courierView.activeOrderId}
+                        {courierView.activeDistance &&
+                          ` (${courierView.activeDistance} away)`}{" "}
+                        is <strong>
                           {orders.find(
                             (order) => order.id === courierView.activeOrderId,
                           )?.status ?? "unknown"}
@@ -1699,7 +1859,9 @@ export default function App() {
                     {courierView.offer ? (
                       <p>
                         Offer: order #{courierView.offer.orderId} from{" "}
-                        {courierView.offer.restaurantId}{" "}
+                        {courierView.offer.restaurantId}
+                        {courierView.offer.distance &&
+                          ` (${courierView.offer.distance} away)`}{" "}
                         <button
                           disabled={busy}
                           onClick={() =>
@@ -1814,6 +1976,103 @@ export default function App() {
                 <button onClick={loadRestaurants} disabled={busy}>
                   Refresh
                 </button>
+                {user.role === "operator" && (
+                  <form onSubmit={createRestaurant}>
+                    <h4>Create restaurant</h4>
+                    <p>
+                      Name:{" "}
+                      <input
+                        value={restName}
+                        onChange={(event) => setRestName(event.target.value)}
+                        required
+                      />
+                    </p>
+                    <p>
+                      Latitude:{" "}
+                      <input
+                        type="number"
+                        step="any"
+                        value={restLat}
+                        onChange={(event) => setRestLat(event.target.value)}
+                        required
+                      />{" "}
+                      Longitude:{" "}
+                      <input
+                        type="number"
+                        step="any"
+                        value={restLng}
+                        onChange={(event) => setRestLng(event.target.value)}
+                        required
+                      />
+                    </p>
+                    <p>
+                      Staff emails (comma separated):{" "}
+                      <input
+                        value={restStaff}
+                        onChange={(event) => setRestStaff(event.target.value)}
+                      />
+                    </p>
+                    <button type="submit" disabled={busy}>
+                      Create restaurant
+                    </button>
+                  </form>
+                )}
+                {user.role === "operator" && (
+                  <form onSubmit={registerCourier}>
+                    <h4>Register courier</h4>
+                    <p>
+                      Name:{" "}
+                      <input
+                        value={courierName}
+                        onChange={(event) => setCourierName(event.target.value)}
+                        required
+                      />
+                    </p>
+                    <p>
+                      Email:{" "}
+                      <input
+                        type="email"
+                        value={courierEmail}
+                        onChange={(event) =>
+                          setCourierEmail(event.target.value)
+                        }
+                        required
+                      />
+                    </p>
+                    <p>
+                      Password:{" "}
+                      <input
+                        type="password"
+                        value={courierPassword}
+                        onChange={(event) =>
+                          setCourierPassword(event.target.value)
+                        }
+                        required
+                      />
+                    </p>
+                    <p>
+                      Latitude:{" "}
+                      <input
+                        type="number"
+                        step="any"
+                        value={courierLat}
+                        onChange={(event) => setCourierLat(event.target.value)}
+                        required
+                      />{" "}
+                      Longitude:{" "}
+                      <input
+                        type="number"
+                        step="any"
+                        value={courierLng}
+                        onChange={(event) => setCourierLng(event.target.value)}
+                        required
+                      />
+                    </p>
+                    <button type="submit" disabled={busy}>
+                      Register courier
+                    </button>
+                  </form>
+                )}
                 {restaurants.length === 0 ? (
                   <p>
                     Load your restaurant to manage its menu and availability.
@@ -1961,6 +2220,51 @@ export default function App() {
               </section>
             )}
         </>
+      )}
+
+      {quote && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,.4)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 8,
+              padding: 20,
+              minWidth: 280,
+            }}
+          >
+            <h3>Price breakdown</h3>
+            <ul>
+              {quote.items.map((line) => (
+                <li key={line.itemId}>
+                  {line.quantity} x {line.name} — $
+                  {(line.price * line.quantity).toFixed(2)}
+                </li>
+              ))}
+            </ul>
+            <p>Subtotal: ${quote.fare.subtotal.toFixed(2)}</p>
+            <p>Delivery fee: ${quote.fare.deliveryFee.toFixed(2)}</p>
+            <p>Service fee: ${quote.fare.serviceFee.toFixed(2)}</p>
+            {quote.fare.smallOrderSurcharge > 0 && (
+              <p>
+                Small-order surcharge: $
+                {quote.fare.smallOrderSurcharge.toFixed(2)}
+              </p>
+            )}
+            <p>
+              <strong>Total: ${quote.fare.total.toFixed(2)}</strong>
+            </p>
+            <button onClick={() => setQuote(null)}>Close</button>
+          </div>
+        </div>
       )}
 
       {/* Member 6: Notifications */}

@@ -37,3 +37,18 @@ test('address rules: needs text and a real location, customers only', () => {
   assert.throws(() => reg.setAddress(courierToken, home), /Only customers/);
   assert.deepEqual(reg.addressOf('customer@lechef.com'), home); // failed attempts changed nothing
 });
+
+test('roleOf finds the role of an existing account only', () => {
+  const reg = new RegService(seed);
+  assert.equal(reg.roleOf('Courier@lechef.com'), 'courier');
+  assert.equal(reg.roleOf('nobody@lechef.com'), undefined);
+});
+
+test('register can create any of the four roles and defaults to customer', () => {
+  const reg = new RegService(seed);
+  assert.equal(reg.register('R', 'r@lechef.com', 'pass12345', 'restaurant').role, 'restaurant');
+  assert.equal(reg.register('O', 'o@lechef.com', 'pass12345', 'operator').role, 'operator');
+  assert.equal(reg.register('C', 'c@lechef.com', 'pass12345').role, 'customer');
+  assert.equal(reg.login('o@lechef.com', 'pass12345').user.role, 'operator');
+  assert.throws(() => reg.register('X', 'x@lechef.com', 'pass12345', 'admin'), /Invalid role/);
+});

@@ -1,7 +1,7 @@
 // GET  /api/prc/fees                    fee from pricing.json 
 // GET  /api/prc/history                order summaries
 // GET  /api/prc/orders/:orderId/summary summary
-// GET  /api/prc/ledger                  full ledger
+// GET  /api/prc/ledger                  ledger entries the user may see
 // POST /api/prc/orders/:orderId/refund  operator refund of delivered order
 
 import type { Express, Request, Response } from 'express';
@@ -26,6 +26,9 @@ function handle(command: (req: Request, actor: Actor) => unknown, successStatus 
 
 export function registerPricingRoutes(app: Express, pricing: PricingService): void {
   app.get('/api/prc/fees', handle((_req, _actor) => pricing.getFees()));
+
+  app.post('/api/prc/quote', handle(req =>
+    pricing.quote(req.body?.restaurantId, req.body?.items ?? [])));
 
   app.get('/api/prc/history', handle((_req, actor) => pricing.listHistory(actor)));
 

@@ -146,6 +146,12 @@ export class RegService {
     return this.publicUser(user);
   }
 
+  roleOf(email: string): Role | undefined {
+    return this.users.find(
+      (user) => user.email === email.trim().toLowerCase(),
+    )?.role;
+  }
+
   addressOf(email: string): Address | undefined {
     const address = this.users.find(
       (user) => user.email === email.trim().toLowerCase(),
@@ -154,8 +160,7 @@ export class RegService {
   }
 
   register(name: string, email: string, password: string, role?: string) {
-    if (role && role !== "customer" && role !== "courier") throw new Error("Invalid role.");
-    return this.addUser(name, email, password, role === "courier" ? "courier" : "customer");
+    return this.addUser(name, email, password, (role || "customer") as Role);
   }
 
   login(email: string, password: string) {

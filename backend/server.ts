@@ -6,7 +6,7 @@ import { RegService, type NewUser } from './reg.ts';
 import { registerOrderRoutes } from './ord/order-routes.ts';
 import { OrderService } from './ord/order-service.ts';
 import { registerDispatchRoutes } from './dlv/dispatch-routes.ts';
-import { createDispatchService } from './dlv/dispatch-service.ts';
+import { createDispatchService, isValidPosition } from './dlv/dispatch-service.ts';
 import { HandoffService } from './dlv/handoff-service.ts';
 import { registerHandoffRoutes } from './dlv/handoff-routes.ts';
 import type { CourierSeed } from './dlv/dispatch-service.ts';
@@ -18,6 +18,7 @@ import { getDb } from './db.ts';
 import {
   CatalogStore,
   createGuardedRestaurantService,
+  type Position,
   type Restaurant,
 } from './restaurant.ts';
 const users = JSON.parse(readFileSync(new URL('./users.json', import.meta.url), 'utf8')) as NewUser[];
@@ -41,13 +42,19 @@ app.get('/api/db', async (_req, res) => {
   }
 });
 
+function registerAccount(body: { name: string; email: string; password: string; role?: string; position?: Position }) {
+  const { position } = body;
+  if (body.role === 'courier' && !isValidPosition(position)) throw new Error('Courier needs a valid lat/lng position.');
+  const user = reg.register(body.name, body.email, body.password, body.role);
+  if (user.role === 'courier') {
+    courierIdByEmail.set(user.email, dispatch.addCourier(user.email, position as Position));
+  }
+  return user;
+}
+
 app.post('/api/register', (req, res) => {
   try {
-    const user = reg.register(req.body.name, req.body.email, req.body.password, req.body.role);
-    if (user.role === 'courier') {
-      courierIdByEmail.set(user.email, dispatch.addCourier(user.email));
-    }
-    res.status(201).json(user);
+    res.status(201).json(registerAccount(req.body));
   } catch (error) {
     res.status(400).json({ error: (error as Error).message });
   }
@@ -89,6 +96,15 @@ app.post('/api/logout', (_req, res) => {
   res.json({ message: 'Logged out.' });
 });
 
+app.post('/api/couriers', (req, res) => {
+  try {
+    if (res.locals.user.role !== 'operator') throw new Error('Only operators can register couriers.');
+    res.status(201).json(registerAccount({ ...req.body, role: 'courier' }));
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message });
+  }
+});
+
 app.post('/api/users', (req, res) => {
   try {
     res.status(201).json(reg.addStaff(res.locals.token, req.body));
@@ -113,6 +129,21 @@ app.get('/api/menu', (req, res) => {
   try {
     const restaurantId = typeof req.query.restaurantId === 'string' ? req.query.restaurantId : undefined;
     res.json(res.locals.restaurants.browseMenu(restaurantId));
+  } catch (error) {
+    res.status(400).json({ error: (error as Error).message });
+  }
+});
+
+app.post('/api/restaurants', (req, res) => {
+  try {
+    if (res.locals.user.role !== 'operator') throw new Error('Only operators can create restaurants.');
+    const staffEmails: string[] = Array.isArray(req.body.staffEmails) ? req.body.staffEmails : [];
+    for (const email of staffEmails) {
+      if (typeof email !== 'string' || reg.roleOf(email) !== 'restaurant') {
+        throw new Error(`${email} is not a restaurant account.`);
+      }
+    }
+    res.status(201).json(catalog.addRestaurant(req.body.name, req.body.position, staffEmails));
   } catch (error) {
     res.status(400).json({ error: (error as Error).message });
   }

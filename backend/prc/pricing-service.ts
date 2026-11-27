@@ -6,7 +6,12 @@ import type { DeliveredOrderEvent } from '../dlv/handoff-service.ts';
 import { OrderError } from '../ord/order-states.ts';
 
 type CatalogLookup = {
-  getRestaurant(id: string): { staffEmails: string[] } | undefined;
+  getRestaurant(id: string):
+    | {
+        staffEmails: string[];
+        menu: { id: string; name: string; price: number }[];
+      }
+    | undefined;
 };
 
 export type PricingFees = {
@@ -45,7 +50,7 @@ export type LedgerEntry = {
   amount: number;
   recordedAt: string;
   fare?: FareBreakdown;
-  actorEmail: string;
+  actorEmail?: string;
 };
 
 export class PrcError extends Error {}
@@ -194,6 +199,29 @@ export class PricingService {
     return { ...this.fees };
   }
 
+  quote(
+    restaurantId: string,
+    items: { itemId?: string; quantity?: number }[]
+  ): { items: OrderLine[]; fare: FareBreakdown } {
+    const restaurant = this.catalog.getRestaurant(restaurantId);
+
+    if (!restaurant) {
+      throw new PrcError('Restaurant not found.');
+    }
+
+    const lines = items.map(({ itemId, quantity = 1 }) => {
+      const item = restaurant.menu.find(entry => entry.id === itemId);
+
+      if (!item) {
+        throw new PrcError(`Menu item '${itemId}' was not found.`);
+      }
+
+      return { itemId: item.id, name: item.name, price: item.price, quantity };
+    });
+
+    return { items: lines, fare: computeFare(lines, this.fees) };
+  }
+
   // R-PRC-02: Create an order summary after delivery.
   recordDelivery(event: DeliveredOrderEvent): OrderSummary {
     if (this.summaries.has(event.orderId)) {
@@ -252,17 +280,18 @@ export class PricingService {
       .map(summary => this.copySummary(summary));
   }
 
-  // Only operators may view the full financial ledger.
   listLedger(actor: Actor): LedgerEntry[] {
-    if (actor.role !== 'operator') {
-      throw new PrcError(
-        'Only operators can view the full pricing ledger.'
-      );
-    }
+    return this.ledger
+      .filter(entry => {
+        const summary = this.summaries.get(entry.orderId);
 
-    return this.ledger.map(entry =>
-      this.copyLedger(entry)
-    );
+        return summary !== undefined && this.canSee(actor, summary);
+      })
+      .map(({ actorEmail, ...entry }) =>
+        this.copyLedger(
+          actor.role === 'operator' ? { ...entry, actorEmail } : entry
+        )
+      );
   }
 
   refund(actor: Actor, orderId: number) {

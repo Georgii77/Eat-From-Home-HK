@@ -58,6 +58,38 @@ export class CatalogStore implements RestaurantCatalog, OrderRestaurantCatalog {
     return this.restaurants;
   }
 
+  addRestaurant(
+    name: string,
+    position: Position,
+    staffEmails: string[],
+  ): Restaurant {
+    if (typeof name !== "string" || !name.trim())
+      throw new Error("Restaurant name is required.");
+    const { lat, lng } = position ?? ({} as Position);
+    if (
+      typeof lat !== "number" ||
+      !Number.isFinite(lat) ||
+      Math.abs(lat) > 90 ||
+      typeof lng !== "number" ||
+      !Number.isFinite(lng) ||
+      Math.abs(lng) > 180
+    )
+      throw new Error("The restaurant needs a valid location.");
+    const next =
+      Math.max(0, ...this.restaurants.map((r) => Number(r.id.slice(1)))) + 1;
+    const restaurant: Restaurant = {
+      id: `r${next}`,
+      name: name.trim(),
+      type: "fine_dining",
+      status: "open",
+      position: { lat, lng },
+      staffEmails: staffEmails.map((email) => email.trim().toLowerCase()),
+      menu: [],
+    };
+    this.restaurants.push(restaurant);
+    return restaurant;
+  }
+
   getRestaurant(id: string): Restaurant | undefined {
     return this.restaurants.find((restaurant) => restaurant.id === id);
   }
