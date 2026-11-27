@@ -348,6 +348,8 @@ type PriceSummary = {
 
 type PrcOrderSummary = {
   orderId: number;
+  restaurantId: string;
+  items: Array<{ name: string; quantity: number }>;
   status: "delivered" | "refunded";
   fare: {
     subtotal: number;
@@ -405,7 +407,7 @@ function PricingHistory({
   onRefund,
   busy,
 }: {
-  role: "customer" | "operator";
+  role: string;
   orders: Order[];
   ledger?: LedgerEntry[];
   summaries?: Record<number, PriceSummary>;
@@ -1091,9 +1093,24 @@ export default function App() {
   function loadPricing() {
     void run(async () => {
       const result = await request<Order[]>("/orders");
-      setOrders(result);
-
       const history = await request<PrcOrderSummary[]>("/prc/history");
+      const listed = new Set(result.map((order) => order.id));
+      setOrders([
+        ...result,
+        ...history
+          .filter((summary) => !listed.has(summary.orderId))
+          .map((summary) => ({
+            id: summary.orderId,
+            status: summary.status,
+            restaurantName: summary.restaurantId,
+            itemName: summary.items
+              .map((item) => `${item.name} x${item.quantity}`)
+              .join(", "),
+            total: summary.fare.total,
+            queuePosition: null,
+          })),
+      ]);
+
       const mapped: Record<number, PriceSummary> = {};
       for (const summary of history) {
         mapped[summary.orderId] = toPriceSummary(summary);
@@ -1186,9 +1203,7 @@ export default function App() {
     ...(role === "courier" || role === "operator"
       ? [{ view: "delivery" as View, label: "Delivery" }]
       : []),
-    ...(role === "customer" || role === "operator"
-      ? [{ view: "pricing" as View, label: "Pricing & History" }]
-      : []),
+    { view: "pricing", label: "Pricing & History" },
     ...(role === "customer"
       ? [{ view: "menu" as View, label: "Browse Menu" }]
       : []),
@@ -1744,17 +1759,16 @@ export default function App() {
           )}
 
           {/* DASH: Pricing & History (PRC) */}
-          {activeView === "pricing" &&
-            (user.role === "customer" || user.role === "operator") && (
-              <PricingHistory
-                role={user.role}
-                orders={orders}
-                summaries={priceSummaries}
-                ledger={ledger}
-                onRefund={user.role === "operator" ? refundOrder : undefined}
-                busy={busy}
-              />
-            )}
+          {activeView === "pricing" && (
+            <PricingHistory
+              role={user.role}
+              orders={orders}
+              summaries={priceSummaries}
+              ledger={ledger}
+              onRefund={user.role === "operator" ? refundOrder : undefined}
+              busy={busy}
+            />
+          )}
 
           {/* DASH: Delivery (courier duty and offers, operator dispatch queue) */}
           {activeView === "delivery" &&
