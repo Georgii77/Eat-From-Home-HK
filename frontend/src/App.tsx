@@ -509,6 +509,8 @@ export default function App() {
   const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
+  const [showConsole, setShowConsole] = useState(true);
+  const [showDemo, setShowDemo] = useState(false);
   const [busy, setBusy] = useState(false);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [mapView, setMapView] = useState<MapView | null>(null);
@@ -1182,70 +1184,107 @@ export default function App() {
         lineHeight: 1.6,
       }}
     >
-      <h1>LeChef — Eat From Home</h1>
+      <h1>LeChef</h1>
+
+      {!user && (
+        <div style={{ marginBottom: 16 }}>
+          <strong>Food Delivery Application for Fine Dining</strong>
+          <p style={{ fontSize: 14, color: "#555", margin: "4px 0 0" }}>
+            LeChef connects customers, fine dining restaurants, couriers and
+            platform operators in one place. Customers browse menus, place and
+            pay for orders and track delivery. Restaurants manage menus and
+            orders, couriers deliver directly to each customer, and operators
+            monitor the system.
+          </p>
+        </div>
+      )}
 
       {!user ? (
-        <section style={box}>
-          <button onClick={() => setRegistering(false)}>Log in</button>{" "}
-          <button onClick={() => setRegistering(true)}>Register</button>
-          <h2>{registering ? "Create account" : "Log in"}</h2>
-          <form onSubmit={submit}>
-            {registering && (
+        <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+          <section style={{ ...box, minWidth: 220 }}>
+            <button onClick={() => setShowDemo(!showDemo)}>
+              {showDemo ? "Hide demo logins" : "Show demo logins"}
+            </button>
+            {showDemo && (
+              <>
+                <p>Demo customer: customer@lechef.com / pass12345</p>
+                <p>Demo customer 2: customer2@lechef.com / pass12345</p>
+                <p>
+                  Demo restaurant manager: restaurant@lechef.com / pass12345
+                </p>
+                <p>
+                  Demo restaurant manager 2: restaurant2@lechef.com / pass12345
+                </p>
+                <p>Demo courier: courier@lechef.com / pass12345</p>
+                <p>Demo courier 2: courier2@lechef.com / pass12345</p>
+              </>
+            )}
+          </section>
+          <section style={{ ...box, flex: 1 }}>
+            <button onClick={() => setRegistering(false)}>Log in</button>{" "}
+            <button onClick={() => setRegistering(true)}>Register</button>
+            <h2>{registering ? "Create account" : "Log in"}</h2>
+            <form onSubmit={submit}>
+              {registering && (
+                <p>
+                  Name:{" "}
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </p>
+              )}
+              {registering && (
+                <p>
+                  Role:{" "}
+                  <select
+                    value={accountRole}
+                    onChange={(e) => setAccountRole(e.target.value)}
+                  >
+                    <option value="customer">Customer</option>
+                    <option value="courier">Courier</option>
+                  </select>
+                </p>
+              )}
+
               <p>
-                Name:{" "}
+                Email:{" "}
                 <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </p>
-            )}
-            {registering && (
+
               <p>
-                Role:{" "}
-                <select
-                  value={accountRole}
-                  onChange={(e) => setAccountRole(e.target.value)}
-                >
-                  <option value="customer">Customer</option>
-                  <option value="courier">Courier</option>
-                </select>
+                Password:{" "}
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
               </p>
-            )}
 
+              <button type="submit" disabled={busy}>
+                {registering ? "Register" : "Log in"}
+              </button>
+            </form>
+            <h3>Restaurants and operators</h3>
             <p>
-              Email:{" "}
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+              Email contact@lechef.com to apply. Include your business name,
+              address and phone number. For a restaurant, include the menu. For
+              an operator, include your name and the role requested.
             </p>
-
+            <h3>Couriers</h3>
             <p>
-              Password:{" "}
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              Register with the Courier role in the form above, then go on duty
+              from the Delivery tab.
             </p>
-
-            <button type="submit" disabled={busy}>
-              {registering ? "Register" : "Log in"}
-            </button>
-          </form>
-          <h3>Restaurant and operator applications</h3>
-          <p>Email contact@lechef.com to apply.</p>
-          <p>Demo customer: customer@lechef.com / pass12345</p>
-          <p>Demo customer 2: customer2@lechef.com / pass12345</p>
-          <p>Demo restaurant manager: restaurant@lechef.com / pass12345</p>
-          <p>Demo restaurant manager 2: restaurant2@lechef.com / pass12345</p>
-          <p>Demo courier: courier@lechef.com / pass12345</p>
-          <p>Demo courier 2: courier2@lechef.com / pass12345</p>
-        </section>
+          </section>
+        </div>
       ) : (
         <>
           {/* DASH: information area and role-scoped tab bar */}
@@ -1930,21 +1969,26 @@ export default function App() {
       {/* Member 6: Command and Error Console */}
       <section style={{ marginTop: 20 }}>
         <h3>Command / Error Console</h3>
-
-        <button onClick={() => setMessages([])}>Clear Console</button>
-
-        <pre
-          style={{
-            background: "#111",
-            color: "#fff",
-            padding: 14,
-            borderRadius: 8,
-            minHeight: 100,
-            whiteSpace: "pre-wrap",
-          }}
-        >
-          {messages.length ? messages.join("\n") : "No commands yet."}
-        </pre>
+        <button onClick={() => setShowConsole(!showConsole)}>
+          {showConsole ? "Hide Console" : "Show Console"}
+        </button>{" "}
+        {showConsole && (
+          <button onClick={() => setMessages([])}>Clear Console</button>
+        )}
+        {showConsole && (
+          <pre
+            style={{
+              background: "#111",
+              color: "#fff",
+              padding: 14,
+              borderRadius: 8,
+              minHeight: 100,
+              whiteSpace: "pre-wrap",
+            }}
+          >
+            {messages.length ? messages.join("\n") : "No commands yet."}
+          </pre>
+        )}
       </section>
     </main>
   );
