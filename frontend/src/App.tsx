@@ -57,6 +57,21 @@ type Order = {
   queuePosition: number | null;
 };
 
+type Review = {
+  orderId: number;
+  restaurantId: string;
+  courierId: number;
+  restaurantRating: number;
+  courierRating: number;
+  createdAt: string;
+};
+
+type RestaurantRating = {
+  restaurantId: string;
+  averageRating: number | null;
+  ratingCount: number;
+};
+
 type QueueSummary = {
   restaurantId: string;
   restaurantName: string;
@@ -539,6 +554,12 @@ export default function App() {
   const [activeView, setActiveView] = useState<View>("profile");
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [profileRestaurant, setProfileRestaurant] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [reviewsByOrder, setReviewsByOrder] = useState<Record<number, Review>>({});
+  const [restaurantRatings, setRestaurantRatings] = useState<Record<string, RestaurantRating>>({});
   const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [messages, setMessages] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
@@ -717,8 +738,24 @@ export default function App() {
           ? `/menu?restaurantId=${encodeURIComponent(target.id)}`
           : "/menu",
       );
+      await Promise.all(
+        [...new Set(result.map((item) => item.restaurantId))].map(
+          loadRestaurantRating,
+        ),
+      );
       setMenu(result);
       setNotice(`Loaded ${result.length} menu items.`);
+    });
+  }
+
+  function loadProfileRestaurant() {
+    void run(async () => {
+      const list = await request<Restaurant[]>("/restaurants");
+      const own = list.find((entry) =>
+        entry.staffEmails.includes(user?.email.toLowerCase() ?? ""),
+      );
+      setProfileRestaurant(own ? { id: own.id, name: own.name } : null);
+      if (own) await loadRestaurantRating(own.id);
     });
   }
 
@@ -730,6 +767,20 @@ export default function App() {
       return;
     }
     setSelectedMapId(restaurantId);
+    void run(async () => loadRestaurantRating(restaurantId));
+  }
+
+  async function loadRestaurantRating(restaurantId: string) {
+    const result = await request<RestaurantRating>(
+      `/rvw/restaurants/${encodeURIComponent(restaurantId)}/average-rating`,
+    );
+    setRestaurantRatings((old) => ({ ...old, [restaurantId]: result }));
+  }
+
+  function restaurantRatingLabel(restaurantId: string) {
+    const rating = restaurantRatings[restaurantId];
+    if (!rating || rating.averageRating === null) return "No ratings yet";
+    return `${rating.averageRating.toFixed(2)} / 5 (${rating.ratingCount} ratings)`;
   }
 
   // Member 6: Load orders
@@ -738,7 +789,31 @@ export default function App() {
       const result = await request<Order[]>("/orders");
 
       setOrders(result);
+      if (user?.role === "customer") {
+        const ratings = await request<Review[]>("/rvw/ratings");
+        setReviewsByOrder(
+          Object.fromEntries(ratings.map((rating) => [rating.orderId, rating])),
+        );
+      }
       setNotice(`Loaded ${result.length} orders.`);
+    });
+  }
+
+  function submitRating(event: FormEvent<HTMLFormElement>, orderId: number) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    void run(async () => {
+      const rating = await request<Review>(
+        `/rvw/orders/${orderId}/rating`,
+        "POST",
+        {
+          restaurantRating: Number(values.get("restaurantRating")),
+          courierRating: Number(values.get("courierRating")),
+        },
+      );
+      setReviewsByOrder((old) => ({ ...old, [orderId]: rating }));
+      await loadRestaurantRating(rating.restaurantId);
+      setNotice(`Rating submitted for order #${orderId}.`);
     });
   }
 
@@ -877,27 +952,34 @@ export default function App() {
     });
   }
 
+  function clearModuleState() {
+    setOrders([]);
+    setQueues([]);
+    setMenu([]);
+    setRestaurants([]);
+    setSelectedRestaurantId("");
+    setSelectedItemId("");
+    setSelectedMapId("");
+    setCourierView(null);
+    setDispatchQueue([]);
+    setPriceSummaries({});
+    setLedger(undefined);
+    setReviewsByOrder({});
+    setRestaurantRatings({});
+    setProfileRestaurant(null);
+  }
+
   // R-DASH-06: Reset (operator). Everything shown is cleared and the visible tab is reloaded
   function resetSystem() {
     if (
       !window.confirm(
-        "Restore the seeded scenario? Orders, queues, couriers, restaurants, menus and pricing will be reset.",
+        "Restore the seeded scenario? Orders, queues, couriers, restaurants, menus, pricing and ratings will be reset.",
       )
     )
       return;
     void run(async () => {
       await request("/dash/reset", "POST");
-      setOrders([]);
-      setQueues([]);
-      setMenu([]);
-      setRestaurants([]);
-      setSelectedRestaurantId("");
-      setSelectedItemId("");
-      setSelectedMapId("");
-      setCourierView(null);
-      setDispatchQueue([]);
-      setPriceSummaries({});
-      setLedger(undefined);
+      clearModuleState();
       setMapView(await request<MapView>("/dash/map"));
       setNotice("Restored the seeded scenario.");
       navigate(activeView === "profile" ? "map" : activeView);
@@ -1181,21 +1263,11 @@ export default function App() {
         setUser(null);
         setName("");
         setPassword("");
-        setMenu([]);
-        setOrders([]);
-        setQueues([]);
-        setRestaurants([]);
+        clearModuleState();
         setMapView(null);
-        setSelectedMapId("");
         setPickingAddress(false);
         setMenuRestaurant(null);
-        setCourierView(null);
-        setDispatchQueue([]);
-        setPriceSummaries({});
-        setLedger(undefined);
         setRestaurantStatus({});
-        setSelectedRestaurantId("");
-        setSelectedItemId("");
         setActiveView("profile");
       }
     });
@@ -1273,6 +1345,10 @@ export default function App() {
 
     if (view === "delivery") {
       loadDelivery();
+    }
+
+    if (view === "profile" && role === "restaurant") {
+      loadProfileRestaurant();
     }
 
     if (view === "profile" && role === "courier") {
@@ -1537,6 +1613,15 @@ export default function App() {
                   {courierView.position.lng}
                 </p>
               )}
+              {user.role === "restaurant" && profileRestaurant && (
+                <>
+                  <p>Restaurant: {profileRestaurant.name}</p>
+                  <p>
+                    Average rating:{" "}
+                    {restaurantRatingLabel(profileRestaurant.id)}
+                  </p>
+                </>
+              )}
               {user.role === "customer" && (
                 <p>
                   Delivery address:{" "}
@@ -1559,11 +1644,7 @@ export default function App() {
           {/* Member 6: Restaurant Menu */}
           {activeView === "menu" && (
             <section style={box}>
-              <h3>
-                {menuRestaurant
-                  ? `Menu — ${menuRestaurant.name}`
-                  : "Restaurant Menu"}
-              </h3>
+              <h3>Restaurant Menu</h3>
               <button
                 onClick={() => browseMenu(menuRestaurant?.id)}
                 disabled={busy}
@@ -1582,41 +1663,57 @@ export default function App() {
                 </p>
               )}
               {menu.length === 0 && <p>No menu items loaded.</p>}
-              <ul>
-                {menu.map((item) => (
-                  <li
-                    key={`${item.restaurantId}-${item.id}`}
-                    style={{ marginBottom: 10 }}
-                  >
-                    {item.restaurantName} — {item.name}
-                    {" — $"}
-                    {item.price.toFixed(2)}
-                    {item.status === "sold_out" ? " (Sold out)" : ""}
-                    {restaurantStatus[item.restaurantId] &&
-                    restaurantStatus[item.restaurantId] !== "open"
-                      ? ` (Restaurant ${restaurantStatus[item.restaurantId]})`
-                      : ""}{" "}
-                    {user.role === "customer" && (
-                      <>
-                        <button
-                          disabled={
-                            busy ||
-                            item.status !== "available" ||
-                            restaurantStatus[item.restaurantId] !== "open" ||
-                            !user.address
-                          }
-                          onClick={() => placeOrder(item)}
-                        >
-                          Place Order
-                        </button>{" "}
-                        <button disabled={busy} onClick={() => showPrice(item)}>
-                          Show price
-                        </button>
-                      </>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              {[...new Set(menu.map((item) => item.restaurantId))].map(
+                (restaurantId) => {
+                  const items = menu.filter(
+                    (item) => item.restaurantId === restaurantId,
+                  );
+                  return (
+                    <div key={restaurantId} style={{ marginTop: 16 }}>
+                      <h4 style={{ margin: 0 }}>{items[0].restaurantName}</h4>
+                      <p style={{ margin: "4px 0" }}>
+                        {restaurantRatingLabel(restaurantId)}
+                      </p>
+                      <ul>
+                        {items.map((item) => (
+                          <li key={item.id} style={{ marginBottom: 10 }}>
+                            {item.name}
+                            {" — $"}
+                            {item.price.toFixed(2)}
+                            {item.status === "sold_out" ? " (Sold out)" : ""}
+                            {restaurantStatus[item.restaurantId] &&
+                            restaurantStatus[item.restaurantId] !== "open"
+                              ? ` (Restaurant ${restaurantStatus[item.restaurantId]})`
+                              : ""}{" "}
+                            {user.role === "customer" && (
+                              <>
+                                <button
+                                  disabled={
+                                    busy ||
+                                    item.status !== "available" ||
+                                    restaurantStatus[item.restaurantId] !==
+                                      "open" ||
+                                    !user.address
+                                  }
+                                  onClick={() => placeOrder(item)}
+                                >
+                                  Place Order
+                                </button>{" "}
+                                <button
+                                  disabled={busy}
+                                  onClick={() => showPrice(item)}
+                                >
+                                  Show price
+                                </button>
+                              </>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                },
+              )}
             </section>
           )}
 
@@ -1653,6 +1750,43 @@ export default function App() {
                     {" | Status: "}
                     <strong>{order.status}</strong>
                   </p>
+
+                  {user.role === "customer" && order.status === "delivered" && (
+                    <>
+                      {reviewsByOrder[order.id] && (
+                        <p>
+                          Your ratings — restaurant:{" "}
+                          {reviewsByOrder[order.id].restaurantRating}/5, courier:{" "}
+                          {reviewsByOrder[order.id].courierRating}/5.
+                        </p>
+                      )}
+                      {!reviewsByOrder[order.id] && (
+                        <form onSubmit={(event) => submitRating(event, order.id)}>
+                          <label>
+                            Restaurant rating{" "}
+                            <select name="restaurantRating" defaultValue="" required>
+                              <option value="" disabled>Select 1–5</option>
+                              {[1, 2, 3, 4, 5].map((score) => (
+                                <option key={score} value={score}>{score}</option>
+                              ))}
+                            </select>
+                          </label>{" "}
+                          <label>
+                            Courier rating{" "}
+                            <select name="courierRating" defaultValue="" required>
+                              <option value="" disabled>Select 1–5</option>
+                              {[1, 2, 3, 4, 5].map((score) => (
+                                <option key={score} value={score}>{score}</option>
+                              ))}
+                            </select>
+                          </label>{" "}
+                          <button type="submit" disabled={busy}>
+                            Submit rating
+                          </button>
+                        </form>
+                      )}
+                    </>
+                  )}
 
                   {order.queuePosition !== null && (
                     <p>Queue position: {order.queuePosition}</p>
@@ -1770,6 +1904,10 @@ export default function App() {
                     Status: <strong>{mapSelected.status}</strong> · queued{" "}
                     {mapSelected.queueLength} · in preparation{" "}
                     {mapSelected.preparing} · ready {mapSelected.ready}
+                  </p>
+                  <p>
+                    Average restaurant rating:{" "}
+                    {restaurantRatingLabel(mapSelected.id)}
                   </p>
                   {(user.role === "restaurant" || user.role === "operator") && (
                     <>

@@ -1,0 +1,4336 @@
+<?xml version="1.0" ?>
+<?xml-stylesheet type="text/xsl" href="https://raw.githubusercontent.com/terryyin/lizard/master/lizard.xsl"?>
+<cppncss>
+	<measure type="Function">
+		<labels>
+			<label>Nr.</label>
+			<label>NCSS</label>
+			<label>CCN</label>
+		</labels>
+		<item name="restaurants(...) at backend\dash\dash.test.ts:17">
+			<value>1</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:31">
+			<value>2</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:36">
+			<value>3</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="setup(...) at backend\dash\dash.test.ts:26">
+			<value>4</value>
+			<value>13</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:41">
+			<value>5</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:54">
+			<value>6</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:51">
+			<value>7</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:60">
+			<value>8</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:81">
+			<value>9</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:83">
+			<value>10</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:71">
+			<value>11</value>
+			<value>14</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:93">
+			<value>12</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:95">
+			<value>13</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:101">
+			<value>14</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:102">
+			<value>15</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:103">
+			<value>16</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:87">
+			<value>17</value>
+			<value>17</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:115">
+			<value>18</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:119">
+			<value>19</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:106">
+			<value>20</value>
+			<value>15</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:129">
+			<value>21</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:132">
+			<value>22</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:135">
+			<value>23</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:126">
+			<value>24</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:138">
+			<value>25</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:147">
+			<value>26</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:147">
+			<value>27</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:148">
+			<value>28</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:144">
+			<value>29</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\dash.test.ts:156">
+			<value>30</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="4.8"/>
+		<average label="CCN" value="1.0666666666666667"/>
+		<item name="(anonymous)(...) at backend\dash\map-routes.ts:7">
+			<value>31</value>
+			<value>12</value>
+			<value>3</value>
+		</item>
+		<item name="handle(...) at backend\dash\map-routes.ts:6">
+			<value>32</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\map-routes.ts:24">
+			<value>33</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\map-routes.ts:28">
+			<value>34</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="registerDashRoutes(...) at backend\dash\map-routes.ts:21">
+			<value>35</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="4.885714285714286"/>
+		<average label="CCN" value="1.1142857142857143"/>
+		<item name="hasValidPosition(...) at backend\dash\map-service.ts:58">
+			<value>36</value>
+			<value>13</value>
+			<value>7</value>
+		</item>
+		<item name="constructor(...) at backend\dash\map-service.ts:76">
+			<value>37</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\map-service.ts:94">
+			<value>38</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\map-service.ts:102">
+			<value>39</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\map-service.ts:129">
+			<value>40</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\map-service.ts:134">
+			<value>41</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\map-service.ts:135">
+			<value>42</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\map-service.ts:136">
+			<value>43</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="mapView(...) at backend\dash\map-service.ts:89">
+			<value>44</value>
+			<value>54</value>
+			<value>10</value>
+		</item>
+		<item name="canSeeCourier(...) at backend\dash\map-service.ts:160">
+			<value>45</value>
+			<value>22</value>
+			<value>7</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dash\map-service.ts:188">
+			<value>46</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="hasActiveOrder(...) at backend\dash\map-service.ts:184">
+			<value>47</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="assertCanChangeAddress(...) at backend\dash\map-service.ts:192">
+			<value>48</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="deliveryFor(...) at backend\dash\map-service.ts:201">
+			<value>49</value>
+			<value>15</value>
+			<value>5</value>
+		</item>
+		<item name="reset(...) at backend\dash\map-service.ts:218">
+			<value>50</value>
+			<value>12</value>
+			<value>2</value>
+		</item>
+		<average label="NCSS" value="6.38"/>
+		<average label="CCN" value="1.64"/>
+		<item name="queueBand(...) at backend\dash\queue-band.ts:11">
+			<value>51</value>
+			<value>9</value>
+			<value>4</value>
+		</item>
+		<average label="NCSS" value="6.431372549019608"/>
+		<average label="CCN" value="1.6862745098039216"/>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-routes.ts:7">
+			<value>52</value>
+			<value>12</value>
+			<value>3</value>
+		</item>
+		<item name="handle(...) at backend\dlv\dispatch-routes.ts:6">
+			<value>53</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-routes.ts:23">
+			<value>54</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-routes.ts:27">
+			<value>55</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-routes.ts:31">
+			<value>56</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-routes.ts:35">
+			<value>57</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-routes.ts:39">
+			<value>58</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="registerDispatchRoutes(...) at backend\dlv\dispatch-routes.ts:21">
+			<value>59</value>
+			<value>12</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="6.101694915254237"/>
+		<average label="CCN" value="1.6271186440677967"/>
+		<item name="isValidPosition(...) at backend\dlv\dispatch-service.ts:56">
+			<value>60</value>
+			<value>5</value>
+			<value>5</value>
+		</item>
+		<item name="distanceKm(...) at backend\dlv\dispatch-service.ts:63">
+			<value>61</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:82">
+			<value>62</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="enqueue(...) at backend\dlv\dispatch-service.ts:81">
+			<value>63</value>
+			<value>5</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:89">
+			<value>64</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="remove(...) at backend\dlv\dispatch-service.ts:88">
+			<value>65</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:93">
+			<value>66</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="list(...) at backend\dlv\dispatch-service.ts:92">
+			<value>67</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="requeueFirst(...) at backend\dlv\dispatch-service.ts:97">
+			<value>68</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:111">
+			<value>69</value>
+			<value>19</value>
+			<value>7</value>
+		</item>
+		<item name="constructor(...) at backend\dlv\dispatch-service.ts:108">
+			<value>70</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:135">
+			<value>71</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="subscribe(...) at backend\dlv\dispatch-service.ts:133">
+			<value>72</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="all(...) at backend\dlv\dispatch-service.ts:138">
+			<value>73</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:144">
+			<value>74</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="findByEmail(...) at backend\dlv\dispatch-service.ts:142">
+			<value>75</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:148">
+			<value>76</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="findById(...) at backend\dlv\dispatch-service.ts:147">
+			<value>77</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:155">
+			<value>78</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="add(...) at backend\dlv\dispatch-service.ts:151">
+			<value>79</value>
+			<value>16</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:170">
+			<value>80</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="eligible(...) at backend\dlv\dispatch-service.ts:169">
+			<value>81</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="goOnDuty(...) at backend\dlv\dispatch-service.ts:176">
+			<value>82</value>
+			<value>5</value>
+			<value>3</value>
+		</item>
+		<item name="goOffDuty(...) at backend\dlv\dispatch-service.ts:182">
+			<value>83</value>
+			<value>7</value>
+			<value>4</value>
+		</item>
+		<item name="offer(...) at backend\dlv\dispatch-service.ts:191">
+			<value>84</value>
+			<value>6</value>
+			<value>3</value>
+		</item>
+		<item name="accept(...) at backend\dlv\dispatch-service.ts:199">
+			<value>85</value>
+			<value>8</value>
+			<value>3</value>
+		</item>
+		<item name="decline(...) at backend\dlv\dispatch-service.ts:209">
+			<value>86</value>
+			<value>6</value>
+			<value>3</value>
+		</item>
+		<item name="startCarrying(...) at backend\dlv\dispatch-service.ts:220">
+			<value>87</value>
+			<value>6</value>
+			<value>3</value>
+		</item>
+		<item name="completeDelivery(...) at backend\dlv\dispatch-service.ts:229">
+			<value>88</value>
+			<value>8</value>
+			<value>4</value>
+		</item>
+		<item name="release(...) at backend\dlv\dispatch-service.ts:242">
+			<value>89</value>
+			<value>10</value>
+			<value>3</value>
+		</item>
+		<item name="reset(...) at backend\dlv\dispatch-service.ts:254">
+			<value>90</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="view(...) at backend\dlv\dispatch-service.ts:262">
+			<value>91</value>
+			<value>11</value>
+			<value>2</value>
+		</item>
+		<item name="constructor(...) at backend\dlv\dispatch-service.ts:284">
+			<value>92</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="onCourierIdle(...) at backend\dlv\dispatch-service.ts:292">
+			<value>93</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="orderReady(...) at backend\dlv\dispatch-service.ts:296">
+			<value>94</value>
+			<value>21</value>
+			<value>8</value>
+		</item>
+		<item name="setDuty(...) at backend\dlv\dispatch-service.ts:322">
+			<value>95</value>
+			<value>16</value>
+			<value>5</value>
+		</item>
+		<item name="getCourier(...) at backend\dlv\dispatch-service.ts:340">
+			<value>96</value>
+			<value>11</value>
+			<value>6</value>
+		</item>
+		<item name="acceptOffer(...) at backend\dlv\dispatch-service.ts:353">
+			<value>97</value>
+			<value>14</value>
+			<value>3</value>
+		</item>
+		<item name="declineOffer(...) at backend\dlv\dispatch-service.ts:369">
+			<value>98</value>
+			<value>14</value>
+			<value>4</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:387">
+			<value>99</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="listCouriers(...) at backend\dlv\dispatch-service.ts:385">
+			<value>100</value>
+			<value>4</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:394">
+			<value>101</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:395">
+			<value>102</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="listQueuedOrders(...) at backend\dlv\dispatch-service.ts:391">
+			<value>103</value>
+			<value>6</value>
+			<value>2</value>
+		</item>
+		<item name="reset(...) at backend\dlv\dispatch-service.ts:399">
+			<value>104</value>
+			<value>9</value>
+			<value>2</value>
+		</item>
+		<item name="addCourier(...) at backend\dlv\dispatch-service.ts:409">
+			<value>105</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="startCarrying(...) at backend\dlv\dispatch-service.ts:421">
+			<value>106</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="completeDelivery(...) at backend\dlv\dispatch-service.ts:427">
+			<value>107</value>
+			<value>10</value>
+			<value>2</value>
+		</item>
+		<item name="reassign(...) at backend\dlv\dispatch-service.ts:440">
+			<value>108</value>
+			<value>16</value>
+			<value>6</value>
+		</item>
+		<item name="requireCourier(...) at backend\dlv\dispatch-service.ts:458">
+			<value>109</value>
+			<value>6</value>
+			<value>3</value>
+		</item>
+		<item name="distanceTo(...) at backend\dlv\dispatch-service.ts:465">
+			<value>110</value>
+			<value>4</value>
+			<value>2</value>
+		</item>
+		<item name="dispatchQueuedOrders(...) at backend\dlv\dispatch-service.ts:470">
+			<value>111</value>
+			<value>15</value>
+			<value>4</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:494">
+			<value>112</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:495">
+			<value>113</value>
+			<value>5</value>
+			<value>2</value>
+		</item>
+		<item name="nearestEligibleCourier(...) at backend\dlv\dispatch-service.ts:489">
+			<value>114</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch-service.ts:508">
+			<value>115</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="createDispatchService(...) at backend\dlv\dispatch-service.ts:504">
+			<value>116</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="6.163793103448276"/>
+		<average label="CCN" value="1.9396551724137931"/>
+		<item name="actor(...) at backend\dlv\dispatch.test.ts:16">
+			<value>117</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:21">
+			<value>118</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="newService(...) at backend\dlv\dispatch.test.ts:20">
+			<value>119</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="courier(...) at backend\dlv\dispatch.test.ts:25">
+			<value>120</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:34">
+			<value>121</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:38">
+			<value>122</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:30">
+			<value>123</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="ready(...) at backend\dlv\dispatch.test.ts:42">
+			<value>124</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:47">
+			<value>125</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:65">
+			<value>126</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:62">
+			<value>127</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:78">
+			<value>128</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:74">
+			<value>129</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:87">
+			<value>130</value>
+			<value>12</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:111">
+			<value>131</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:103">
+			<value>132</value>
+			<value>13</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:129">
+			<value>133</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:131">
+			<value>134</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:133">
+			<value>135</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:121">
+			<value>136</value>
+			<value>13</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:143">
+			<value>137</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:144">
+			<value>138</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:145">
+			<value>139</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:137">
+			<value>140</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:158">
+			<value>141</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:149">
+			<value>142</value>
+			<value>13</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:172">
+			<value>143</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:174">
+			<value>144</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:166">
+			<value>145</value>
+			<value>12</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:188">
+			<value>146</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:181">
+			<value>147</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:191">
+			<value>148</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:202">
+			<value>149</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\dispatch.test.ts:210">
+			<value>150</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.96"/>
+		<average label="CCN" value="1.74"/>
+		<item name="(anonymous)(...) at backend\dlv\handoff-routes.ts:16">
+			<value>151</value>
+			<value>12</value>
+			<value>4</value>
+		</item>
+		<item name="handle(...) at backend\dlv\handoff-routes.ts:15">
+			<value>152</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff-routes.ts:31">
+			<value>153</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff-routes.ts:34">
+			<value>154</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff-routes.ts:37">
+			<value>155</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="registerHandoffRoutes(...) at backend\dlv\handoff-routes.ts:30">
+			<value>156</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.897435897435898"/>
+		<average label="CCN" value="1.7307692307692308"/>
+		<item name="constructor(...) at backend\dlv\handoff-service.ts:33">
+			<value>157</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="onDelivered(...) at backend\dlv\handoff-service.ts:36">
+			<value>158</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="confirmPickup(...) at backend\dlv\handoff-service.ts:41">
+			<value>159</value>
+			<value>11</value>
+			<value>3</value>
+		</item>
+		<item name="confirmDelivery(...) at backend\dlv\handoff-service.ts:54">
+			<value>160</value>
+			<value>22</value>
+			<value>5</value>
+		</item>
+		<item name="reassign(...) at backend\dlv\handoff-service.ts:79">
+			<value>161</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<average label="NCSS" value="5.9937888198757765"/>
+		<average label="CCN" value="1.7515527950310559"/>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:30">
+			<value>162</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:33">
+			<value>163</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="readyOrder(...) at backend\dlv\handoff.test.ts:36">
+			<value>164</value>
+			<value>6</value>
+			<value>2</value>
+		</item>
+		<item name="setup(...) at backend\dlv\handoff.test.ts:19">
+			<value>165</value>
+			<value>17</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:65">
+			<value>166</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:66">
+			<value>167</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:73">
+			<value>168</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:47">
+			<value>169</value>
+			<value>23</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:84">
+			<value>170</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:79">
+			<value>171</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:94">
+			<value>172</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:88">
+			<value>173</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:106">
+			<value>174</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:108">
+			<value>175</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:100">
+			<value>176</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:116">
+			<value>177</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:117">
+			<value>178</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:119">
+			<value>179</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:111">
+			<value>180</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:132">
+			<value>181</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:134">
+			<value>182</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:136">
+			<value>183</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:125">
+			<value>184</value>
+			<value>13</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:148">
+			<value>185</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:153">
+			<value>186</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:142">
+			<value>187</value>
+			<value>14</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:163">
+			<value>188</value>
+			<value>19</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:195">
+			<value>189</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:199">
+			<value>190</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:205">
+			<value>191</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:206">
+			<value>192</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:188">
+			<value>193</value>
+			<value>17</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:216">
+			<value>194</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:218">
+			<value>195</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\dlv\handoff.test.ts:211">
+			<value>196</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.831632653061225"/>
+		<average label="CCN" value="1.6428571428571428"/>
+		<item name="constructor(...) at backend\ord\catalog.ts:28">
+			<value>197</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="listRestaurants(...) at backend\ord\catalog.ts:30">
+			<value>198</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\catalog.ts:33">
+			<value>199</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="getRestaurant(...) at backend\ord\catalog.ts:32">
+			<value>200</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\catalog.ts:37">
+			<value>201</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="findRestaurantByStaff(...) at backend\ord\catalog.ts:36">
+			<value>202</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\catalog.ts:42">
+			<value>203</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\catalog.ts:44">
+			<value>204</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="findItem(...) at backend\ord\catalog.ts:40">
+			<value>205</value>
+			<value>9</value>
+			<value>4</value>
+		</item>
+		<average label="NCSS" value="5.678048780487805"/>
+		<average label="CCN" value="1.6341463414634145"/>
+		<item name="record(...) at backend\ord\event-log.ts:23">
+			<value>206</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="all(...) at backend\ord\event-log.ts:30">
+			<value>207</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\event-log.ts:33">
+			<value>208</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="forOrder(...) at backend\ord\event-log.ts:32">
+			<value>209</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="clear(...) at backend\ord\event-log.ts:36">
+			<value>210</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.614285714285714"/>
+		<average label="CCN" value="1.619047619047619"/>
+		<item name="setup(...) at backend\ord\order-permissions.characterization.test.ts:12">
+			<value>211</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:21">
+			<value>212</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:22">
+			<value>213</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:19">
+			<value>214</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:31">
+			<value>215</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:28">
+			<value>216</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:38">
+			<value>217</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:39">
+			<value>218</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:40">
+			<value>219</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:36">
+			<value>220</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:49">
+			<value>221</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:50">
+			<value>222</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:56">
+			<value>223</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-permissions.characterization.test.ts:44">
+			<value>224</value>
+			<value>17</value>
+			<value>2</value>
+		</item>
+		<average label="NCSS" value="5.504464285714286"/>
+		<average label="CCN" value="1.5848214285714286"/>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:24">
+			<value>225</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="createOrderService(...) at backend\ord\order-routes.ts:27">
+			<value>226</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:35">
+			<value>227</value>
+			<value>9</value>
+			<value>3</value>
+		</item>
+		<item name="handle(...) at backend\ord\order-routes.ts:34">
+			<value>228</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:52">
+			<value>229</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:53">
+			<value>230</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:54">
+			<value>231</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:59">
+			<value>232</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:60">
+			<value>233</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:61">
+			<value>234</value>
+			<value>11</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:72">
+			<value>235</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-routes.ts:73">
+			<value>236</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="registerOrderRoutes(...) at backend\ord\order-routes.ts:46">
+			<value>237</value>
+			<value>16</value>
+			<value>2</value>
+		</item>
+		<average label="NCSS" value="5.434599156118144"/>
+		<average label="CCN" value="1.5780590717299579"/>
+		<item name="constructor(...) at backend\ord\order-service.ts:37">
+			<value>238</value>
+			<value>7</value>
+			<value>3</value>
+		</item>
+		<item name="placeOrder(...) at backend\ord\order-service.ts:47">
+			<value>239</value>
+			<value>34</value>
+			<value>24</value>
+		</item>
+		<item name="changeStatus(...) at backend\ord\order-service.ts:90">
+			<value>240</value>
+			<value>38</value>
+			<value>13</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:138">
+			<value>241</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="confirmPickup(...) at backend\ord\order-service.ts:137">
+			<value>242</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:143">
+			<value>243</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="confirmDelivery(...) at backend\ord\order-service.ts:142">
+			<value>244</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="refundDelivered(...) at backend\ord\order-service.ts:146">
+			<value>245</value>
+			<value>11</value>
+			<value>3</value>
+		</item>
+		<item name="recordReassignment(...) at backend\ord\order-service.ts:160">
+			<value>246</value>
+			<value>5</value>
+			<value>2</value>
+		</item>
+		<item name="reset(...) at backend\ord\order-service.ts:167">
+			<value>247</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:179">
+			<value>248</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:179">
+			<value>249</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="listOrders(...) at backend\ord\order-service.ts:178">
+			<value>250</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="getOrder(...) at backend\ord\order-service.ts:182">
+			<value>251</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="getRatableOrder(...) at backend\ord\order-service.ts:187">
+			<value>252</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="getOrderEvents(...) at backend\ord\order-service.ts:195">
+			<value>253</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:200">
+			<value>254</value>
+			<value>4</value>
+			<value>2</value>
+		</item>
+		<item name="listEvents(...) at backend\ord\order-service.ts:199">
+			<value>255</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:216">
+			<value>256</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:223">
+			<value>257</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:224">
+			<value>258</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:224">
+			<value>259</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:225">
+			<value>260</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:225">
+			<value>261</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:215">
+			<value>262</value>
+			<value>13</value>
+			<value>1</value>
+		</item>
+		<item name="queueSummary(...) at backend\ord\order-service.ts:207">
+			<value>263</value>
+			<value>9</value>
+			<value>4</value>
+		</item>
+		<item name="checkCanChange(...) at backend\ord\order-service.ts:232">
+			<value>264</value>
+			<value>13</value>
+			<value>8</value>
+		</item>
+		<item name="courierTransition(...) at backend\ord\order-service.ts:247">
+			<value>265</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<item name="findOrder(...) at backend\ord\order-service.ts:256">
+			<value>266</value>
+			<value>6</value>
+			<value>3</value>
+		</item>
+		<item name="isStaffOf(...) at backend\ord\order-service.ts:263">
+			<value>267</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="findVisible(...) at backend\ord\order-service.ts:268">
+			<value>268</value>
+			<value>6</value>
+			<value>4</value>
+		</item>
+		<item name="record(...) at backend\ord\order-service.ts:275">
+			<value>269</value>
+			<value>6</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:291">
+			<value>270</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-service.ts:292">
+			<value>271</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="view(...) at backend\ord\order-service.ts:283">
+			<value>272</value>
+			<value>18</value>
+			<value>3</value>
+		</item>
+		<average label="NCSS" value="5.569852941176471"/>
+		<average label="CCN" value="1.7352941176470589"/>
+		<item name="accept(...) at backend\ord\order-states.ts:40">
+			<value>273</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="reject(...) at backend\ord\order-states.ts:41">
+			<value>274</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="startPreparing(...) at backend\ord\order-states.ts:42">
+			<value>275</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="markReady(...) at backend\ord\order-states.ts:43">
+			<value>276</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="cancel(...) at backend\ord\order-states.ts:44">
+			<value>277</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="pickUp(...) at backend\ord\order-states.ts:45">
+			<value>278</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="deliver(...) at backend\ord\order-states.ts:46">
+			<value>279</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="refund(...) at backend\ord\order-states.ts:47">
+			<value>280</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="refuse(...) at backend\ord\order-states.ts:49">
+			<value>281</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<item name="accept(...) at backend\ord\order-states.ts:61">
+			<value>282</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="reject(...) at backend\ord\order-states.ts:62">
+			<value>283</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="cancel(...) at backend\ord\order-states.ts:66">
+			<value>284</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="startPreparing(...) at backend\ord\order-states.ts:71">
+			<value>285</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="cancel(...) at backend\ord\order-states.ts:72">
+			<value>286</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="markReady(...) at backend\ord\order-states.ts:77">
+			<value>287</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="cancel(...) at backend\ord\order-states.ts:78">
+			<value>288</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="pickUp(...) at backend\ord\order-states.ts:84">
+			<value>289</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="deliver(...) at backend\ord\order-states.ts:90">
+			<value>290</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="refund(...) at backend\ord\order-states.ts:95">
+			<value>291</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.305841924398625"/>
+		<average label="CCN" value="1.690721649484536"/>
+		<item name="setup(...) at backend\ord\order-visibility.test.ts:13">
+			<value>292</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:26">
+			<value>293</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="ids(...) at backend\ord\order-visibility.test.ts:25">
+			<value>294</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:36">
+			<value>295</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:29">
+			<value>296</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:43">
+			<value>297</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:39">
+			<value>298</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:52">
+			<value>299</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:54">
+			<value>300</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:46">
+			<value>301</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:60">
+			<value>302</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:63">
+			<value>303</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:70">
+			<value>304</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:57">
+			<value>305</value>
+			<value>16</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:78">
+			<value>306</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:74">
+			<value>307</value>
+			<value>14</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:91">
+			<value>308</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:92">
+			<value>309</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:93">
+			<value>310</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:94">
+			<value>311</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:95">
+			<value>312</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order-visibility.test.ts:89">
+			<value>313</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.223642172523961"/>
+		<average label="CCN" value="1.6421725239616614"/>
+		<item name="constructor(...) at backend\ord\order-visibility.ts:6">
+			<value>314</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="canSee(...) at backend\ord\order-visibility.ts:8">
+			<value>315</value>
+			<value>9</value>
+			<value>7</value>
+		</item>
+		<item name="canRate(...) at backend\ord\order-visibility.ts:18">
+			<value>316</value>
+			<value>3</value>
+			<value>3</value>
+		</item>
+		<average label="NCSS" value="5.215189873417722"/>
+		<average label="CCN" value="1.6613924050632911"/>
+		<item name="newService(...) at backend\ord\order.test.ts:16">
+			<value>317</value>
+			<value>16</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:35">
+			<value>318</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:47">
+			<value>319</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:48">
+			<value>320</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:50">
+			<value>321</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:51">
+			<value>322</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:44">
+			<value>323</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:62">
+			<value>324</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:56">
+			<value>325</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:72">
+			<value>326</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:73">
+			<value>327</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:68">
+			<value>328</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:79">
+			<value>329</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:80">
+			<value>330</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:76">
+			<value>331</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:90">
+			<value>332</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:91">
+			<value>333</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:85">
+			<value>334</value>
+			<value>12</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:101">
+			<value>335</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:102">
+			<value>336</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:98">
+			<value>337</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:116">
+			<value>338</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:120">
+			<value>339</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:108">
+			<value>340</value>
+			<value>17</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:128">
+			<value>341</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:143">
+			<value>342</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:144">
+			<value>343</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:137">
+			<value>344</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:151">
+			<value>345</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:152">
+			<value>346</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:149">
+			<value>347</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:159">
+			<value>348</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:161">
+			<value>349</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:162">
+			<value>350</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:163">
+			<value>351</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:156">
+			<value>352</value>
+			<value>11</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:172">
+			<value>353</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:173">
+			<value>354</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:174">
+			<value>355</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:170">
+			<value>356</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:180">
+			<value>357</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:181">
+			<value>358</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:182">
+			<value>359</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:177">
+			<value>360</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:193">
+			<value>361</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:194">
+			<value>362</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:186">
+			<value>363</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:204">
+			<value>364</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:208">
+			<value>365</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:209">
+			<value>366</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:199">
+			<value>367</value>
+			<value>12</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:215">
+			<value>368</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.test.ts:212">
+			<value>369</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.032520325203252"/>
+		<average label="CCN" value="1.5772357723577235"/>
+		<item name="constructor(...) at backend\ord\order.ts:14">
+			<value>370</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="get status(...) at backend\ord\order.ts:22">
+			<value>371</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\order.ts:25">
+			<value>372</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="get total(...) at backend\ord\order.ts:24">
+			<value>373</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="accept(...) at backend\ord\order.ts:30">
+			<value>374</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="reject(...) at backend\ord\order.ts:31">
+			<value>375</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="startPreparing(...) at backend\ord\order.ts:32">
+			<value>376</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="markReady(...) at backend\ord\order.ts:33">
+			<value>377</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="cancel(...) at backend\ord\order.ts:34">
+			<value>378</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="pickUp(...) at backend\ord\order.ts:35">
+			<value>379</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="deliver(...) at backend\ord\order.ts:36">
+			<value>380</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="refund(...) at backend\ord\order.ts:37">
+			<value>381</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="changeState(...) at backend\ord\order.ts:40">
+			<value>382</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="4.9267015706806285"/>
+		<average label="CCN" value="1.557591623036649"/>
+		<item name="(anonymous)(...) at backend\ord\preparation-queue.ts:14">
+			<value>383</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="enqueue(...) at backend\ord\preparation-queue.ts:12">
+			<value>384</value>
+			<value>7</value>
+			<value>3</value>
+		</item>
+		<item name="next(...) at backend\ord\preparation-queue.ts:21">
+			<value>385</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\preparation-queue.ts:27">
+			<value>386</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="remove(...) at backend\ord\preparation-queue.ts:25">
+			<value>387</value>
+			<value>4</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\ord\preparation-queue.ts:32">
+			<value>388</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="positionOf(...) at backend\ord\preparation-queue.ts:31">
+			<value>389</value>
+			<value>4</value>
+			<value>2</value>
+		</item>
+		<item name="list(...) at backend\ord\preparation-queue.ts:36">
+			<value>390</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="clear(...) at backend\ord\preparation-queue.ts:40">
+			<value>391</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="4.877237851662404"/>
+		<average label="CCN" value="1.5575447570332481"/>
+		<item name="(anonymous)(...) at backend\prc\pricing-routes.ts:13">
+			<value>392</value>
+			<value>12</value>
+			<value>4</value>
+		</item>
+		<item name="handle(...) at backend\prc\pricing-routes.ts:12">
+			<value>393</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-routes.ts:28">
+			<value>394</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-routes.ts:30">
+			<value>395</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-routes.ts:33">
+			<value>396</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-routes.ts:35">
+			<value>397</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-routes.ts:38">
+			<value>398</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-routes.ts:40">
+			<value>399</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="registerPricingRoutes(...) at backend\prc\pricing-routes.ts:27">
+			<value>400</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="4.8475"/>
+		<average label="CCN" value="1.5575"/>
+		<item name="toCents(...) at backend\prc\pricing-service.ts:59">
+			<value>401</value>
+			<value>16</value>
+			<value>5</value>
+		</item>
+		<item name="validateFees(...) at backend\prc\pricing-service.ts:79">
+			<value>402</value>
+			<value>15</value>
+			<value>4</value>
+		</item>
+		<item name="loadPricingFees(...) at backend\prc\pricing-service.ts:96">
+			<value>403</value>
+			<value>9</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:120">
+			<value>404</value>
+			<value>21</value>
+			<value>5</value>
+		</item>
+		<item name="computeFare(...) at backend\prc\pricing-service.ts:108">
+			<value>405</value>
+			<value>42</value>
+			<value>5</value>
+		</item>
+		<item name="constructor(...) at backend\prc\pricing-service.ts:188">
+			<value>406</value>
+			<value>9</value>
+			<value>2</value>
+		</item>
+		<item name="getFees(...) at backend\prc\pricing-service.ts:198">
+			<value>407</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:213">
+			<value>408</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:212">
+			<value>409</value>
+			<value>7</value>
+			<value>3</value>
+		</item>
+		<item name="quote(...) at backend\prc\pricing-service.ts:202">
+			<value>410</value>
+			<value>11</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:240">
+			<value>411</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="recordDelivery(...) at backend\prc\pricing-service.ts:226">
+			<value>412</value>
+			<value>31</value>
+			<value>2</value>
+		</item>
+		<item name="getSummary(...) at backend\prc\pricing-service.ts:264">
+			<value>413</value>
+			<value>9</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:278">
+			<value>414</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:279">
+			<value>415</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:280">
+			<value>416</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="listHistory(...) at backend\prc\pricing-service.ts:276">
+			<value>417</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:285">
+			<value>418</value>
+			<value>4</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:290">
+			<value>419</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="listLedger(...) at backend\prc\pricing-service.ts:283">
+			<value>420</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="refund(...) at backend\prc\pricing-service.ts:297">
+			<value>421</value>
+			<value>44</value>
+			<value>6</value>
+		</item>
+		<item name="reset(...) at backend\prc\pricing-service.ts:352">
+			<value>422</value>
+			<value>10</value>
+			<value>2</value>
+		</item>
+		<item name="canSee(...) at backend\prc\pricing-service.ts:364">
+			<value>423</value>
+			<value>34</value>
+			<value>7</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing-service.ts:410">
+			<value>424</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="copySummary(...) at backend\prc\pricing-service.ts:405">
+			<value>425</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="copyLedger(...) at backend\prc\pricing-service.ts:415">
+			<value>426</value>
+			<value>10</value>
+			<value>2</value>
+		</item>
+		<average label="NCSS" value="5.269953051643192"/>
+		<average label="CCN" value="1.6126760563380282"/>
+		<item name="line(...) at backend\prc\pricing.test.ts:50">
+			<value>427</value>
+			<value>6</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:85">
+			<value>428</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:103">
+			<value>429</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="deliver(...) at backend\prc\pricing.test.ts:105">
+			<value>430</value>
+			<value>23</value>
+			<value>4</value>
+		</item>
+		<item name="setup(...) at backend\prc\pricing.test.ts:57">
+			<value>431</value>
+			<value>49</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:146">
+			<value>432</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:156">
+			<value>433</value>
+			<value>13</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:171">
+			<value>434</value>
+			<value>12</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:184">
+			<value>435</value>
+			<value>16</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:202">
+			<value>436</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:214">
+			<value>437</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:233">
+			<value>438</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:218">
+			<value>439</value>
+			<value>20</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:244">
+			<value>440</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:250">
+			<value>441</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:261">
+			<value>442</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:242">
+			<value>443</value>
+			<value>22</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:269">
+			<value>444</value>
+			<value>31</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:319">
+			<value>445</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:330">
+			<value>446</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:304">
+			<value>447</value>
+			<value>30</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:345">
+			<value>448</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="orderIds(...) at backend\prc\pricing.test.ts:344">
+			<value>449</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:337">
+			<value>450</value>
+			<value>19</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:366">
+			<value>451</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:372">
+			<value>452</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:360">
+			<value>453</value>
+			<value>15</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:384">
+			<value>454</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:378">
+			<value>455</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:409">
+			<value>456</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:431">
+			<value>457</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:446">
+			<value>458</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:399">
+			<value>459</value>
+			<value>40</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:453">
+			<value>460</value>
+			<value>23</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:487">
+			<value>461</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:482">
+			<value>462</value>
+			<value>12</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:499">
+			<value>463</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:514">
+			<value>464</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:515">
+			<value>465</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:516">
+			<value>466</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:517">
+			<value>467</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\prc\pricing.test.ts:511">
+			<value>468</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.685897435897436"/>
+		<average label="CCN" value="1.5833333333333333"/>
+		<item name="(anonymous)(...) at backend\rvw\review-routes.ts:8">
+			<value>469</value>
+			<value>12</value>
+			<value>5</value>
+		</item>
+		<item name="handle(...) at backend\rvw\review-routes.ts:7">
+			<value>470</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review-routes.ts:23">
+			<value>471</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review-routes.ts:25">
+			<value>472</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review-routes.ts:28">
+			<value>473</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="registerReviewRoutes(...) at backend\rvw\review-routes.ts:22">
+			<value>474</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.677215189873418"/>
+		<average label="CCN" value="1.5864978902953586"/>
+		<item name="constructor(...) at backend\rvw\review-service.ts:27">
+			<value>475</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="submitRating(...) at backend\rvw\review-service.ts:33">
+			<value>476</value>
+			<value>25</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review-service.ts:65">
+			<value>477</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review-service.ts:66">
+			<value>478</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="listMyRatings(...) at backend\rvw\review-service.ts:60">
+			<value>479</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review-service.ts:74">
+			<value>480</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review-service.ts:75">
+			<value>481</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review-service.ts:77">
+			<value>482</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="restaurantRating(...) at backend\rvw\review-service.ts:69">
+			<value>483</value>
+			<value>12</value>
+			<value>3</value>
+		</item>
+		<item name="reset(...) at backend\rvw\review-service.ts:82">
+			<value>484</value>
+			<value>6</value>
+			<value>2</value>
+		</item>
+		<item name="checkRating(...) at backend\rvw\review-service.ts:89">
+			<value>485</value>
+			<value>6</value>
+			<value>5</value>
+		</item>
+		<item name="copyReview(...) at backend\rvw\review-service.ts:96">
+			<value>486</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.683127572016461"/>
+		<average label="CCN" value="1.5905349794238683"/>
+		<item name="deliver(...) at backend\rvw\review.test.ts:27">
+			<value>487</value>
+			<value>18</value>
+			<value>1</value>
+		</item>
+		<item name="createFixture(...) at backend\rvw\review.test.ts:14">
+			<value>488</value>
+			<value>15</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:60">
+			<value>489</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:49">
+			<value>490</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:69">
+			<value>491</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:70">
+			<value>492</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:71">
+			<value>493</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:72">
+			<value>494</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:63">
+			<value>495</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:80">
+			<value>496</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:82">
+			<value>497</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:75">
+			<value>498</value>
+			<value>9</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:104">
+			<value>499</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:105">
+			<value>500</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:86">
+			<value>501</value>
+			<value>19</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:113">
+			<value>502</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\rvw\review.test.ts:108">
+			<value>503</value>
+			<value>13</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.699801192842942"/>
+		<average label="CCN" value="1.5725646123260437"/>
+		<item name="getDb(...) at backend\db.ts:6">
+			<value>504</value>
+			<value>10</value>
+			<value>4</value>
+		</item>
+		<average label="NCSS" value="5.708333333333333"/>
+		<average label="CCN" value="1.5773809523809523"/>
+		<item name="(anonymous)(...) at backend\reg.test.ts:13">
+			<value>505</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.test.ts:21">
+			<value>506</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.test.ts:33">
+			<value>507</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.test.ts:34">
+			<value>508</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.test.ts:35">
+			<value>509</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.test.ts:37">
+			<value>510</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.test.ts:30">
+			<value>511</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.test.ts:41">
+			<value>512</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.test.ts:53">
+			<value>513</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.test.ts:47">
+			<value>514</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.680933852140078"/>
+		<average label="CCN" value="1.566147859922179"/>
+		<item name="parseAddress(...) at backend\reg.ts:23">
+			<value>515</value>
+			<value>18</value>
+			<value>11</value>
+		</item>
+		<item name="hashPassword(...) at backend\reg.ts:45">
+			<value>516</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="checkPassword(...) at backend\reg.ts:48">
+			<value>517</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="constructor(...) at backend\reg.ts:58">
+			<value>518</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="getInstance(...) at backend\reg.ts:60">
+			<value>519</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="start(...) at backend\reg.ts:64">
+			<value>520</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="getEmail(...) at backend\reg.ts:70">
+			<value>521</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="end(...) at backend\reg.ts:74">
+			<value>522</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="constructor(...) at backend\reg.ts:83">
+			<value>523</value>
+			<value>11</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.ts:114">
+			<value>524</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="addUser(...) at backend\reg.ts:95">
+			<value>525</value>
+			<value>32</value>
+			<value>8</value>
+		</item>
+		<item name="publicUser(...) at backend\reg.ts:129">
+			<value>526</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.ts:141">
+			<value>527</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="setAddress(...) at backend\reg.ts:139">
+			<value>528</value>
+			<value>9</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.ts:151">
+			<value>529</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="roleOf(...) at backend\reg.ts:149">
+			<value>530</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.ts:157">
+			<value>531</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="addressOf(...) at backend\reg.ts:155">
+			<value>532</value>
+			<value>6</value>
+			<value>2</value>
+		</item>
+		<item name="register(...) at backend\reg.ts:162">
+			<value>533</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.ts:168">
+			<value>534</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="login(...) at backend\reg.ts:166">
+			<value>535</value>
+			<value>12</value>
+			<value>4</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.ts:181">
+			<value>536</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="getUser(...) at backend\reg.ts:179">
+			<value>537</value>
+			<value>5</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\reg.ts:187">
+			<value>538</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="changeName(...) at backend\reg.ts:185">
+			<value>539</value>
+			<value>8</value>
+			<value>3</value>
+		</item>
+		<item name="addStaff(...) at backend\reg.ts:194">
+			<value>540</value>
+			<value>11</value>
+			<value>2</value>
+		</item>
+		<item name="logout(...) at backend\reg.ts:206">
+			<value>541</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.695009242144177"/>
+		<average label="CCN" value="1.5933456561922366"/>
+		<item name="seed(...) at backend\restaurant.test.ts:5">
+			<value>542</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.test.ts:10">
+			<value>543</value>
+			<value>13</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.test.ts:26">
+			<value>544</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.test.ts:27">
+			<value>545</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.test.ts:28">
+			<value>546</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.test.ts:24">
+			<value>547</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.681901279707495"/>
+		<average label="CCN" value="1.586837294332724"/>
+		<item name="constructor(...) at backend\restaurant.ts:43">
+			<value>548</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="reset(...) at backend\restaurant.ts:49">
+			<value>549</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="listRestaurants(...) at backend\restaurant.ts:57">
+			<value>550</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:79">
+			<value>551</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:86">
+			<value>552</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="addRestaurant(...) at backend\restaurant.ts:61">
+			<value>553</value>
+			<value>31</value>
+			<value>10</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:94">
+			<value>554</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="getRestaurant(...) at backend\restaurant.ts:93">
+			<value>555</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:98">
+			<value>556</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="findRestaurantByStaff(...) at backend\restaurant.ts:97">
+			<value>557</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:106">
+			<value>558</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:110">
+			<value>559</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="findItem(...) at backend\restaurant.ts:103">
+			<value>560</value>
+			<value>14</value>
+			<value>4</value>
+		</item>
+		<item name="constructor(...) at backend\restaurant.ts:120">
+			<value>561</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="list(...) at backend\restaurant.ts:122">
+			<value>562</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="get(...) at backend\restaurant.ts:126">
+			<value>563</value>
+			<value>5</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:137">
+			<value>564</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:146">
+			<value>565</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:148">
+			<value>566</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:147">
+			<value>567</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="browseMenu(...) at backend\restaurant.ts:132">
+			<value>568</value>
+			<value>14</value>
+			<value>3</value>
+		</item>
+		<item name="addItem(...) at backend\restaurant.ts:156">
+			<value>569</value>
+			<value>16</value>
+			<value>4</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:180">
+			<value>570</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="editItem(...) at backend\restaurant.ts:173">
+			<value>571</value>
+			<value>20</value>
+			<value>7</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:198">
+			<value>572</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="setItemStatus(...) at backend\restaurant.ts:194">
+			<value>573</value>
+			<value>9</value>
+			<value>4</value>
+		</item>
+		<item name="setRestaurantStatus(...) at backend\restaurant.ts:204">
+			<value>574</value>
+			<value>8</value>
+			<value>4</value>
+		</item>
+		<item name="(anonymous)(...) at backend\restaurant.ts:225">
+			<value>575</value>
+			<value>15</value>
+			<value>5</value>
+		</item>
+		<item name="get(...) at backend\restaurant.ts:221">
+			<value>576</value>
+			<value>5</value>
+			<value>2</value>
+		</item>
+		<item name="createGuardedRestaurantService(...) at backend\restaurant.ts:214">
+			<value>577</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="assertCanManageMenu(...) at backend\restaurant.ts:244">
+			<value>578</value>
+			<value>14</value>
+			<value>5</value>
+		</item>
+		<item name="assertCanSetRestaurantStatus(...) at backend\restaurant.ts:259">
+			<value>579</value>
+			<value>16</value>
+			<value>5</value>
+		</item>
+		<average label="NCSS" value="5.7495682210708114"/>
+		<average label="CCN" value="1.6303972366148531"/>
+		<average label="NCSS" value="5.7495682210708114"/>
+		<average label="CCN" value="1.6303972366148531"/>
+		<item name="(anonymous)(...) at backend\server.ts:32">
+			<value>580</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:37">
+			<value>581</value>
+			<value>9</value>
+			<value>4</value>
+		</item>
+		<item name="registerAccount(...) at backend\server.ts:47">
+			<value>582</value>
+			<value>9</value>
+			<value>4</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:57">
+			<value>583</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:65">
+			<value>584</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:73">
+			<value>585</value>
+			<value>12</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:86">
+			<value>586</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:88">
+			<value>587</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:96">
+			<value>588</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:101">
+			<value>589</value>
+			<value>8</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:110">
+			<value>590</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:118">
+			<value>591</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:122">
+			<value>592</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:130">
+			<value>593</value>
+			<value>8</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:139">
+			<value>594</value>
+			<value>14</value>
+			<value>7</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:154">
+			<value>595</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:163">
+			<value>596</value>
+			<value>8</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:172">
+			<value>597</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:180">
+			<value>598</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="resetModuleData(...) at backend\server.ts:193">
+			<value>599</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:201">
+			<value>600</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:202">
+			<value>601</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:211">
+			<value>602</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:221">
+			<value>603</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:227">
+			<value>604</value>
+			<value>8</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at backend\server.ts:236">
+			<value>605</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="5.75702479338843"/>
+		<average label="CCN" value="1.6512396694214877"/>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:229">
+			<value>606</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:289">
+			<value>607</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:296">
+			<value>608</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:204">
+			<value>609</value>
+			<value>82</value>
+			<value>12</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:302">
+			<value>610</value>
+			<value>4</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:311">
+			<value>611</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="DeliveryMap(...) at frontend/src\App.tsx:179">
+			<value>612</value>
+			<value>62</value>
+			<value>11</value>
+		</item>
+		<item name="toPriceSummary(...) at frontend/src\App.tsx:405">
+			<value>613</value>
+			<value>19</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:483">
+			<value>614</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:493">
+			<value>615</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:469">
+			<value>616</value>
+			<value>31</value>
+			<value>6</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:525">
+			<value>617</value>
+			<value>12</value>
+			<value>1</value>
+		</item>
+		<item name="PricingHistory(...) at frontend/src\App.tsx:425">
+			<value>618</value>
+			<value>67</value>
+			<value>6</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:607">
+			<value>619</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:610">
+			<value>620</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:619">
+			<value>621</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:637">
+			<value>622</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:646">
+			<value>623</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="request(...) at frontend/src\App.tsx:614">
+			<value>624</value>
+			<value>27</value>
+			<value>8</value>
+		</item>
+		<item name="run(...) at frontend/src\App.tsx:653">
+			<value>625</value>
+			<value>11</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:670">
+			<value>626</value>
+			<value>30</value>
+			<value>3</value>
+		</item>
+		<item name="submit(...) at frontend/src\App.tsx:667">
+			<value>627</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:706">
+			<value>628</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="saveName(...) at frontend/src\App.tsx:705">
+			<value>629</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:720">
+			<value>630</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:723">
+			<value>631</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:742">
+			<value>632</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:718">
+			<value>633</value>
+			<value>27</value>
+			<value>5</value>
+		</item>
+		<item name="browseMenu(...) at frontend/src\App.tsx:717">
+			<value>634</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:754">
+			<value>635</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:752">
+			<value>636</value>
+			<value>8</value>
+			<value>3</value>
+		</item>
+		<item name="loadProfileRestaurant(...) at frontend/src\App.tsx:751">
+			<value>637</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:770">
+			<value>638</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="selectMapRestaurant(...) at frontend/src\App.tsx:763">
+			<value>639</value>
+			<value>9</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:777">
+			<value>640</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="loadRestaurantRating(...) at frontend/src\App.tsx:773">
+			<value>641</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="restaurantRatingLabel(...) at frontend/src\App.tsx:780">
+			<value>642</value>
+			<value>5</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:795">
+			<value>643</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:788">
+			<value>644</value>
+			<value>11</value>
+			<value>2</value>
+		</item>
+		<item name="loadOrders(...) at frontend/src\App.tsx:787">
+			<value>645</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:814">
+			<value>646</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:805">
+			<value>647</value>
+			<value>13</value>
+			<value>1</value>
+		</item>
+		<item name="submitRating(...) at frontend/src\App.tsx:802">
+			<value>648</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:822">
+			<value>649</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="loadQueue(...) at frontend/src\App.tsx:821">
+			<value>650</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:832">
+			<value>651</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="loadMap(...) at frontend/src\App.tsx:831">
+			<value>652</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:845">
+			<value>653</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:841">
+			<value>654</value>
+			<value>9</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:853">
+			<value>655</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:838">
+			<value>656</value>
+			<value>5</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:858">
+			<value>657</value>
+			<value>11</value>
+			<value>3</value>
+		</item>
+		<item name="loadDelivery(...) at frontend/src\App.tsx:857">
+			<value>658</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:872">
+			<value>659</value>
+			<value>6</value>
+			<value>2</value>
+		</item>
+		<item name="setDuty(...) at frontend/src\App.tsx:871">
+			<value>660</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:881">
+			<value>661</value>
+			<value>13</value>
+			<value>3</value>
+		</item>
+		<item name="answerOffer(...) at frontend/src\App.tsx:880">
+			<value>662</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:901">
+			<value>663</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="setStatusFromMap(...) at frontend/src\App.tsx:897">
+			<value>664</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:910">
+			<value>665</value>
+			<value>9</value>
+			<value>1</value>
+		</item>
+		<item name="reassignOrder(...) at frontend/src\App.tsx:909">
+			<value>666</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:923">
+			<value>667</value>
+			<value>14</value>
+			<value>2</value>
+		</item>
+		<item name="confirmHandoff(...) at frontend/src\App.tsx:922">
+			<value>668</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:946">
+			<value>669</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="saveAddressAt(...) at frontend/src\App.tsx:940">
+			<value>670</value>
+			<value>8</value>
+			<value>3</value>
+		</item>
+		<item name="clearModuleState(...) at frontend/src\App.tsx:955">
+			<value>671</value>
+			<value>16</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:980">
+			<value>672</value>
+			<value>7</value>
+			<value>2</value>
+		</item>
+		<item name="resetSystem(...) at frontend/src\App.tsx:973">
+			<value>673</value>
+			<value>9</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:997">
+			<value>674</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1005">
+			<value>675</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1004">
+			<value>676</value>
+			<value>3</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:991">
+			<value>677</value>
+			<value>21</value>
+			<value>3</value>
+		</item>
+		<item name="loadRestaurants(...) at frontend/src\App.tsx:990">
+			<value>678</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1024">
+			<value>679</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="refreshRestaurants(...) at frontend/src\App.tsx:1018">
+			<value>680</value>
+			<value>12</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1039">
+			<value>681</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1033">
+			<value>682</value>
+			<value>18</value>
+			<value>1</value>
+		</item>
+		<item name="createRestaurant(...) at frontend/src\App.tsx:1031">
+			<value>683</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1055">
+			<value>684</value>
+			<value>14</value>
+			<value>1</value>
+		</item>
+		<item name="registerCourier(...) at frontend/src\App.tsx:1053">
+			<value>685</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1074">
+			<value>686</value>
+			<value>12</value>
+			<value>1</value>
+		</item>
+		<item name="saveMenuItem(...) at frontend/src\App.tsx:1071">
+			<value>687</value>
+			<value>5</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1091">
+			<value>688</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="addMenuItem(...) at frontend/src\App.tsx:1088">
+			<value>689</value>
+			<value>5</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1105">
+			<value>690</value>
+			<value>13</value>
+			<value>3</value>
+		</item>
+		<item name="toggleSoldOut(...) at frontend/src\App.tsx:1103">
+			<value>691</value>
+			<value>4</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1122">
+			<value>692</value>
+			<value>7</value>
+			<value>1</value>
+		</item>
+		<item name="changeRestaurantStatus(...) at frontend/src\App.tsx:1120">
+			<value>693</value>
+			<value>4</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1132">
+			<value>694</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<item name="showPrice(...) at frontend/src\App.tsx:1131">
+			<value>695</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1157">
+			<value>696</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1155">
+			<value>697</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1144">
+			<value>698</value>
+			<value>15</value>
+			<value>1</value>
+		</item>
+		<item name="placeOrder(...) at frontend/src\App.tsx:1143">
+			<value>699</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1176">
+			<value>700</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1175">
+			<value>701</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1168">
+			<value>702</value>
+			<value>11</value>
+			<value>1</value>
+		</item>
+		<item name="changeStatus(...) at frontend/src\App.tsx:1167">
+			<value>703</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1187">
+			<value>704</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1191">
+			<value>705</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1197">
+			<value>706</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1192">
+			<value>707</value>
+			<value>10</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1212">
+			<value>708</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1184">
+			<value>709</value>
+			<value>21</value>
+			<value>2</value>
+		</item>
+		<item name="loadPricing(...) at frontend/src\App.tsx:1183">
+			<value>710</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1233">
+			<value>711</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1232">
+			<value>712</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1235">
+			<value>713</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1242">
+			<value>714</value>
+			<value>8</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1227">
+			<value>715</value>
+			<value>17</value>
+			<value>2</value>
+		</item>
+		<item name="refundOrder(...) at frontend/src\App.tsx:1226">
+			<value>716</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1258">
+			<value>717</value>
+			<value>16</value>
+			<value>1</value>
+		</item>
+		<item name="logout(...) at frontend/src\App.tsx:1257">
+			<value>718</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1299">
+			<value>719</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1302">
+			<value>720</value>
+			<value>10</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1355">
+			<value>721</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="navigate(...) at frontend/src\App.tsx:1323">
+			<value>722</value>
+			<value>30</value>
+			<value>12</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1366">
+			<value>723</value>
+			<value>3</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1398">
+			<value>724</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1414">
+			<value>725</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1411">
+			<value>726</value>
+			<value>11</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1425">
+			<value>727</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1433">
+			<value>728</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1435">
+			<value>729</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1443">
+			<value>730</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1453">
+			<value>731</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1468">
+			<value>732</value>
+			<value>1</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1473">
+			<value>733</value>
+			<value>6</value>
+			<value>3</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1481">
+			<value>734</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1495">
+			<value>735</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1503">
+			<value>736</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1514">
+			<value>737</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1524">
+			<value>738</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1586">
+			<value>739</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1582">
+			<value>740</value>
+			<value>12</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1636">
+			<value>741</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1649">
+			<value>742</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1655">
+			<value>743</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1666">
+			<value>744</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1669">
+			<value>745</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1698">
+			<value>746</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1704">
+			<value>747</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1678">
+			<value>748</value>
+			<value>28</value>
+			<value>8</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1667">
+			<value>749</value>
+			<value>15</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1764">
+			<value>750</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1769">
+			<value>751</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1778">
+			<value>752</value>
+			<value>3</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1798">
+			<value>753</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1808">
+			<value>754</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1814">
+			<value>755</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1825">
+			<value>756</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1835">
+			<value>757</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1733">
+			<value>758</value>
+			<value>74</value>
+			<value>14</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1856">
+			<value>759</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1868">
+			<value>760</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1868">
+			<value>761</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1916">
+			<value>762</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1924">
+			<value>763</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1967">
+			<value>764</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1977">
+			<value>765</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:1996">
+			<value>766</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2004">
+			<value>767</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2007">
+			<value>768</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2017">
+			<value>769</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2020">
+			<value>770</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2039">
+			<value>771</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2047">
+			<value>772</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2067">
+			<value>773</value>
+			<value>5</value>
+			<value>2</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2073">
+			<value>774</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2088">
+			<value>775</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2122">
+			<value>776</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2130">
+			<value>777</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2136">
+			<value>778</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2110">
+			<value>779</value>
+			<value>24</value>
+			<value>4</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2158">
+			<value>780</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2168">
+			<value>781</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2176">
+			<value>782</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2184">
+			<value>783</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2199">
+			<value>784</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2208">
+			<value>785</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2219">
+			<value>786</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2231">
+			<value>787</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2239">
+			<value>788</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2259">
+			<value>789</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2264">
+			<value>790</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2282">
+			<value>791</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2296">
+			<value>792</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2301">
+			<value>793</value>
+			<value>5</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2311">
+			<value>794</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2328">
+			<value>795</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2341">
+			<value>796</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2353">
+			<value>797</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2365">
+			<value>798</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2378">
+			<value>799</value>
+			<value>2</value>
+			<value>1</value>
+		</item>
+		<item name="App(...) at frontend/src\App.tsx:544">
+			<value>800</value>
+			<value>680</value>
+			<value>88</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2418">
+			<value>801</value>
+			<value>6</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2437">
+			<value>802</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2448">
+			<value>803</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<item name="(anonymous)(...) at frontend/src\App.tsx:2452">
+			<value>804</value>
+			<value>1</value>
+			<value>1</value>
+		</item>
+		<average label="NCSS" value="6.757462686567164"/>
+		<average label="CCN" value="1.7624378109452736"/>
+		<average label="NCSS" value="6.757462686567164"/>
+		<average label="CCN" value="1.7624378109452736"/>
+	</measure>
+	<measure type="File">
+		<labels>
+			<label>Nr.</label>
+			<label>NCSS</label>
+			<label>CCN</label>
+			<label>Functions</label>
+		</labels>
+		<item name="backend\dash\dash.test.ts">
+			<value>1</value>
+			<value>138</value>
+			<value>32</value>
+			<value>30</value>
+		</item>
+		<item name="backend\dash\map-routes.ts">
+			<value>2</value>
+			<value>27</value>
+			<value>7</value>
+			<value>5</value>
+		</item>
+		<item name="backend\dash\map-service.ts">
+			<value>3</value>
+			<value>188</value>
+			<value>43</value>
+			<value>15</value>
+		</item>
+		<item name="backend\dash\queue-band.ts">
+			<value>4</value>
+			<value>13</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="backend\dlv\dispatch-routes.ts">
+			<value>5</value>
+			<value>29</value>
+			<value>10</value>
+			<value>8</value>
+		</item>
+		<item name="backend\dlv\dispatch-service.ts">
+			<value>6</value>
+			<value>400</value>
+			<value>129</value>
+			<value>57</value>
+		</item>
+		<item name="backend\dlv\dispatch.test.ts">
+			<value>7</value>
+			<value>169</value>
+			<value>36</value>
+			<value>34</value>
+		</item>
+		<item name="backend\dlv\handoff-routes.ts">
+			<value>8</value>
+			<value>27</value>
+			<value>9</value>
+			<value>6</value>
+		</item>
+		<item name="backend\dlv\handoff-service.ts">
+			<value>9</value>
+			<value>61</value>
+			<value>12</value>
+			<value>5</value>
+		</item>
+		<item name="backend\dlv\handoff.test.ts">
+			<value>10</value>
+			<value>165</value>
+			<value>40</value>
+			<value>35</value>
+		</item>
+		<item name="backend\ord\catalog.ts">
+			<value>11</value>
+			<value>35</value>
+			<value>13</value>
+			<value>9</value>
+		</item>
+		<item name="backend\ord\event-log.ts">
+			<value>12</value>
+			<value>31</value>
+			<value>5</value>
+			<value>5</value>
+		</item>
+		<item name="backend\ord\order-permissions.characterization.test.ts">
+			<value>13</value>
+			<value>54</value>
+			<value>15</value>
+			<value>14</value>
+		</item>
+		<item name="backend\ord\order-routes.ts">
+			<value>14</value>
+			<value>56</value>
+			<value>19</value>
+			<value>13</value>
+		</item>
+		<item name="backend\ord\order-service.ts">
+			<value>15</value>
+			<value>234</value>
+			<value>98</value>
+			<value>35</value>
+		</item>
+		<item name="backend\ord\order-states.ts">
+			<value>16</value>
+			<value>91</value>
+			<value>20</value>
+			<value>19</value>
+		</item>
+		<item name="backend\ord\order-visibility.test.ts">
+			<value>17</value>
+			<value>87</value>
+			<value>22</value>
+			<value>22</value>
+		</item>
+		<item name="backend\ord\order-visibility.ts">
+			<value>18</value>
+			<value>18</value>
+			<value>11</value>
+			<value>3</value>
+		</item>
+		<item name="backend\ord\order.test.ts">
+			<value>19</value>
+			<value>184</value>
+			<value>57</value>
+			<value>53</value>
+		</item>
+		<item name="backend\ord\order.ts">
+			<value>20</value>
+			<value>32</value>
+			<value>13</value>
+			<value>13</value>
+		</item>
+		<item name="backend\ord\preparation-queue.ts">
+			<value>21</value>
+			<value>26</value>
+			<value>14</value>
+			<value>9</value>
+		</item>
+		<item name="backend\prc\pricing-routes.ts">
+			<value>22</value>
+			<value>29</value>
+			<value>14</value>
+			<value>9</value>
+		</item>
+		<item name="backend\prc\pricing-service.ts">
+			<value>23</value>
+			<value>351</value>
+			<value>64</value>
+			<value>26</value>
+		</item>
+		<item name="backend\prc\pricing.test.ts">
+			<value>24</value>
+			<value>437</value>
+			<value>54</value>
+			<value>42</value>
+		</item>
+		<item name="backend\rvw\review-routes.ts">
+			<value>25</value>
+			<value>31</value>
+			<value>11</value>
+			<value>6</value>
+		</item>
+		<item name="backend\rvw\review-service.ts">
+			<value>26</value>
+			<value>87</value>
+			<value>21</value>
+			<value>12</value>
+		</item>
+		<item name="backend\rvw\review.test.ts">
+			<value>27</value>
+			<value>105</value>
+			<value>18</value>
+			<value>17</value>
+		</item>
+		<item name="backend\db.ts">
+			<value>28</value>
+			<value>12</value>
+			<value>4</value>
+			<value>1</value>
+		</item>
+		<item name="backend\reg.test.ts">
+			<value>29</value>
+			<value>46</value>
+			<value>10</value>
+			<value>10</value>
+		</item>
+		<item name="backend\reg.ts">
+			<value>30</value>
+			<value>181</value>
+			<value>57</value>
+			<value>27</value>
+		</item>
+		<item name="backend\restaurant.test.ts">
+			<value>31</value>
+			<value>27</value>
+			<value>6</value>
+			<value>6</value>
+		</item>
+		<item name="backend\restaurant.ts">
+			<value>32</value>
+			<value>241</value>
+			<value>76</value>
+			<value>32</value>
+		</item>
+		<item name="backend\schema.sql">
+			<value>33</value>
+			<value>63</value>
+			<value>0</value>
+			<value>0</value>
+		</item>
+		<item name="backend\server.ts">
+			<value>34</value>
+			<value>207</value>
+			<value>55</value>
+			<value>26</value>
+		</item>
+		<item name="frontend/src\App.tsx">
+			<value>35</value>
+			<value>2012</value>
+			<value>418</value>
+			<value>199</value>
+		</item>
+		<item name="frontend/src\main.tsx">
+			<value>36</value>
+			<value>4</value>
+			<value>0</value>
+			<value>0</value>
+		</item>
+		<average label="NCSS" value="163.83333333333334"/>
+		<average label="CCN" value="39.361111111111114"/>
+		<average label="Functions" value="22.333333333333332"/>
+		<sum label="NCSS" value="5898"/>
+		<sum label="CCN" value="1417"/>
+		<sum label="Functions" value="804"/>
+		<average label="NCSS" value="6.757462686567164"/>
+		<average label="CCN" value="1.7624378109452736"/>
+	</measure>
+</cppncss>
+

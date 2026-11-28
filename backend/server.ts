@@ -4,7 +4,7 @@ import cors from 'cors';
 import { readFileSync } from 'node:fs';
 import { RegService, type NewUser } from './reg.ts';
 import { registerOrderRoutes } from './ord/order-routes.ts';
-import { OrderService } from './ord/order-service.ts';
+import { OrderService, type Actor } from './ord/order-service.ts';
 import { registerDispatchRoutes } from './dlv/dispatch-routes.ts';
 import { createDispatchService, isValidPosition } from './dlv/dispatch-service.ts';
 import { HandoffService } from './dlv/handoff-service.ts';
@@ -15,6 +15,8 @@ import { registerPricingRoutes } from './prc/pricing-routes.ts';
 import { registerDashRoutes } from './dash/map-routes.ts';
 import { DashService } from './dash/map-service.ts';
 import { getDb } from './db.ts';
+import { ReviewService } from './rvw/review-service.ts';
+import { registerReviewRoutes } from './rvw/review-routes.ts';
 import {
   CatalogStore,
   createGuardedRestaurantService,
@@ -186,6 +188,12 @@ app.put('/api/restaurants/:id/status', (req, res) => {
 // here im basically sharing the live restaurant catalog so dispatch uses the same seeded positions as the ui
 const orders = new OrderService(catalog);
 const pricing = new PricingService(catalog, orders, courierIdByEmail);
+const reviews = new ReviewService(catalog, orders, pricing);
+
+function resetModuleData(actor: Actor) {
+  pricing.reset(actor);
+  reviews.reset(actor);
+}
 
 registerOrderRoutes(
   app,
@@ -193,7 +201,7 @@ registerOrderRoutes(
   event => dispatch.orderReady(event),  // basically a ready order becomes eligible for dispatch immediately after the order update succeeds
   actor => {
     dispatch.reset(actor);
-    pricing.reset(actor);
+    resetModuleData(actor);
   },
 );
 registerDispatchRoutes(app, dispatch);
@@ -203,6 +211,7 @@ const handoffs = new HandoffService(orders, dispatch);
 handoffs.onDelivered(event => pricing.recordDelivery(event));
 registerHandoffRoutes(app, handoffs);
 registerPricingRoutes(app, pricing);
+registerReviewRoutes(app, reviews);
 
 // dashboard: map data and Reset (also clears PRC so demo Reset is a full wipe)
 const dash = new DashService(
@@ -210,7 +219,7 @@ const dash = new DashService(
   orders,
   dispatch,
   email => reg.addressOf(email),
-  actor => pricing.reset(actor),
+  resetModuleData,
 );
 registerDashRoutes(app, dash);
 
