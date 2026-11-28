@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Actor, OrderService } from '../ord/order-service.ts';
 import type { PricingService } from '../prc/pricing-service.ts';
 import type { RestaurantCatalog } from '../ord/catalog.ts';
@@ -21,8 +22,12 @@ export type RestaurantRating = {
 
 export class ReviewError extends Error {}
 
+const { minScore, maxScore, reviewsPerOrder } = (JSON.parse(readFileSync(new URL('../config.json', import.meta.url), 'utf8')) as {
+  rvw: { minScore: number; maxScore: number; reviewsPerOrder: number };
+}).rvw;
+
 export class ReviewService {
-  private reviews = new Map<number, StoredReview>();
+  private reviews = new Map<number, StoredReview[]>();
 
   constructor(
     private catalog: Pick<RestaurantCatalog, 'getRestaurant'>,
@@ -39,7 +44,7 @@ export class ReviewService {
     const restaurantScore = this.checkRating(restaurantRating, 'restaurant');
     const courierScore = this.checkRating(courierRating, 'courier');
     const order = this.orders.getRatableOrder(actor, orderId);
-    if (this.reviews.has(orderId)) {
+    if ((this.reviews.get(orderId)?.length ?? 0) >= reviewsPerOrder) {
       throw new ReviewError(`Order #${orderId} has already been rated.`);
     }
 
@@ -53,7 +58,7 @@ export class ReviewService {
       customerEmail: actor.email.toLowerCase(),
       createdAt: new Date().toISOString(),
     };
-    this.reviews.set(orderId, review);
+    this.reviews.set(orderId, [...(this.reviews.get(orderId) ?? []), review]);
     return this.copyReview(review);
   }
 
@@ -61,7 +66,7 @@ export class ReviewService {
     if (actor.role !== 'customer') {
       throw new ReviewError('Only customers can view their submitted ratings.');
     }
-    return [...this.reviews.values()]
+    return [...this.reviews.values()].flat()
       .filter(review => review.customerEmail === actor.email.toLowerCase())
       .map(review => this.copyReview(review));
   }
@@ -70,7 +75,7 @@ export class ReviewService {
     if (!this.catalog.getRestaurant(restaurantId)) {
       throw new ReviewError('Restaurant not found.');
     }
-    const ratings = [...this.reviews.values()]
+    const ratings = [...this.reviews.values()].flat()
       .filter(review => review.restaurantId === restaurantId)
       .map(review => review.restaurantRating);
     const average = ratings.length
@@ -87,8 +92,8 @@ export class ReviewService {
   }
 
   private checkRating(value: unknown, subject: string): number {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 5) {
-      throw new ReviewError(`The ${subject} rating must be a whole number from 1 to 5.`);
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < minScore || value > maxScore) {
+      throw new ReviewError(`The ${subject} rating must be a whole number from ${minScore} to ${maxScore}.`);
     }
     return value;
   }
