@@ -1383,11 +1383,22 @@ export default function App() {
         <div style={{ marginBottom: 16 }}>
           <strong>Food Delivery Application for Fine Dining</strong>
           <p style={{ fontSize: 14, color: "#555", margin: "4px 0 0" }}>
-            LeChef connects customers, fine dining restaurants, couriers and
-            platform operators in one place. Customers browse menus, place and
-            pay for orders and track delivery. Restaurants manage menus and
-            orders, couriers deliver directly to each customer, and operators
-            monitor the system.
+            Welcome to LeChef. We bring fine dining restaurants straight to your door.
+          </p>
+          <p style={{ fontSize: 14, color: "#555", margin: "8px 0 0" }}>
+            Start by browsing. Every restaurant's menu is in one place, and each one shows its average rating, so you know what other diners think before you order.
+          </p>
+          <p style={{ fontSize: 14, color: "#555", margin: "8px 0 0" }}>
+            When you're ready, add dishes to your order. Before you confirm, you can open the price breakdown to see exactly what you're paying for, with no surprises at checkout.
+          </p>
+          <p style={{ fontSize: 14, color: "#555", margin: "8px 0 0" }}>
+            After you place your order, you can follow it from the kitchen to your door. The map shows where your courier is, and the orders page shows every step along the way.
+          </p>
+          <p style={{ fontSize: 14, color: "#555", margin: "8px 0 0" }}>
+            Once your meal arrives, tell us how it went. You can rate the restaurant and your courier, one rating per delivered order, and your feedback helps the next guest choose well.
+          </p>
+          <p style={{ fontSize: 14, color: "#555", margin: "8px 0 0" }}>
+            Whether you're a customer, a restaurant, a courier or an operator, LeChef gives you the view you need. Thank you for dining with us.
           </p>
         </div>
       )}
