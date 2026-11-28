@@ -1,0 +1,79 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 170
+skinparam SequenceGroupBackgroundColor #F5F5F5
+skinparam NoteBackgroundColor #FFF8DC
+title RVW - Customer rates a delivered order (R-RVW-01, R-RVW-02)
+
+actor Customer
+box "UI layer (frontend)" #EEF3FB
+participant "App.tsx\n(dashboard)" as UI
+end box
+box "Application layer (backend)" #F7F7F7
+participant "API auth\nmiddleware\n(server.ts)" as MW
+participant "review-routes.ts" as RT
+participant "ReviewService" as RS
+participant "OrderService" as OS
+participant "PricingService" as PS
+end box
+box "Domain layer" #FFF3E0
+participant "OrderVisibility\n<<extension point, R1>>" as OV
+end box
+
+Customer -> UI : choose restaurant + courier score (1-5),\nclick "Submit rating" on a delivered order
+UI -> MW : POST /api/rvw/orders/{orderId}/rating\nAuthorization: Bearer token
+MW -> MW : reg.getUser(token)\nres.locals.user = customer [R-REG-02]
+MW -> RT : next()
+RT -> RS : submitRating(actor, orderId,\nrestaurantRating, courierRating)
+RS -> RS : checkRating(restaurant), checkRating(courier)
+
+alt a score is missing, not a whole number, or outside 1-5
+  RS --> RT : ReviewError "The ... rating must be a whole number from 1 to 5."
+  RT --> UI : 400 { error }
+  UI --> Customer : error notice + console line\nno rating stored
+else scores valid
+  RS -> OS : getRatableOrder(actor, orderId)
+  OS -> OV : canSee(actor, order)
+  alt order not visible (another customer's order, a courier, staff of another restaurant) [R-RVW-01]
+    OV --> OS : false
+    OS --> RS : OrderError "Order #id was not found."
+    RS --> RT : error propagated
+    RT --> UI : 400 { error }
+    UI --> Customer : error notice + console line\nno rating stored
+  else visible
+    OV --> OS : true
+    OS -> OV : canRate(actor, order)\ncustomer AND own order AND delivered
+    alt not ratable (order not delivered yet, or operator / staff of the order's restaurant) [R-RVW-01]
+      OV --> OS : false
+      OS --> RS : OrderError "Only the customer of a delivered order can rate it."
+      RS --> RT : error propagated
+      RT --> UI : 400 { error }
+      UI --> Customer : error notice + console line\nno rating stored
+    else ratable
+      OV --> OS : true
+      OS --> RS : order view (restaurantId)
+      alt order already rated (duplicate) [R-RVW-01]
+        RS -> RS : reviews.has(orderId) = true
+        RS --> RT : ReviewError "Order #id has already been rated."
+        RT --> UI : 400 { error }
+        UI --> Customer : error notice + console line\nfirst rating unchanged
+      else first rating of own delivered order
+        RS -> PS : getSummary(actor, orderId)
+        PS --> RS : summary (courierId)
+        RS -> RS : store review keyed by orderId
+        RS --> RT : review (no customer email)
+        RT --> UI : 201 review
+        UI -> UI : form replaced by\n"Your ratings — restaurant: x/5, courier: y/5."
+        UI -> MW : GET /api/rvw/restaurants/{restaurantId}/average-rating
+        MW -> RT : next()
+        RT -> RS : restaurantRating(restaurantId)
+        RS --> RT : { averageRating, ratingCount } [R-RVW-02]
+        RT --> UI : 200
+        UI --> Customer : details panel shows "4.00 / 5 (2 ratings)"\n+ notice "Rating submitted for order #id."
+      end
+    end
+  end
+end
+@enduml

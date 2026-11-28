@@ -1,0 +1,87 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle folder
+skinparam ArrowColor #444444
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+}
+title LeChef package diagram - Phase IV (new and changed elements highlighted)
+
+legend right
+  |<#C8E6C9>| new in Phase IV (RVW module) |
+  |<#FFE0B2>| created by refactoring R1 (extension point) |
+  |<#FFF9C4>| existing, modified for RVW |
+endlegend
+
+package "UI" {
+  package "frontend" {
+    [App.tsx] as App #FFF9C4
+    [main.tsx]
+  }
+}
+
+package "Application" {
+  package "REG" {
+    [reg.ts]
+  }
+  package "ORD " as AORD {
+    [order-routes.ts]
+    [order-service.ts] as OSvc #FFF9C4
+    [event-log.ts]
+  }
+  package "DLV " as ADLV {
+    [dispatch-routes.ts]
+    [dispatch-service.ts]
+    [handoff-routes.ts]
+    [handoff-service.ts]
+  }
+  package "PRC " as APRC {
+    [pricing-routes.ts]
+    [pricing-service.ts] as PSvc
+  }
+  package "DASH " as ADASH {
+    [map-routes.ts]
+    [map-service.ts] as Map #FFF9C4
+  }
+  package "RVW" #E8F5E9 {
+    [review-routes.ts] as RRoutes #C8E6C9
+    [review-service.ts] as RSvc #C8E6C9
+  }
+  [server.ts] as Srv #FFF9C4
+  [db.ts]
+}
+
+package "Domain" {
+  package "ORD" as DORD {
+    [order.ts]
+    [order-states.ts]
+    [order-visibility.ts] as OVis #FFE0B2
+    [preparation-queue.ts]
+    [catalog.ts] as Cat
+  }
+  package "DASH" as DDASH {
+    [queue-band.ts]
+  }
+  package "DLV" as DDLV {
+    [couriers.json]
+  }
+  package "PRC" as DPRC {
+    [pricing.json]
+  }
+  [restaurant.ts]
+  [users.json]
+  [restaurants.json]
+}
+
+App ..> RRoutes : HTTP /api/rvw
+RRoutes --> RSvc
+RSvc --> OSvc : getRatableOrder()
+OSvc --> OVis : canSee() / canRate()
+RSvc --> PSvc : getSummary()
+RSvc --> Cat : getRestaurant()
+Srv --> RSvc : creates, wires routes,\nresetModuleData()
+Map ..> Srv : clearModuleData callback (R2)
+@enduml
