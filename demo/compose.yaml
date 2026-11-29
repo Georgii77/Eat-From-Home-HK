@@ -1,12 +1,11 @@
-# Platform compose file. Replace each image: line with the one printed in the
-# GitHub Actions run summary after the first publish. These tags are placeholders.
+# Platform compose file. Image tags are the commit that published them.
 x-demo:
   web: frontend
   port: 80
 
 services:
   backend:
-    image: ghcr.io/your-team/your-repo-backend:0123456789abcdef0123456789abcdef01234567
+    image: ghcr.io/georgii77/eat-from-home-hk-backend:11bdf3c2b35ee0dc847c529c696c9ad4202afcdb
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
       interval: 5s
@@ -15,7 +14,7 @@ services:
       start_period: 10s
 
   frontend:
-    image: ghcr.io/your-team/your-repo-frontend:0123456789abcdef0123456789abcdef01234567
+    image: ghcr.io/georgii77/eat-from-home-hk-frontend:11bdf3c2b35ee0dc847c529c696c9ad4202afcdb
     depends_on:
       backend:
         condition: service_healthy
