@@ -233,4 +233,4 @@ app.put('/api/profile/address', (req, res) => {
   }
 });
 
-app.listen(8080, () => console.log('LeChef REG: http://localhost:8080'));
+app.listen(8080, '0.0.0.0', () => console.log('LeChef REG: http://0.0.0.0:8080'));

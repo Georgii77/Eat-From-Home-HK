@@ -1,0 +1,5 @@
+# Laptop-only. The platform ignores ports. Publishes the public service locally.
+services:
+  frontend:
+    ports:
+      - "8080:80"

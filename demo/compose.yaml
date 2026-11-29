@@ -1,0 +1,21 @@
+# Platform compose file. Replace each image: line with the one printed in the
+# GitHub Actions run summary after the first publish. These tags are placeholders.
+x-demo:
+  web: frontend
+  port: 80
+
+services:
+  backend:
+    image: ghcr.io/your-team/your-repo-backend:0123456789abcdef0123456789abcdef01234567
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  frontend:
+    image: ghcr.io/your-team/your-repo-frontend:0123456789abcdef0123456789abcdef01234567
+    depends_on:
+      backend:
+        condition: service_healthy
